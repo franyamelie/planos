@@ -94,6 +94,13 @@ pre.sql{white-space:pre-wrap;background:#0f1b29;color:#d6e6ff;border-radius:10px
 .solo .sinf{background:rgba(10,37,64,.9);color:#fff;border-radius:10px;padding:6px 10px;line-height:1.3}.solo .sinf b{display:block}.solo .sinf span{font-size:13px;color:#8fd3ff}
 .sheet{position:absolute;inset:0;z-index:2;display:none;background:#fff;overflow:auto;padding:76px 12px 12px}.sheet.on{display:block}.sheet .sh{max-width:1040px;margin:0 auto}.sheet .sh>span{display:block;color:var(--az);font-size:14px}.sheet img{display:block;width:100%;height:auto;margin:10px 0}.sheet .sv{max-width:520px;margin:6px auto}.sheet small{color:var(--gr)}
 .pz{display:flex;flex-wrap:wrap;gap:6px}.pz .btn{min-height:40px;font-weight:500}.pz .btn[aria-pressed=true],.vbar .btn[aria-pressed=true]{background:var(--rs);border-color:var(--rs);color:#fff}
+
+.p2d{position:absolute;inset:0;z-index:4;background:#f4f1ea;display:none;flex-direction:column}.p2d.on{display:flex}
+.pls{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.pls:empty{display:none}.pls .btn{min-height:38px;font-weight:500}.pls .btn[aria-pressed=true]{background:var(--az);border-color:var(--az);color:#fff}
+.pwa{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px}.pwi{position:relative}.pwi img{display:block;width:100%;height:100%;object-fit:contain}
+.vbar .sep{width:1px;background:var(--ln);margin:4px 2px}
+.hero{background:#fff;border:2px dashed var(--az);border-radius:16px;padding:28px 16px;text-align:center;margin:10px 0}.hero p{color:var(--gr);max-width:60ch;margin:8px auto 14px}
+.it.sel{border-color:var(--rs);box-shadow:0 0 0 2px var(--rs) inset}
 .pc2{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}.pim{width:96px;height:96px;border-radius:10px;background:#eee center/cover no-repeat;border:1px solid var(--ln)}
 h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 .views{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
@@ -104,7 +111,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261212-planos2</span>
+ <span class="build" id="build">build-20261212-planos3</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -114,7 +121,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261212-planos2';
+const BUILD='build-20261212-planos3';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -213,6 +220,7 @@ alter table public.${TABLA} enable row level security;
 drop policy if exists "planos solo dueño" on public.${TABLA};
 create policy "planos solo dueño" on public.${TABLA} for all
   using (usuario = auth.uid()) with check (usuario = auth.uid());
+grant select, insert, update, delete on table public.${TABLA} to authenticated;
 
 insert into storage.buckets (id, name, public) values ('${BUCKET}', '${BUCKET}', false)
   on conflict (id) do nothing;
@@ -422,7 +430,7 @@ const BASEAX={tubo_rect:'x',tubo_redondo:'x',barra_rect:'x',barra_redonda:'x',pe
 function orienta(obj,tipo,eje,giro){const T=THREE,v=a=>new T.Vector3(a==='x'?1:0,a==='y'?1:0,a==='z'?1:0);const b=BASEAX[tipo]||'x',t=eje||b;
  const q=new T.Quaternion().setFromUnitVectors(v(b),v(t));if(giro)q.premultiply(new T.Quaternion().setFromAxisAngle(v(t),giro*Math.PI/180));obj.quaternion.copy(q)}
 const COLOR={tubo_rect:0x3a78c2,tubo_redondo:0x3a78c2,barra_rect:0x5b8fd0,barra_redonda:0xb9c3cd,perfil_L:0x3a78c2,perfil_U:0x3a78c2,chapa:0x7d9cc0,disco:0xb9c3cd,tornillo:0x5c6773,tuerca:0x5c6773,cono:0x3a78c2,otra:0x9aa5b1};
-function visorConjunto(st,pr,gs,onSel){const T=THREE,vals=valsDe(pr.datos.id);let ren;
+function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos.id);let ren;
  try{ren=new T.WebGLRenderer({antialias:true})}catch(e){st.insertAdjacentHTML('afterbegin','<div class="empty" style="color:#fff">Este dispositivo no puede mostrar 3D.</div>');return {stop(){},cmd(){}}}
  ren.setPixelRatio(Math.min(devicePixelRatio,2));st.prepend(ren.domElement);
  const sc=new T.Scene();sc.background=new T.Color(0x0d2c4b);sc.add(new T.HemisphereLight(0xdff2ff,0x1a3550,.85));const l1=new T.DirectionalLight(0xffffff,.95);l1.position.set(5,8,6);sc.add(l1);const l2=new T.DirectionalLight(0x8fd3ff,.35);l2.position.set(-6,3,-4);sc.add(l2);
@@ -468,7 +476,7 @@ function visorConjunto(st,pr,gs,onSel){const T=THREE,vals=valsDe(pr.datos.id);le
  function salSolo(){if(!solo)return;solo=null;P.forEach(q=>q.g.visible=!sub||q.sub===sub);grid.visible=true;bar.classList.remove('on');sheet.classList.remove('on');go(cv)}
  function tap(i){const o=P[i],t=performance.now();if(!o)return;if(last.i===i&&t-last.t<450){last={i:-1,t:0};verSolo(o);return}last={i,t};if(solo)return;hi=hi===o?null:o;mats();if(onSel)onSel(hi?hi.n:null)}
  lab.addEventListener('click',e=>{const b=e.target.closest('.lb');if(b)tap(+b.dataset.i)});
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='volver')salSolo();else{const on=!sheet.classList.contains('on');sheet.classList.toggle('on',on);b.textContent=on?'Ver en 3D':'Ver despiece 2D';
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='volver')salSolo();else if(b.dataset.c==='edit'){if(onEdit&&solo)onEdit(solo.n)}else{const on=!sheet.classList.contains('on');sheet.classList.toggle('on',on);b.textContent=on?'Ver en 3D':'Ver despiece 2D';
   if(on){const u=hojaVistas(solo.p);sheet.innerHTML=`<div class="sh"><b>${solo.n} · ${esc(solo.name)}</b><span>${esc(bar.querySelector('span').textContent)}</span>${u?`<img src="${u}" alt="Despiece 2D de ${esc(solo.name)}">`:'<p>Esta pieza no tiene forma definida: mira su recorte en el plano.</p>'}${svg2D(solo.p,solo.p.unidades)?'<div class="sv">'+svg2D(solo.p,solo.p.unidades)+'</div>':''}<small>Alzado, perfil y planta de una unidad con sus medidas exteriores, y el dibujo acotado con sus cotas propias.${solo.p.cantidad>1?' Cantidad: '+solo.p.cantidad+'.':''}</small></div>`}}});
  ctl.addEventListener('start',()=>{goal=null});
  function loop(){if(!run)return;if(goal){cam.position.lerp(goal.p,.12);ctl.target.lerp(goal.t,.12);if(cam.position.distanceTo(goal.p)<1e-4)goal=null}
@@ -513,16 +521,56 @@ function pInicio(){cab('Planos · Despiece',false);const ps=proyectos();
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ir({v:'proyecto',p:b.dataset.p,tab:'planos'}));
  ps.forEach(async r=>{const pl=planosDe(r.datos.id)[0];if(!pl)return;const u=await fotoURL(pl.datos.id).catch(()=>null);const e=document.getElementById('pim_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`})}
 
-function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir({v:'inicio'});cab(pr.datos.nombre,true);const tab=VISTA.tab||'planos',pls=planosDe(pr.datos.id),vr=pr.datos.variantes;
- $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
+function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir({v:'inicio'});cab(pr.datos.nombre,true);
+ const pls=planosDe(pr.datos.id),vr=pr.datos.variantes,gs=agrupa(pr.datos.id),sinLeer=pls.filter(r=>!r.datos.leido);
+ const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],sinPos=gs.filter(g=>!(g.p.montaje||[]).length);
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn p" id="add">📷 Añadir plano</button><button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
+ <div id="iaRes"></div>
  ${vr&&vr.filas.length>1?`<div class="f" style="max-width:460px"><label>Tamaño / variante (de la tabla del plano)</label><select id="vsel">${vr.filas.map((f,i)=>`<option value="${i}"${(pr.datos.varSel||0)===i?' selected':''}>${esc(f.nombre)}</option>`).join('')}</select></div>`:''}
- <div class="tabs"><button data-t="planos" aria-pressed="${tab==='planos'}">Planos (${pls.length})</button><button data-t="modelo" aria-pressed="${tab==='modelo'}">Modelo 3D</button><button data-t="lista" aria-pressed="${tab==='lista'}">Lista de despiece</button></div><div id="cont"></div>`;
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{VISTA.tab=b.dataset.t;history.replaceState(VISTA,'');pinta()});
+ ${gs.length&&HAS3()?`<div class="stage" id="st3"><div class="lbls"><svg class="lines"></svg></div>
+  <div class="solo"><button class="btn p" data-c="volver">← Volver al conjunto</button><button class="btn" data-c="2d">Ver despiece 2D</button><button class="btn" data-c="edit">✎ Editar pieza</button><div class="sinf"><b></b><span></span></div></div><div class="sheet"></div>
+  <div class="p2d" id="p2d"><div class="pls" id="pls"></div><div class="pwa" id="pwa"><div class="pwi" id="pwi"><img id="p2i" alt="Plano con las piezas numeradas"></div></div></div></div>
+ <div class="vbar" id="vb"><button class="btn g" id="m3" aria-pressed="true">Modelo 3D</button><button class="btn g" id="m2" aria-pressed="false">Plano 2D</button><span class="sep"></span><button class="btn g" data-v="v3d" aria-pressed="true">Vista 3D</button><button class="btn g" data-v="vfr">Frente</button><button class="btn g" data-v="vla">Lateral</button><button class="btn g" data-v="vpl">Planta</button><button class="btn" id="exp" aria-pressed="false">Despiece</button><button class="btn g" id="rot" aria-pressed="false">Girar solo</button><button class="btn g" id="lbt" aria-pressed="true">Etiquetas</button></div>
+ ${subs.length>1?`<div class="vbar" id="chips"><span class="muted" style="align-self:center">Subconjunto:</span><button class="btn g" data-g="" aria-pressed="true">Todo</button>${subs.map(s=>`<button class="btn g" data-g="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>`:''}
+ <p class="muted">Toca una pieza (en la lista, en las etiquetas o en el plano) para resaltarla; tócala dos veces para verla sola, con su despiece 2D y el botón para editarla. Arrastra para girar y pellizca para acercar.</p>
+ ${sinPos.length?`<div class="alert w">${sinPos.length} pieza${sinPos.length===1?'':'s'} sin posición en el montaje (${sinPos.map(g=>g.p.n).join(', ')}): salen a un lado. Puedes ponerla en su ficha (posición X, Y, Z) o leer otro plano que la muestre.</div>`:''}`
+ :`<div class="hero"><div class="big">📷 Haz una foto del plano</div><p>La app la lee con la IA y te monta el modelo 3D, el plano numerado, el despiece 2D de cada pieza y la lista de despiece.</p><div class="row" style="justify-content:center"><button class="btn p" id="add2">📷 Añadir plano (foto o imagen)</button>${sinLeer.length?`<button class="btn" id="leerTodo">🤖 Leer ${sinLeer.length} plano${sinLeer.length===1?'':'s'} sin leer</button>`:''}</div></div>`}
+ <h2 class="sub">Planos del proyecto (${pls.length})</h2>
+ ${pls.length?'<div class="thumbs">'+pls.map(r=>{const d=r.datos,n=(d.piezas||[]).length;return `<button class="thumb" data-pl="${esc(d.id)}"><div class="im" id="ti_${esc(d.id)}"></div><b>${esc(d.nombre)}</b><span>${d.leido?`<span class="st ${d.dudas&&d.dudas.length?'du':'ok'}">${n} piezas${d.dudas&&d.dudas.length?' · dudas':''}</span>`:'<span class="st">Sin leer</span>'}</span></button>`}).join('')+'</div><p class="muted">Toca un plano para verlo en grande, volver a leerlo o corregir sus piezas.</p>':'<p class="muted">Aún no hay planos. Puedes añadir varios: conjunto, detalles, vistas, tablas…</p>'}
+ ${sinLeer.length&&gs.length?`<div class="row"><button class="btn" id="leerTodo">🤖 Leer ${sinLeer.length} plano${sinLeer.length===1?'':'s'} sin leer</button></div>`:''}
+ ${gs.length?'<h2 class="sub" style="font-size:20px">Lista de despiece</h2><div id="cont"></div>':''}`;
+ const add=()=>{const f=$('#fileIn');f.value='';f.onchange=()=>anadePlanos(pr,[...f.files]);f.click()};$('#add').onclick=add;if($('#add2'))$('#add2').onclick=add;
+ document.querySelectorAll('#leerTodo').forEach(b=>b.onclick=()=>leerVarios(sinLeer));
  if($('#vsel'))$('#vsel').onchange=async e=>{pr.datos.varSel=+e.target.value;await guarda(pr);pinta()};
  $('#ren').onclick=async()=>{const n=prompt('Nuevo nombre',pr.datos.nombre);if(!n||!n.trim())return;pr.datos.nombre=n.trim();await guarda(pr);pinta()};
  $('#del').onclick=async()=>{if(!confirm('¿Borrar el proyecto "'+pr.datos.nombre+'" con todos sus planos y piezas?\n\nNo se puede deshacer.'))return;for(const pl of pls){pl.borrado=true;await guarda(pl)}pr.borrado=true;await guarda(pr);history.back()};
- if(tab==='planos')return tabPlanos(pr,pls);if(tab==='modelo')return tabModelo(pr);return tabLista(pr,pls)}
-
+ document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>ir({v:'plano',pl:b.dataset.pl}));
+ pls.forEach(async r=>{const u=await fotoURL(r.datos.id).catch(()=>null);const e=document.getElementById('ti_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`});
+ if(!gs.length||!HAS3())return;
+ /* lista de despiece debajo del visor */
+ let scT=0;const st=$('#st3');
+ tabLista(pr,pls,g=>{v.cmd('tap',g.p.n);clearTimeout(scT);scT=setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),470)});
+ const marca=n=>{document.querySelectorAll('#cont .it').forEach(e=>e.classList.toggle('sel',n!=null&&+e.dataset.n===n));document.querySelectorAll('#pwi .mk').forEach(e=>e.classList.toggle('on',n!=null&&+e.dataset.n===n))};
+ const v=visorConjunto(st,pr,gs,marca,n=>{const g=gs.find(x=>x.p.n===n);if(g)editaPieza(g.pl,g.p)});LIMPIA.push(()=>v.stop());
+ st.addEventListener('vista',e=>document.querySelectorAll('#vb [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===e.detail)));
+ document.querySelectorAll('#vb [data-v]').forEach(b=>b.onclick=()=>{modo(true);v.cmd('vista',b.dataset.v)});
+ $('#exp').onclick=e=>{modo(true);const on=v.cmd('exp');e.currentTarget.setAttribute('aria-pressed',!!on);e.currentTarget.textContent=on?'Montar piezas':'Despiece'};
+ $('#rot').onclick=e=>e.currentTarget.setAttribute('aria-pressed',!!v.cmd('rot'));$('#lbt').onclick=e=>e.currentTarget.setAttribute('aria-pressed',!!v.cmd('lbl'));
+ document.querySelectorAll('#chips [data-g]').forEach(b=>b.onclick=()=>{modo(true);v.cmd('sub',b.dataset.g);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ /* plano 2D dentro del visor, con las piezas numeradas */
+ const p2d=$('#p2d'),leidos=pls.filter(r=>(r.datos.piezas||[]).length);let actual=leidos[0]||pls[0];
+ function modo(es3d){$('#m3').setAttribute('aria-pressed',es3d);$('#m2').setAttribute('aria-pressed',!es3d);p2d.classList.toggle('on',!es3d);if(!es3d)verPlano(actual)}
+ $('#m3').onclick=()=>modo(true);$('#m2').onclick=()=>modo(false);
+ $('#pls').innerHTML=pls.length>1?pls.map(r=>`<button class="btn g" data-p2="${esc(r.datos.id)}">${esc(r.datos.nombre)}</button>`).join(''):'';
+ $('#pls').onclick=e=>{const b=e.target.closest('[data-p2]');if(b)verPlano(REG['plano:'+b.dataset.p2])};
+ function ajusta(){const r=actual&&actual.datos,a=$('#pwa'),w=a.clientWidth,h=a.clientHeight;if(!r||!w||!h)return;const ar=(r.w||1)/(r.h||1),W=Math.min(w,h*ar);const i=$('#pwi');i.style.width=W+'px';i.style.height=W/ar+'px'}
+ async function verPlano(r){if(!r)return;actual=r;document.querySelectorAll('[data-p2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2===r.datos.id));
+  const u=await fotoURL(r.datos.id).catch(()=>null);$('#p2i').src=u||'';ajusta();const pi=$('#pwi');pi.querySelectorAll('.mk').forEach(e=>e.remove());
+  (r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box,m=document.createElement('button');m.className='mk';m.dataset.n=p.n;m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';
+   m.onclick=()=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)};pi.appendChild(m)})}
+ const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect())}
+/* lee seguidos varios planos (los que estén sin leer) */
+async function leerVarios(lista){for(const r of lista){if(!REG[r.id]||r.datos.leido)continue;const ok=await leer(r,false);if(ok===false)break}}
 function tabModelo(pr){const c=$('#cont'),gs=agrupa(pr.datos.id);
  if(!HAS3()){c.innerHTML='<div class="alert e">No se ha podido cargar el visor 3D. Revisa la conexión y vuelve a abrir la app.</div>';return}
  if(!gs.length){c.innerHTML='<div class="empty">Todavía no hay piezas. Abre un plano y pulsa <b>Leer plano con IA</b>.</div>';return}
@@ -548,11 +596,14 @@ function tabPlanos(pr,pls){const c=$('#cont');
  document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>ir({v:'plano',pl:b.dataset.pl}));
  pls.forEach(async r=>{const u=await fotoURL(r.datos.id).catch(()=>null);const e=document.getElementById('ti_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`})}
 
-async function anadePlanos(pr,files){if(!files.length)return;let n=planosDe(pr.datos.id).length;
- for(const f of files){busy('Preparando '+f.name+'…');try{const {blob,w,h}=await reduce(f);const id=uid();await idbPut('img',{id,blob,subida:false});
+async function anadePlanos(pr,files){if(!files.length)return;let n=planosDe(pr.datos.id).length;const ids=[];
+ for(const f of files){busy('Preparando '+f.name+'…');try{const {blob,w,h}=await reduce(f);const id=uid();ids.push(id);await idbPut('img',{id,blob,subida:false});
   await guarda({id:'plano:'+id,datos:{id,proyecto:pr.datos.id,nombre:(f.name||'Plano').replace(/\.[a-z0-9]+$/i,'')||('Plano '+(n+1)),creado:new Date().toISOString(),orden:++n,w,h,piezas:[],leido:false},borrado:false})}
   catch(e){toast('No se pudo abrir '+f.name,4000)}}
- busy();pinta();if(files.length===1){const pls=planosDe(pr.datos.id);ir({v:'plano',pl:pls[pls.length-1].datos.id})}}
+ busy();if(VISTA.v!=='proyecto'||VISTA.p!==pr.datos.id)ir({v:'proyecto',p:pr.datos.id});else pinta();
+ const nuevos=ids.map(i=>REG['plano:'+i]).filter(Boolean);
+ if(!nuevos.length)return;if(!gKey()){const b=$('#iaRes');if(b)b.innerHTML='<div class="alert w">Plano guardado. Para que la IA lo lea y monte el 3D, pon la clave de Gemini en <b>Ajustes</b> (⚙) y pulsa <b>Leer</b>.</div>';return}
+ await leerVarios(nuevos)}
 async function reduce(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const M=2400,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));return {blob,w,h}}finally{URL.revokeObjectURL(u)}}
 
 /* ---------- pantalla de un plano ---------- */
@@ -587,7 +638,7 @@ function listaPlano(r){const el=$('#dpl');if(!el)return;const ps=[...(r.datos.pi
  ps.forEach(p=>rellenaItem(p,pEval(p,vals),r.datos.id));
  el.querySelectorAll('.it').forEach(b=>{b.onclick=()=>{const p=ps.find(q=>q.id===b.dataset.id);if(SEL===p.id){editaPieza(r,p);return}selecciona(r,p.id,false);centraEn(p)}})}
 function itemHTML(p,pe,extra){const u=p.unidades,dt=dimsTxt(pe.forma,u,pe.est),dm=dimsMM(pe.forma,u,pe.est);
- return `<button class="it${SEL===p.id?' sel':''}" data-id="${esc(p.id)}"><span class="n">${p.n}</span>
+ return `<button class="it${SEL===p.id?' sel':''}" data-id="${esc(p.id)}" data-n="${p.n}"><span class="n">${p.n}</span>
  <span><span class="im" id="c_${esc(p.id)}">plano</span><div class="cap">Plano</div></span>
  <span><span class="im" id="s_${esc(p.id)}"></span><div class="cap">2D</div></span>
  <span><span class="im d3" id="t_${esc(p.id)}"></span><div class="cap">3D</div></span>
@@ -598,17 +649,17 @@ async function rellenaItem(p,pe,planoId){const s=document.getElementById('s_'+p.
  if(t){const u=thumb3D(pe);if(u)t.style.backgroundImage=`url("${u}")`;else t.textContent='sin 3D'}
  if(c){const u=await recorte(planoId,p.box);if(u){c.textContent='';c.style.backgroundImage=`url("${u}")`}else c.textContent='sin posición'}}
 
-async function leer(r,mas){const d=r.datos,pr=REG['proy:'+d.proyecto],box=$('#iaRes');if(!gKey()){box.innerHTML='<div class="alert e">Falta la clave de Gemini. Ponla en <b>Ajustes</b> (⚙).</div>';return}
- if(!mas&&d.leido&&(d.piezas||[]).length&&!confirm('Volver a leer sustituye las piezas de este plano (también las que hayas corregido a mano).\n\n¿Seguir?'))return;
- busy('Leyendo el plano con la IA…\nPuede tardar hasta un par de minutos.');let res;
- try{res=await leerConGemini(d.id,mas,contextoProyecto(d.proyecto,d.id))}catch(e){busy();box.innerHTML=`<div class="alert e">${esc(e.humano?e.message:'No se pudo leer: '+e.message)}</div>`;return}busy();
- if(!res.ok){box.innerHTML=`<div class="alert e"><b>No se ha podido leer el plano.</b> Modelos probados:<ul style="margin:4px 0 0 18px;padding:0">${res.errores.map(x=>'<li><b>'+esc(x.m)+'</b>: '+esc(x.t)+'</li>').join('')}</ul>${res.hayMas?'<div class="row" style="margin-top:8px"><button class="btn p" id="mas">Probar 3 modelos más</button></div>':'<p>No quedan más modelos por probar ahora. El cupo gratuito de Gemini se renueva cada día.</p>'}</div>`;const m=$('#mas');if(m)m.onclick=()=>leer(r,true);return}
+async function leer(r,mas){const d=r.datos,pr=REG['proy:'+d.proyecto],box=$('#iaRes')||{};if(!gKey()){box.innerHTML='<div class="alert e">Falta la clave de Gemini. Ponla en <b>Ajustes</b> (⚙).</div>';return false}
+ if(!mas&&d.leido&&(d.piezas||[]).length&&!confirm('Volver a leer sustituye las piezas de este plano (también las que hayas corregido a mano).\n\n¿Seguir?'))return false;
+ busy('Leyendo «'+d.nombre+'» con la IA…\nPuede tardar hasta un par de minutos.');let res;
+ try{res=await leerConGemini(d.id,mas,contextoProyecto(d.proyecto,d.id))}catch(e){busy();box.innerHTML=`<div class="alert e">${esc(e.humano?e.message:'No se pudo leer: '+e.message)}</div>`;return false}busy();
+ if(!res.ok){box.innerHTML=`<div class="alert e"><b>No se ha podido leer el plano.</b> Modelos probados:<ul style="margin:4px 0 0 18px;padding:0">${res.errores.map(x=>'<li><b>'+esc(x.m)+'</b>: '+esc(x.t)+'</li>').join('')}</ul>${res.hayMas?'<div class="row" style="margin-top:8px"><button class="btn p" id="mas">Probar 3 modelos más</button></div>':'<p>No quedan más modelos por probar ahora. El cupo gratuito de Gemini se renueva cada día.</p>'}</div>`;const m=$('#mas');if(m)m.onclick=()=>leer(r,true);return false}
  const u=['mm','cm','m','in'].includes(res.datos.unidades)?res.datos.unidades:'mm';const nuevas=(res.datos.piezas||[]).map(q=>normPieza(q,u));asignaNumeros(d.proyecto,nuevas,d.id);
  const vr=normVariantes(res.datos.variantes);if(vr&&pr){const old=pr.datos.variantes;if(!old||vr.filas.length>=old.filas.length){pr.datos.variantes=vr;if((pr.datos.varSel||0)>=vr.filas.length)pr.datos.varSel=0;await guarda(pr)}}
  const mg=completaExistentes(d.proyecto,nuevas,d.id);for(const pl of mg.planos)await guarda(pl);
  d.piezas=nuevas;d.unidades=u;d.titulo=String(res.datos.titulo||'').slice(0,120);
  d.dudas=(res.datos.dudas||[]).map(String).filter(Boolean).slice(0,40);d.comprobaciones=(res.datos.comprobaciones||[]).map(String).filter(Boolean).slice(0,40);
- d.leido=true;d.modelo=res.modelo;SEL=null;await guarda(r);pinta();toast(nuevas.length+' piezas leídas'+(mg.n?' · '+mg.n+' completadas en otros planos':''),3500)}
+ d.leido=true;d.modelo=res.modelo;SEL=null;await guarda(r);pinta();toast(nuevas.length+' piezas leídas'+(mg.n?' · '+mg.n+' completadas en otros planos':''),3500);return true}
 
 /* ---------- ficha de una pieza (ver y editar) ---------- */
 function editaPieza(r,p){const d=r.datos,nueva=!p,vals=valsDe(d.proyecto);p=p?JSON.parse(JSON.stringify(p)):{id:uid(),nombre:'',marca:'',cantidad:1,perfil:'',medidas:'',subconjunto:'',notas:'',unidades:d.unidades||'mm',forma:{tipo:'otra',dims:{}},box:null,n:0,montaje:[],est:[]};
@@ -655,12 +706,12 @@ function visor3D(cv){if(!HAS3())return null;const T=THREE;let r;try{r=new T.WebG
 
 /* ---------- lista de despiece del proyecto (todos los planos) ---------- */
 function agrupa(pid){const m=new Map();piezasProyecto(pid).forEach(({p,pl})=>{if(!m.has(p.n))m.set(p.n,{p,pl,planos:[],cant:0});const g=m.get(p.n);g.planos.push(pl.datos.nombre);g.cant=Math.max(g.cant,p.cantidad)});return [...m.values()].sort((a,b)=>a.p.n-b.p.n)}
-function tabLista(pr,pls){const c=$('#cont'),gs=agrupa(pr.datos.id),vals=valsDe(pr.datos.id),vr=pr.datos.variantes;
+function tabLista(pr,pls,onItem){const c=$('#cont'),gs=agrupa(pr.datos.id),vals=valsDe(pr.datos.id),vr=pr.datos.variantes;
  if(!gs.length){c.innerHTML='<div class="empty">Todavía no hay piezas. Abre un plano y pulsa <b>Leer plano con IA</b>.</div>';return}
  const est=gs.filter(g=>(g.p.est||[]).length),sinPos=gs.filter(g=>!(g.p.montaje||[]).length),dud=[];pls.forEach(pl=>[...(pl.datos.dudas||[]),...(pl.datos.comprobaciones||[])].forEach(x=>dud.push([pl.datos.nombre,x])));
  const subs=[...new Set(gs.map(g=>g.p.subconjunto||''))];
  c.innerHTML=`<div class="row"><button class="btn p" id="cp">Copiar para Excel</button><button class="btn" id="csv">Descargar CSV</button><span class="muted">${gs.length} piezas distintas · ${gs.reduce((s,g)=>s+g.cant,0)} unidades${vr?' · variante: '+esc(vr.filas[Math.min(pr.datos.varSel||0,vr.filas.length-1)].nombre):''}</span></div>
- <p class="muted">Una pieza que sale en varios planos lleva el mismo número y se cuenta una vez (la mayor cantidad indicada). Toca una pieza para ver su ficha.</p>
+ <p class="muted">Una pieza que sale en varios planos lleva el mismo número y se cuenta una vez (la mayor cantidad indicada). ${onItem?'Toca una pieza para resaltarla en el 3D; dos veces para verla sola y editarla.':'Toca una pieza para ver su ficha.'}</p>
  ${subs.map(s=>`${subs.length>1?`<h2 class="sub">${esc(s||'Sin subconjunto')}</h2>`:''}<div class="dp">${gs.filter(g=>(g.p.subconjunto||'')===s).map(g=>itemHTML(g.p,pEval(g.p,vals),`<div class="mm">En: ${esc([...new Set(g.planos)].join(', '))}</div>`)).join('')}</div>`).join('')}
  <div class="card"><div class="big">Qué sale del plano y qué no</div>
  ${est.length?`<p><b>Medidas estimadas (≈)</b>, deducidas del dibujo porque el plano no las acota: ${est.map(g=>`${g.p.n} ${esc(g.p.nombre)} (${(g.p.est||[]).map(k=>DNOM[k]||k).join(', ')})`).join(' · ')}.</p>`:'<p>Todas las medidas de las piezas salen del plano.</p>'}
@@ -668,7 +719,7 @@ function tabLista(pr,pls){const c=$('#cont'),gs=agrupa(pr.datos.id),vals=valsDe(
  ${dud.length?`<p><b>Dudas y comprobaciones de la lectura:</b></p><ul style="margin:0;padding-left:20px">${dud.map(([pn,x])=>`<li>${esc(x)} <span class="muted">(${esc(pn)})</span></li>`).join('')}</ul>`:'<p>La lectura no ha dejado dudas.</p>'}
  <p class="muted">Cuantos más planos del proyecto leas (detalles, vistas, tablas), más medidas se completan y menos quedan estimadas.</p></div>`;
  gs.forEach(g=>rellenaItem(g.p,pEval(g.p,vals),g.pl.datos.id));
- c.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const g=gs.find(x=>x.p.id===b.dataset.id);editaPieza(g.pl,g.p)});
+ c.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const g=gs.find(x=>x.p.id===b.dataset.id);if(onItem)onItem(g);else editaPieza(g.pl,g.p)});
  const filas=()=>[['Nº','Nombre','Marca','Cantidad','Perfil / material','Medidas (plano)','Unidades','Forma','Cotas','Cotas en mm','Estimadas','Subconjunto','Posición 3D (x, y, z)','Planos','Notas'],...gs.map(g=>{const p=g.p,pe=pEval(p,vals),m=pe.montaje[0];return [p.n,p.nombre,p.marca,g.cant,p.perfil,p.medidas,p.unidades==='in'?'pulgadas':p.unidades,(FORMAS[pe.forma.tipo]||{}).t||'',dimsTxt(pe.forma,p.unidades,[]),p.unidades==='mm'?dimsTxt(pe.forma,'mm',[]):dimsMM(pe.forma,p.unidades,[]),(pe.est||[]).map(k=>DNOM[k]||k).join(', '),p.subconjunto,m?[m.x,m.y,m.z].map(v=>fmt(v)).join(', '):'',[...new Set(g.planos)].join(', '),p.notas]})];
  $('#cp').onclick=async()=>{const t=filas().map(f=>f.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Lista copiada: pégala en Excel')}catch(e){toast('No se pudo copiar',3000)}};
  $('#csv').onclick=()=>{const t='﻿'+filas().map(f=>f.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='Despiece '+pr.datos.nombre.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.csv';document.body.appendChild(a);a.click();a.remove()}}
