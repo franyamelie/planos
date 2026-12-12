@@ -31,6 +31,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .big{font-size:18px;font-weight:700}
 .list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .pcard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;color:inherit}
+.prow{display:flex;gap:8px;align-items:stretch}.prow .pcard{flex:1}.pdel{flex:none;align-self:center}
 .pcard:focus-visible,.btn:focus-visible{outline:3px solid var(--rs);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin:6px 0 10px}
 .tabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#fff;font-weight:600;color:var(--gr)}
@@ -115,7 +116,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261212-planos6</span>
+ <span class="build" id="build">build-20261212-planos8</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -125,7 +126,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261212-planos6';
+const BUILD='build-20261212-planos8';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -645,7 +646,7 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
  window.__m3={P,tap,cmd:(c,a)=>api.cmd(c,a)};
  const api={stop(){run=false;ro.disconnect();ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()},
   cmd(c,a){if(c==='vista'){if(solo&&a==='vpl')return;go(a)}else if(c==='exp'){salSolo();exGoal=exGoal?0:1;go(cv);return exGoal}else if(c==='rot'){ctl.autoRotate=!ctl.autoRotate;return ctl.autoRotate}
-   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}}};
+   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}}};
  return api}
 /* alzado, perfil y planta de una pieza con sus medidas exteriores */
 function hojaVistas(p){const R=rend3();if(!R)return null;const T=THREE;const fm=new T.MeshBasicMaterial({color:0xe3eaf2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});const g0=malla3D(p,fm);if(!g0)return null;
@@ -672,12 +673,17 @@ function cab(t,back){$('#hTitle').textContent=t;$('#hBack').hidden=!back}
 let LIMPIA=[];function limpia(){LIMPIA.forEach(f=>{try{f()}catch(e){}});LIMPIA=[];document.querySelectorAll('.modal').forEach(m=>m.remove())}
 function pinta(){limpia();const v=VISTA.v;if(v==='proyecto')return pProyecto();if(v==='plano')return pPlano();if(v==='ajustes')return pAjustes();return pInicio()}
 
+async function borraProyecto(pr){if(!confirm('¿Borrar el proyecto "'+pr.datos.nombre+'" con todos sus planos y piezas?\n\nNo se puede deshacer.'))return false;for(const pl of planosDe(pr.datos.id)){pl.borrado=true;await guarda(pl)}pr.borrado=true;await guarda(pr);toast('Proyecto borrado');return true}
+/* pregunta con botones Sí / No */
+function preguntaSiNo(texto,si,no){return new Promise(ok=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheetm" role="dialog" aria-modal="true" aria-label="Pregunta" style="max-width:460px"><p class="big" style="font-size:18px">${esc(texto)}</p><div class="row" style="margin-top:12px"><button class="btn p" data-r="1">${esc(si||'Sí')}</button><button class="btn" data-r="0">${esc(no||'No')}</button></div></div>`;
+ document.body.appendChild(m);m.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;m.remove();ok(b.dataset.r==='1')})})}
 function pInicio(){cab('Planos · Despiece',false);const ps=proyectos();
  $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<button class="btn p" id="nuevo">➕ Nuevo proyecto</button></div>
- ${ps.length?'<div class="list" style="margin-top:12px">'+ps.map(r=>{const pl=planosDe(r.datos.id),np=new Set(piezasProyecto(r.datos.id).map(x=>x.p.n)).size;return `<button class="pcard pc2" data-p="${esc(r.datos.id)}"><span class="pim" id="pim_${esc(r.datos.id)}"></span><span><span class="big" style="display:block">${esc(r.datos.nombre)}</span><span class="muted">${pl.length} plano${pl.length===1?'':'s'} · ${np} pieza${np===1?'':'s'}${r.datos.variantes?' · '+r.datos.variantes.filas.length+' variantes':''}</span></span></button>`}).join('')+'</div>'
+ ${ps.length?'<div class="list" style="margin-top:12px">'+ps.map(r=>{const pl=planosDe(r.datos.id),np=new Set(piezasProyecto(r.datos.id).map(x=>x.p.n)).size;return `<div class="prow"><button class="pcard pc2" data-p="${esc(r.datos.id)}"><span class="pim" id="pim_${esc(r.datos.id)}"></span><span><span class="big" style="display:block">${esc(r.datos.nombre)}</span><span class="muted">${pl.length} plano${pl.length===1?'':'s'} · ${np} pieza${np===1?'':'s'}${r.datos.variantes?' · '+r.datos.variantes.filas.length+' variantes':''}</span></span></button><button class="btn r pdel" data-del="${esc(r.datos.id)}" aria-label="Borrar el proyecto ${esc(r.datos.nombre)}">🗑 Borrar</button></div>`}).join('')+'</div>'
  :'<div class="empty"><p class="big">Aún no hay proyectos</p><p>Crea uno y súbele las fotos de sus planos: la app sacará el despiece, el plano numerado, el 2D de cada pieza y el modelo 3D.</p></div>'}`;
  $('#nuevo').onclick=async()=>{const n=prompt('Nombre del proyecto','');if(!n||!n.trim())return;const id=uid();await guarda({id:'proy:'+id,datos:{id,nombre:n.trim(),creado:new Date().toISOString()},borrado:false});ir({v:'proyecto',p:id,tab:'planos'})};
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ir({v:'proyecto',p:b.dataset.p,tab:'planos'}));
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const pr=REG['proy:'+b.dataset.del];if(pr&&await borraProyecto(pr))pinta()});
  ps.forEach(async r=>{const pl=planosDe(r.datos.id)[0];if(!pl)return;const u=await fotoURL(pl.datos.id).catch(()=>null);const e=document.getElementById('pim_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`})}
 
 /* ---------- visor 3D con su menú (igual para el proyecto y para cada plano) ---------- */
@@ -717,7 +723,7 @@ function agrupaPlano(r){const m=new Map();(r.datos.piezas||[]).forEach(p=>{if(!m
 
 function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir({v:'inicio'});cab(pr.datos.nombre,true);
  const pls=planosDe(pr.datos.id),vr=pr.datos.variantes,gs=agrupa(pr.datos.id),sinLeer=pls.filter(r=>!r.datos.leido);
- $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn p" id="add">📷 Añadir plano</button><button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn p" id="add">📷 Añadir plano</button>${pls.length?'<button class="btn" id="impV">📋 Importar modelos de Claude</button>':''}<button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
  <div id="iaRes"></div>
  ${vr&&vr.filas.length>1?`<div class="f" style="max-width:460px"><label>Tamaño / variante (de la tabla del plano)</label><select id="vsel">${vr.filas.map((f,i)=>`<option value="${i}"${(pr.datos.varSel||0)===i?' selected':''}>${esc(f.nombre)}</option>`).join('')}</select></div>`:''}
  <h2 class="sub" style="font-size:20px">Planos del proyecto (${pls.length})</h2>
@@ -727,15 +733,16 @@ function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir(
  ${gs.length&&HAS3()?`<h2 class="sub" style="font-size:20px">Todo el proyecto junto</h2><p class="muted">Aquí se juntan las piezas de todos los planos. Si cada plano es una vista o una parte distinta, ábrelo arriba para ver su propio 3D.</p>`+htmlVisor(gs)+'<h2 class="sub" style="font-size:20px">Lista de despiece del proyecto</h2><div id="cont"></div>':''}`;
  const add=()=>{const f=$('#fileIn');f.value='';f.onchange=()=>anadePlanos(pr,[...f.files]);f.click()};$('#add').onclick=add;if($('#add2'))$('#add2').onclick=add;
  if($('#leerTodo'))$('#leerTodo').onclick=()=>leerVarios(sinLeer);
+ if($('#impV'))$('#impV').onclick=()=>importarVarios(pr);
  if($('#vsel'))$('#vsel').onchange=async e=>{pr.datos.varSel=+e.target.value;await guarda(pr);pinta()};
  $('#ren').onclick=async()=>{const n=prompt('Nuevo nombre',pr.datos.nombre);if(!n||!n.trim())return;pr.datos.nombre=n.trim();await guarda(pr);pinta()};
- $('#del').onclick=async()=>{if(!confirm('¿Borrar el proyecto "'+pr.datos.nombre+'" con todos sus planos y piezas?\n\nNo se puede deshacer.'))return;for(const pl of pls){pl.borrado=true;await guarda(pl)}pr.borrado=true;await guarda(pr);history.back()};
+ $('#del').onclick=async()=>{if(await borraProyecto(pr))history.back()};
  document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>ir({v:'plano',pl:b.dataset.pl}));
  pls.forEach(async r=>{const u=await fotoURL(r.datos.id).catch(()=>null);const e=document.getElementById('ti_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`});
  if(gs.length&&HAS3())montaVisor(pr,pls,gs)}
 
 /* ---------- pantalla de un plano: su propio 3D con su menú ---------- */
-let ZOOM=1,MOVER=null,SEL=null;
+let ZOOM=1,MOVER=null,SEL=null,VIS=null;
 function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history.back();const d=r.datos,pr=REG['proy:'+d.proyecto];cab(d.nombre,true);const gs=agrupaPlano(r),ps=d.piezas||[];
  $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<span class="muted">${esc(pr?pr.datos.nombre:'')}</span></div>
  <div class="row" style="margin:8px 0"><button class="btn p" id="leer">🤖 ${d.leido?'Volver a leer':'Leer plano'} con IA</button>${ps.length?'<button class="btn" id="rev">🔁 Revisar el 3D con IA</button>':''}<button class="btn" id="imp">📋 Importar modelo de Claude</button><button class="btn" id="addp">➕ Pieza a mano</button><button class="btn g" id="renp">Renombrar</button><button class="btn r" id="delp">Borrar plano</button></div>
@@ -754,7 +761,7 @@ function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history
  $('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
  fotoURL(d.id).then(u=>{if(u){$('#pimg').src=u;$('#pimg').onload=()=>{zoom(ZOOM);marcas(r)}}else $('#vw').innerHTML='<div class="empty">No se encuentra la foto de este plano en este dispositivo ni en Supabase.</div>'});
  $('#cv').onclick=async e=>{if(!MOVER)return;const rc=$('#cv').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*1000,y=(e.clientY-rc.top)/rc.height*1000;const p=ps.find(q=>q.id===MOVER);if(p){const b=p.box||[y-40,x-40,y+40,x+40],h=(b[2]-b[0])/2,w=(b[3]-b[1])/2;p.box=[y-h,x-w,y+h,x+w].map(v=>Math.round(Math.max(0,Math.min(1000,v))));await guarda(r)}MOVER=null;$('#vw').classList.remove('moving');$('#movTxt').textContent='';pinta()};
- if(gs.length&&HAS3())montaVisor(pr,[r],gs);
+ VIS=gs.length&&HAS3()?montaVisor(pr,[r],gs):null;
  if(MOVER){$('#vw').classList.add('moving');$('#movTxt').textContent='Toca en el plano en grande donde está la pieza';setTimeout(()=>$('#vw').scrollIntoView({block:'center',behavior:'smooth'}),300)}}
 /* lee seguidos varios planos (los que estén sin leer) */
 async function leerVarios(lista){for(const r of lista){if(!REG[r.id]||r.datos.leido)continue;const ok=await leer(r,false);if(ok===false)break}}
@@ -772,13 +779,14 @@ async function anadePlanos(pr,files){if(!files.length)return;let n=planosDe(pr.d
  busy();if(VISTA.v!=='proyecto'||VISTA.p!==pr.datos.id)ir({v:'proyecto',p:pr.datos.id});else pinta();
  const nuevos=ids.map(i=>REG['plano:'+i]).filter(Boolean);
  if(!nuevos.length)return;if(!gKey()){const b=$('#iaRes');if(b)b.innerHTML='<div class="alert w">Plano guardado. Para que la IA lo lea y monte el 3D, pon la clave de Gemini en <b>Ajustes</b> (⚙) y pulsa <b>Leer</b>.</div>';return}
+ if(!await preguntaSiNo('¿Leer ahora '+(nuevos.length===1?'este plano':'estos '+nuevos.length+' planos')+' con la IA (Gemini)?','Sí, leer ahora','No, ahora no')){toast('Planos guardados sin leer. Puedes leerlos o importar los modelos de Claude.',4000);return}
  await leerVarios(nuevos)}
 async function reduce(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const M=2400,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));return {blob,w,h}}finally{URL.revokeObjectURL(u)}}
 
 function zoom(z){ZOOM=Math.max(1,Math.min(5,z));const cv=$('#cv'),vw=$('#vw');if(!cv)return;const img=$('#pimg'),ar=img.naturalWidth?img.naturalHeight/img.naturalWidth:1.4;const fitW=Math.min(vw.clientWidth,(vw.clientHeight-4)/ar);cv.style.width=Math.max(fitW*ZOOM,50)+'px'}
 function marcas(r){const cv=$('#cv');if(!cv)return;cv.querySelectorAll('.mk,.bx').forEach(e=>e.remove());(r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box;
  if(SEL===p.id){const b=document.createElement('div');b.className='bx';Object.assign(b.style,{left:x1/10+'%',top:y1/10+'%',width:(x2-x1)/10+'%',height:(y2-y1)/10+'%'});cv.appendChild(b)}
- const m=document.createElement('button');m.className='mk'+(SEL===p.id?' on':'');m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';m.onclick=e=>{if(MOVER)return;e.stopPropagation();selecciona(r,p.id,true)};cv.appendChild(m)})}
+ const m=document.createElement('button');m.className='mk'+(SEL===p.id?' on':'');m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';m.onclick=e=>{if(MOVER)return;e.stopPropagation();selecciona(r,p.id,true);if(VIS){VIS.cmd('sel',p.n);const st=$('#st3');if(st)st.scrollIntoView({block:'center',behavior:'smooth'});const it=document.querySelector(`#cont .it[data-n="${p.n}"]`);if(it)it.classList.add('sel')}};cv.appendChild(m)})}
 function selecciona(r,id,desdePlano){SEL=SEL===id&&desdePlano?null:id;marcas(r);document.querySelectorAll('#dpl .it').forEach(e=>e.classList.toggle('sel',e.dataset.id===SEL));if(desdePlano&&SEL){const e=document.querySelector(`#dpl .it[data-id="${SEL}"]`);if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function centraEn(p){const vw=$('#vw'),cv=$('#cv');if(!p.box||!vw)return;const [y1,x1,y2,x2]=p.box;vw.scrollTo({left:(x1+x2)/2000*cv.clientWidth-vw.clientWidth/2,top:(y1+y2)/2000*cv.clientHeight-vw.clientHeight/2,behavior:'smooth'})}
 function listaPlano(r){const el=$('#dpl');if(!el)return;const ps=[...(r.datos.piezas||[])].sort((a,b)=>a.n-b.n),vals=valsDe(r.datos.proyecto);
@@ -815,7 +823,7 @@ async function revisarPlano(r,mas){const d=r.datos,pr=REG['proy:'+d.proyecto],bo
  if(!rv.ok){box.innerHTML=`<div class="alert e"><b>No se ha podido revisar el 3D:</b> ${esc(rv.motivo)}${_gm.cola&&_gm.cola.length?'<div class="row" style="margin-top:8px"><button class="btn p" id="mas">Probar 3 modelos más</button></div>':''}</div>`;const m=$('#mas');if(m)m.onclick=()=>revisarPlano(r,true);return}
  await aplicaLectura(r,rv.datos,_gm.bueno||d.modelo,true)}
 /* guarda una lectura (de Gemini, de la revisión o importada de Claude) en el plano */
-async function aplicaLectura(r,raw,modelo,conservar){const d=r.datos,pr=REG['proy:'+d.proyecto];
+async function aplicaLectura(r,raw,modelo,conservar,silencio){const d=r.datos,pr=REG['proy:'+d.proyecto];
  const u=['mm','cm','m','in'].includes(raw.unidades)?raw.unidades:(d.unidades||'mm'),orig=d.piezas||[];
  const nuevas=(raw.piezas||[]).map(q=>{const p=normPieza(q,u);if(conservar){const o=orig[(parseInt(q.ref)||0)-1];if(o){p.n=o.n;p.id=o.id;delete p.nEx}}return p});
  if(conservar)asignaNumeros(d.proyecto,nuevas.filter(p=>!p.n),d.id,nuevas.filter(p=>p.n).map(p=>p.n));else asignaNumeros(d.proyecto,nuevas,d.id);
@@ -823,14 +831,25 @@ async function aplicaLectura(r,raw,modelo,conservar){const d=r.datos,pr=REG['pro
  const mg=completaExistentes(d.proyecto,nuevas,d.id);for(const pl of mg.planos)await guarda(pl);
  d.piezas=nuevas;d.unidades=u;d.titulo=String(raw.titulo||d.titulo||'').slice(0,120);
  d.dudas=(raw.dudas||[]).map(String).filter(Boolean).slice(0,40);d.comprobaciones=(raw.comprobaciones||[]).map(String).filter(Boolean).slice(0,60);
- d.leido=true;d.modelo=modelo;SEL=null;await guarda(r);pinta();toast(nuevas.length+' piezas '+(conservar?'revisadas':modelo==='Claude'?'importadas':'leídas')+(mg.n?' · '+mg.n+' completadas en otros planos':''),3500)}
+ d.leido=true;d.modelo=modelo;SEL=null;await guarda(r);if(silencio)return nuevas.length;pinta();toast(nuevas.length+' piezas '+(conservar?'revisadas':modelo==='Claude'?'importadas':'leídas')+(mg.n?' · '+mg.n+' completadas en otros planos':''),3500)}
+/* importar de golpe los modelos de Claude de un proyecto: cada archivo va al plano con el mismo nombre de foto */
+const nombreClave=s=>String(s||'').replace(/\.(json|txt)$/i,'').split(' - ')[0].trim().toLowerCase();
+function importarVarios(pr){const f=document.createElement('input');f.type='file';f.multiple=true;f.accept='.json,.txt,application/json,text/plain';
+ f.onchange=async()=>{const fs=[...f.files];if(!fs.length)return;const pls=planosDe(pr.datos.id),pares=[],sinPlano=[],malos=[];
+  for(const x of fs){const k=nombreClave(x.name);const pl=pls.find(p=>p.datos.nombre.trim().toLowerCase()===k)||pls.find(p=>p.datos.nombre.trim().toLowerCase().endsWith(k));if(!pl){sinPlano.push(x.name);continue}
+   try{const raw=parseJSON(await x.text());if(!Array.isArray(raw.piezas)||!raw.piezas.length)throw 0;pares.push([pl,raw,x.name])}catch(e){malos.push(x.name)}}
+  if(!pares.length){toast('Ningún archivo coincide con los planos de este proyecto',4500);mostrarImport(0,sinPlano,malos);return}
+  const ya=pares.filter(([pl])=>(pl.datos.piezas||[]).length).length;if(ya&&!confirm(ya+' de estos planos ya tienen piezas: se sustituyen por las del modelo de Claude.\n\n¿Seguir?'))return;
+  let n=0;for(const [pl,raw,nm] of pares){busy('Importando '+(++n)+' de '+pares.length+'\n'+nm);await aplicaLectura(pl,raw,'Claude',false,true)}busy();pinta();mostrarImport(pares.length,sinPlano,malos)};f.click()}
+function mostrarImport(n,sinPlano,malos){const b=$('#iaRes');if(!b)return;b.innerHTML=`<div class="alert ${sinPlano.length||malos.length?'w':'i'}"><b>${n} modelo${n===1?'':'s'} importado${n===1?'':'s'}.</b>${sinPlano.length?'<br><span class="muted">'+sinPlano.length+' archivo'+(sinPlano.length===1?' no corresponde':'s no corresponden')+' a ninguna foto de este proyecto y no se '+(sinPlano.length===1?'ha usado':'han usado')+': '+sinPlano.map(esc).join(', ')+'</span>':''}${malos.length?'<br>No se pudieron leer: '+malos.map(esc).join(', '):''}</div>`}
 /* importar el modelo que hace Claude en el chat */
 function importarClaude(r){const d=r.datos,m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheetm" role="dialog" aria-modal="true" aria-label="Importar modelo de Claude">
  <div class="row" style="justify-content:space-between"><h2>Importar modelo de Claude</h2><button class="btn g" data-x>Cerrar</button></div>
- <p>Manda la foto de este plano a Claude en el chat y pídele <b>«el modelo para la app de planos»</b>. Copia lo que te dé y pégalo aquí.</p>
+ <p>Manda la foto de este plano a Claude en el chat y pídele <b>«el modelo para la app de planos»</b>. Copia lo que te dé y pégalo aquí, o elige el archivo que te haya pasado.</p>
  <div class="f"><label>Modelo (texto que te da Claude)</label><textarea id="imT" rows="10" placeholder='{"titulo": …, "piezas": [ … ]}'></textarea></div><div id="imE"></div>
- <div class="row" style="margin-top:8px"><button class="btn p" id="imOk">Importar en «${esc(d.nombre)}»</button><button class="btn g" id="imPg">Pegar del portapapeles</button><button class="btn g" data-x>Cancelar</button></div></div>`;
+ <div class="row" style="margin-top:8px"><button class="btn p" id="imOk">Importar en «${esc(d.nombre)}»</button><button class="btn g" id="imPg">Pegar del portapapeles</button><button class="btn g" id="imF">📂 Elegir archivo</button><button class="btn g" data-x>Cancelar</button></div></div>`;
  document.body.appendChild(m);const cerrar=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-x'))cerrar()});
+ $('#imF').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json,.txt,application/json,text/plain';f.onchange=async()=>{if(f.files[0])$('#imT').value=await f.files[0].text()};f.click()};
  $('#imPg').onclick=async()=>{try{$('#imT').value=await navigator.clipboard.readText()}catch(e){toast('No se puede leer el portapapeles: pega con el dedo',3000)}};
  $('#imOk').onclick=async()=>{let raw;try{raw=parseJSON($('#imT').value);if(!Array.isArray(raw.piezas)||!raw.piezas.length)throw new Error('no trae piezas')}catch(e){$('#imE').innerHTML='<div class="alert e">No reconozco el modelo: '+esc(e.message)+'. Copia todo el texto que te da Claude, desde la primera llave { hasta la última }.</div>';return}
   if((d.piezas||[]).length&&!confirm('Importar sustituye las piezas de este plano.\n\n¿Seguir?'))return;cerrar();await aplicaLectura(r,raw,'Claude',false)}}
