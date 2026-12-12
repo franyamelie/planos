@@ -116,7 +116,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261212-planos8</span>
+ <span class="build" id="build">build-20261213-planos9</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -126,7 +126,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261212-planos8';
+const BUILD='build-20261213-planos9';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -678,11 +678,12 @@ async function borraProyecto(pr){if(!confirm('¿Borrar el proyecto "'+pr.datos.n
 function preguntaSiNo(texto,si,no){return new Promise(ok=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheetm" role="dialog" aria-modal="true" aria-label="Pregunta" style="max-width:460px"><p class="big" style="font-size:18px">${esc(texto)}</p><div class="row" style="margin-top:12px"><button class="btn p" data-r="1">${esc(si||'Sí')}</button><button class="btn" data-r="0">${esc(no||'No')}</button></div></div>`;
  document.body.appendChild(m);m.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;m.remove();ok(b.dataset.r==='1')})})}
 function pInicio(){cab('Planos · Despiece',false);const ps=proyectos();
- $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<button class="btn p" id="nuevo">➕ Nuevo proyecto</button></div>
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn" id="paq">📥 Importar paquete de Claude</button><button class="btn p" id="nuevo">➕ Nuevo proyecto</button></div></div>
  ${ps.length?'<div class="list" style="margin-top:12px">'+ps.map(r=>{const pl=planosDe(r.datos.id),np=new Set(piezasProyecto(r.datos.id).map(x=>x.p.n)).size;return `<div class="prow"><button class="pcard pc2" data-p="${esc(r.datos.id)}"><span class="pim" id="pim_${esc(r.datos.id)}"></span><span><span class="big" style="display:block">${esc(r.datos.nombre)}</span><span class="muted">${pl.length} plano${pl.length===1?'':'s'} · ${np} pieza${np===1?'':'s'}${r.datos.variantes?' · '+r.datos.variantes.filas.length+' variantes':''}</span></span></button><button class="btn r pdel" data-del="${esc(r.datos.id)}" aria-label="Borrar el proyecto ${esc(r.datos.nombre)}">🗑 Borrar</button></div>`}).join('')+'</div>'
  :'<div class="empty"><p class="big">Aún no hay proyectos</p><p>Crea uno y súbele las fotos de sus planos: la app sacará el despiece, el plano numerado, el 2D de cada pieza y el modelo 3D.</p></div>'}`;
  $('#nuevo').onclick=async()=>{const n=prompt('Nombre del proyecto','');if(!n||!n.trim())return;const id=uid();await guarda({id:'proy:'+id,datos:{id,nombre:n.trim(),creado:new Date().toISOString()},borrado:false});ir({v:'proyecto',p:id,tab:'planos'})};
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ir({v:'proyecto',p:b.dataset.p,tab:'planos'}));
+ $('#paq').onclick=importarPaquete;
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const pr=REG['proy:'+b.dataset.del];if(pr&&await borraProyecto(pr))pinta()});
  ps.forEach(async r=>{const pl=planosDe(r.datos.id)[0];if(!pl)return;const u=await fotoURL(pl.datos.id).catch(()=>null);const e=document.getElementById('pim_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`})}
 
@@ -832,6 +833,19 @@ async function aplicaLectura(r,raw,modelo,conservar,silencio){const d=r.datos,pr
  d.piezas=nuevas;d.unidades=u;d.titulo=String(raw.titulo||d.titulo||'').slice(0,120);
  d.dudas=(raw.dudas||[]).map(String).filter(Boolean).slice(0,40);d.comprobaciones=(raw.comprobaciones||[]).map(String).filter(Boolean).slice(0,60);
  d.leido=true;d.modelo=modelo;SEL=null;await guarda(r);if(silencio)return nuevas.length;pinta();toast(nuevas.length+' piezas '+(conservar?'revisadas':modelo==='Claude'?'importadas':'leídas')+(mg.n?' · '+mg.n+' completadas en otros planos':''),3500)}
+/* paquete de Claude: un archivo con las fotos y la interpretación de cada plano; crea el proyecto solo */
+function importarPaquete(){const f=document.createElement('input');f.type='file';f.accept='.json,.planos,application/json,text/plain,application/octet-stream';
+ f.onchange=async()=>{const x=f.files[0];if(!x)return;let pq;try{busy('Abriendo el paquete…');pq=JSON.parse(await x.text());if(pq.formato!=='planos-claude'||!Array.isArray(pq.planos)||!pq.planos.length)throw 0}catch(e){busy();toast('Este archivo no es un paquete de Claude para la app de planos',5000);return}busy();
+  const nom=String(pq.proyecto||x.name.replace(/\.(json|planos)$/i,'')||'Proyecto').trim().slice(0,80);let pr=proyectos().find(r=>r.datos.nombre.trim().toLowerCase()===nom.toLowerCase());
+  if(pr&&!await preguntaSiNo('Ya tienes un proyecto «'+pr.datos.nombre+'». ¿Añado estos planos a ese proyecto o creo uno nuevo?','Añadir a ese proyecto','Crear uno nuevo'))pr=null;
+  if(!pr){const id=uid();pr={id:'proy:'+id,datos:{id,nombre:nom,creado:new Date().toISOString()},borrado:false};await guarda(pr)}
+  let n=planosDe(pr.datos.id).length,ok=0,conModelo=0;const fallos=[];
+  for(const [i,p] of pq.planos.entries()){busy('Importando plano '+(i+1)+' de '+pq.planos.length+'\n'+(p.nombre||''));
+   try{const b=await (await fetch(p.foto)).blob();const {blob,w,h}=await reduce(b);const id=uid();await idbPut('img',{id,blob,subida:false});
+    const r={id:'plano:'+id,datos:{id,proyecto:pr.datos.id,nombre:String(p.nombre||('Plano '+(n+1))).slice(0,120),creado:new Date().toISOString(),orden:++n,w,h,piezas:[],leido:false},borrado:false};await guarda(r);ok++;
+    if(p.modelo&&Array.isArray(p.modelo.piezas)&&p.modelo.piezas.length){await aplicaLectura(r,p.modelo,'Claude',false,true);conModelo++}}
+   catch(e){fallos.push(p.nombre||('plano '+(i+1)))}}
+  busy();ir({v:'proyecto',p:pr.datos.id});const b=$('#iaRes');if(b)b.innerHTML=`<div class="alert ${fallos.length?'w':'i'}"><b>Paquete importado:</b> ${ok} plano${ok===1?'':'s'}, ${conModelo} con la interpretación de Claude.${ok>conModelo?' <span class="muted">Los que no traen interpretación (hojas sin piezas) se quedan sin leer.</span>':''}${fallos.length?'<br>No se pudieron importar: '+fallos.map(esc).join(', '):''}</div>`};f.click()}
 /* importar de golpe los modelos de Claude de un proyecto: cada archivo va al plano con el mismo nombre de foto */
 const nombreClave=s=>String(s||'').replace(/\.(json|txt)$/i,'').split(' - ')[0].trim().toLowerCase();
 function importarVarios(pr){const f=document.createElement('input');f.type='file';f.multiple=true;f.accept='.json,.txt,application/json,text/plain';
