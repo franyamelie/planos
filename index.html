@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#185FA5">
+<title>Planos · Despiece</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--az:#185FA5;--az2:#E6F1FB;--tx:#1a1a18;--gr:#6b6a63;--ln:#d3d1c7;--bg:#f5f5f3;--rj:#c0262d;--vd:#15803d;--rs:#e0457b}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+header.top{position:sticky;top:0;z-index:20;background:var(--az);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;font-size:16px}
+.build{font-size:11px;opacity:.8}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px;border-radius:20px;background:var(--az2);color:var(--az);font-weight:600}
+.chip.off{background:#eee;color:var(--gr)}.chip.err{background:#fde8e8;color:var(--rj)}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--az);background:#fff;color:var(--az);padding:0 14px;font-weight:600}
+.btn.p{background:var(--az);color:#fff}.btn.r{border-color:var(--rj);color:var(--rj)}.btn.g{border-color:var(--ln);color:var(--tx)}
+.btn:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--gr);font-size:14px}
+.big{font-size:18px;font-weight:700}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.pcard{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;color:inherit}
+.pcard:focus-visible,.btn:focus-visible{outline:3px solid var(--rs);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin:6px 0 10px}
+.tabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--ln);background:#fff;font-weight:600;color:var(--gr)}
+.tabs button[aria-pressed=true]{background:var(--az);border-color:var(--az);color:#fff}
+.thumbs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.thumb{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:6px;text-align:left;color:inherit}
+.thumb .im{aspect-ratio:3/4;background:#eee center/contain no-repeat;border-radius:8px}
+.thumb b{display:block;font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb span{font-size:12px;color:var(--gr)}
+.st{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:#eee;color:var(--gr)}
+.st.ok{background:#e3f4e8;color:var(--vd)}.st.du{background:#fff3d6;color:#8a5a00}
+/* visor del plano */
+.viewer{position:relative;background:#e9e7e1;border:1px solid var(--ln);border-radius:12px;overflow:auto;height:min(68vh,720px);touch-action:pan-x pan-y}
+.canvas{position:relative;transform-origin:0 0;margin:0 auto}
+.canvas img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--rs);color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mk.on{background:var(--az);transform:translate(-50%,-50%) scale(1.3);z-index:3}
+.bx{position:absolute;border:2px dashed var(--az);background:rgba(24,95,165,.08);pointer-events:none;border-radius:4px}
+.vbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.vbar .btn{min-height:40px}
+.moving{outline:3px solid var(--rs);cursor:crosshair}
+/* lista de despiece */
+.dp{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.it{display:grid;grid-template-columns:36px 84px 84px 84px minmax(0,1fr);gap:8px;align-items:start;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px;text-align:left;width:100%;color:inherit}
+.it.sel{border-color:var(--rs);box-shadow:0 0 0 2px var(--rs) inset}
+.it .n{font-weight:800;color:var(--rs);font-size:18px}
+.it .im{width:84px;height:84px;border-radius:8px;border:1px solid var(--ln);background:#fff center/contain no-repeat;display:grid;place-items:center;font-size:11px;color:var(--gr);text-align:center;overflow:hidden}
+.it .im.d3{background-color:#e8eef5}
+.it .im svg{width:100%;height:100%}
+.it b{display:block}.it .md{font-size:14px;color:var(--az)}.it .mm{font-size:13px;color:var(--gr)}
+.cap{font-size:10px;color:var(--gr);text-align:center;margin-top:2px}
+@media(max-width:560px){.it{grid-template-columns:30px repeat(3,minmax(0,1fr))}.it .tx{grid-column:1/-1}.it .im{width:100%;height:auto;aspect-ratio:1}}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,20,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheetm{background:#fff;width:min(1000px,100%);max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.modal{align-items:center}.sheetm{border-radius:16px}}
+.sheetm h2{margin:0 0 8px;font-size:20px}
+.f{display:grid;gap:4px;margin:8px 0}.f label{font-size:14px;color:var(--gr);font-weight:600}
+.f input,.f select,.f textarea{width:100%;min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:8px 10px;background:#fff}
+.g2{display:grid;gap:0 10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.views{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:8px 0}
+.vw{border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:#fff}
+.vw h3{margin:0;font-size:14px;padding:6px 10px;background:var(--az2);color:var(--az)}
+.vw .bd{height:240px;display:grid;place-items:center;background:#fff}
+.vw .bd img{max-width:100%;max-height:100%}
+.vw .bd svg{width:100%;height:100%}
+#v3{width:100%;height:240px;display:block;background:#e8eef5;touch-action:none}
+.alert{border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.alert.w{background:#fff3d6;color:#5c3b00}.alert.e{background:#fde8e8;color:#7a1116}.alert.i{background:var(--az2);color:#0b3b66}.alert.ok{background:#e3f4e8;color:#0e5528}
+pre.sql{white-space:pre-wrap;background:#0f1b29;color:#d6e6ff;border-radius:10px;padding:10px;font-size:12px;max-height:260px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1a1a18;color:#fff;padding:10px 16px;border-radius:12px;z-index:90;font-size:15px;max-width:92vw}
+.busy{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.75);display:grid;place-items:center;text-align:center;font-size:18px;font-weight:600;color:var(--az);padding:20px}
+.empty{text-align:center;padding:30px 10px;color:var(--gr)}
+/* modelo 3D del proyecto */
+.stage{position:relative;height:min(70vh,720px);min-height:420px;border-radius:12px;overflow:hidden;background:#0d2c4b;touch-action:none;margin-top:6px}
+.stage canvas{display:block;width:100%;height:100%}
+.lbls{position:absolute;inset:0;pointer-events:none}.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.lines path{fill:none;stroke:#ff5c8a;stroke-width:1}.lines circle{fill:#ff5c8a}
+.lb{position:absolute;transform:translateY(-50%);font:600 13px system-ui;white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(10,37,64,.88);border:1px solid #ff5c8a;color:#fff;pointer-events:auto;cursor:pointer}
+.lb.l{transform:translate(-100%,-50%)}.lb.on{background:#ff5c8a}
+.solo{position:absolute;top:10px;left:10px;right:10px;display:none;flex-wrap:wrap;gap:8px;align-items:center;z-index:3}.solo.on{display:flex}
+.solo .sinf{background:rgba(10,37,64,.9);color:#fff;border-radius:10px;padding:6px 10px;line-height:1.3}.solo .sinf b{display:block}.solo .sinf span{font-size:13px;color:#8fd3ff}
+.sheet{position:absolute;inset:0;z-index:2;display:none;background:#fff;overflow:auto;padding:76px 12px 12px}.sheet.on{display:block}.sheet .sh{max-width:1040px;margin:0 auto}.sheet .sh>span{display:block;color:var(--az);font-size:14px}.sheet img{display:block;width:100%;height:auto;margin:10px 0}.sheet .sv{max-width:520px;margin:6px auto}.sheet small{color:var(--gr)}
+.pz{display:flex;flex-wrap:wrap;gap:6px}.pz .btn{min-height:40px;font-weight:500}.pz .btn[aria-pressed=true],.vbar .btn[aria-pressed=true]{background:var(--rs);border-color:var(--rs);color:#fff}
+.pc2{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}.pim{width:96px;height:96px;border-radius:10px;background:#eee center/cover no-repeat;border:1px solid var(--ln)}
+h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
+.views{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
+
+</style>
+</head>
+<body>
+<header class="top">
+ <button id="hBack" aria-label="Volver" hidden>←</button>
+ <h1 id="hTitle">Planos · Despiece</h1>
+ <span class="build" id="build">build-20261212-planos2</span>
+ <button id="hCfg" aria-label="Ajustes">⚙</button>
+</header>
+<main id="app"><div class="empty">Cargando…</div></main>
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+const BUILD='build-20261212-planos2';
+const TABLA='planos_registros',BUCKET='planos';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const lee=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const pon=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function toast(t,ms){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),ms||2600)}
+function busy(t){let b=$('#busy');if(!t){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='busy';b.className='busy';document.body.appendChild(b)}b.textContent=t}
+
+/* ================= BASE DE DATOS LOCAL (IndexedDB) ================= */
+let IDB=null;
+function idbOpen(){return new Promise((ok,ko)=>{const r=indexedDB.open('planosApp',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('reg',{keyPath:'id'});d.createObjectStore('img',{keyPath:'id'})};r.onsuccess=()=>{IDB=r.result;ok()};r.onerror=()=>ko(r.error)})}
+function idb(st,mode,fn){return new Promise((ok,ko)=>{const t=IDB.transaction(st,mode),s=t.objectStore(st);let res;const q=fn(s);if(q)q.onsuccess=()=>res=q.result;t.oncomplete=()=>ok(res);t.onerror=()=>ko(t.error)})}
+const idbAll=st=>idb(st,'readonly',s=>s.getAll());
+const idbGet=(st,id)=>idb(st,'readonly',s=>s.get(id));
+const idbPut=(st,v)=>idb(st,'readwrite',s=>s.put(v));
+
+/* registros: {id, datos, actualizado, borrado, pend} — 'proy:<id>' y 'plano:<id>' */
+const REG={};
+const proyectos=()=>Object.values(REG).filter(r=>r.id.startsWith('proy:')&&!r.borrado).sort((a,b)=>(b.datos.creado||'').localeCompare(a.datos.creado||''));
+const planosDe=pid=>Object.values(REG).filter(r=>r.id.startsWith('plano:')&&!r.borrado&&r.datos.proyecto===pid).sort((a,b)=>(a.datos.orden||0)-(b.datos.orden||0)||(a.datos.creado||'').localeCompare(b.datos.creado||''));
+async function guarda(r){r.actualizado=new Date().toISOString();r.pend=true;REG[r.id]=r;await idbPut('reg',r);programaSubida()}
+
+/* ================= SUPABASE ================= */
+const conf=()=>lee('pl_sb_conf',null),sesion=()=>lee('pl_sb_sesion',null);
+const nube=()=>!!(conf()&&sesion());
+function dispositivo(){let d=lee('pl_disp','');if(!d){d='d'+uid();pon('pl_disp',d)}return d}
+function errH(m,t){const e=new Error(m);e.humano=true;e.tipo=t||'';return e}
+function guardaSesion(j){pon('pl_sb_sesion',{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,user:(j.user&&j.user.id)||(sesion()||{}).user})}
+let _refr=null;
+async function token(){const s=sesion(),c=conf();if(!s)throw errH('Hay que volver a entrar con la contraseña en Ajustes.','sesion');
+ if(Date.now()<s.exp-60000)return s.access;
+ if(_refr)return _refr;
+ _refr=(async()=>{try{const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh})});
+  if(r.status===400||r.status===401){localStorage.removeItem('pl_sb_sesion');throw errH('La sesión ha caducado. Vuelve a entrar en Ajustes.','sesion')}
+  if(!r.ok)throw errH('Supabase no responde (error '+r.status+').','caido');guardaSesion(await r.json());return sesion().access}finally{_refr=null}})();
+ return _refr}
+async function sb(ruta,op){op=op||{};const c=conf(),t=await token();const h=Object.assign({apikey:c.key,Authorization:'Bearer '+t},op.headers||{});
+ const r=await fetch(c.url+ruta,Object.assign({},op,{headers:h}));if(r.ok)return r;let tx='';try{tx=await r.text()}catch(e){}
+ if(r.status===402||r.status===507||/read-only|25006/i.test(tx))throw errH('Supabase ha llegado a su límite. Tus datos siguen en este dispositivo.','lleno');
+ if(r.status===404&&ruta.includes('/rest/'))throw errH('Falta crear la tabla en Supabase. En Ajustes tienes el código de preparación.','tabla');
+ if(r.status===404||(r.status===400&&/bucket|not found/i.test(tx)))throw errH('Falta crear la carpeta de fotos en Supabase. En Ajustes tienes el código de preparación.','bucket');
+ if(r.status===401||r.status===403)throw errH('Supabase no permite el acceso. Revisa el código de preparación.','permiso');
+ throw errH('Supabase no responde (error '+r.status+').','caido')}
+let estado={t:'',err:''},_subT=null,_ocup=false,_otra=false;
+function pintaEstado(){const e=$('#estado');if(e)e.outerHTML=chipEstado()}
+function chipEstado(){if(!conf())return '<span class="chip off" id="estado">Guardado solo en este dispositivo</span>';
+ if(!sesion())return '<span class="chip err" id="estado">Supabase: entra de nuevo en Ajustes</span>';
+ if(estado.err)return `<span class="chip err" id="estado">${esc(estado.err)}</span>`;
+ if(!navigator.onLine)return '<span class="chip off" id="estado">Sin conexión · se subirá luego</span>';
+ return `<span class="chip" id="estado">☁ Supabase${estado.t?' · '+esc(estado.t):''}</span>`}
+function programaSubida(){if(!nube())return;clearTimeout(_subT);_subT=setTimeout(()=>sincroniza(false),1500)}
+async function sincroniza(manual){if(!nube())return;if(_ocup){_otra=true;return}_ocup=true;
+ try{
+  /* 1) subir registros pendientes */
+  const pend=Object.values(REG).filter(r=>r.pend);
+  for(let i=0;i<pend.length;i+=50){const lote=pend.slice(i,i+50);
+   await sb('/rest/v1/'+TABLA+'?on_conflict=id',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(lote.map(r=>({id:r.id,datos:r.datos,actualizado:r.actualizado,borrado:!!r.borrado,dispositivo:dispositivo()})))});
+   for(const r of lote){const cur=REG[r.id];if(cur&&cur.actualizado===r.actualizado){cur.pend=false;await idbPut('reg',cur)}}}
+  /* 2) subir fotos pendientes */
+  const imgs=await idbAll('img');
+  for(const im of imgs){if(im.subida||!im.blob)continue;const reg=REG['plano:'+im.id];if(!reg)continue;
+   await sb('/storage/v1/object/'+BUCKET+'/'+rutaFoto(im.id),{method:'POST',headers:{'Content-Type':'image/jpeg','x-upsert':'true'},body:im.blob});
+   im.subida=true;await idbPut('img',im)}
+  /* 3) traer cambios */
+  const ult=lee('pl_sb_ult',null),inicio=new Date().toISOString();let filas=[],off=0;
+  while(true){let q='/rest/v1/'+TABLA+'?select=id,datos,actualizado,borrado&order=actualizado.asc,id.asc&limit=500&offset='+off;
+   if(ult)q+='&actualizado=gte.'+encodeURIComponent(new Date(new Date(ult).getTime()-300000).toISOString());
+   const t=await (await sb(q)).json();filas=filas.concat(t);if(t.length<500)break;off+=500}
+  let cambio=false;
+  for(const f of filas){const loc=REG[f.id];if(loc&&loc.pend&&loc.actualizado>=f.actualizado)continue;if(loc&&!loc.pend&&loc.actualizado>=f.actualizado)continue;
+   const r={id:f.id,datos:f.datos,actualizado:f.actualizado,borrado:!!f.borrado,pend:false};REG[f.id]=r;await idbPut('reg',r);cambio=true}
+  pon('pl_sb_ult',inicio);estado.err='';estado.t=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  if(cambio)pinta();if(manual)toast('Sincronizado con Supabase')
+ }catch(e){estado.err=e.humano?e.message:'Sin conexión con Supabase';if(manual)toast(estado.err,4000)}
+ finally{_ocup=false;pintaEstado();if(_otra){_otra=false;setTimeout(()=>sincroniza(false),500)}}}
+const rutaFoto=id=>((sesion()||{}).user||'anon')+'/'+id+'.jpg';
+const _imgMem={};
+async function fotoBlob(id){const im=await idbGet('img',id);if(im&&im.blob)return im.blob;
+ if(!nube())return null;const r=await sb('/storage/v1/object/authenticated/'+BUCKET+'/'+rutaFoto(id));const b=await r.blob();await idbPut('img',{id,blob:b,subida:true});return b}
+async function fotoURL(id){if(_imgMem[id])return _imgMem[id];const b=await fotoBlob(id);if(!b)return null;_imgMem[id]=URL.createObjectURL(b);return _imgMem[id]}
+const _imgEl={};
+function fotoImg(id){return _imgEl[id]||(_imgEl[id]=(async()=>{const u=await fotoURL(id);if(!u)return null;const i=new Image();i.src=u;await i.decode();return i})())}
+
+/* ================= SQL DE PREPARACIÓN ================= */
+const SQL=`-- Planos · Despiece: ejecutar una vez en Supabase (SQL Editor > New query > Run)
+create table if not exists public.${TABLA} (
+  id text primary key,
+  usuario uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  datos jsonb not null,
+  actualizado timestamptz not null default now(),
+  borrado boolean not null default false,
+  dispositivo text
+);
+alter table public.${TABLA} enable row level security;
+drop policy if exists "planos solo dueño" on public.${TABLA};
+create policy "planos solo dueño" on public.${TABLA} for all
+  using (usuario = auth.uid()) with check (usuario = auth.uid());
+
+insert into storage.buckets (id, name, public) values ('${BUCKET}', '${BUCKET}', false)
+  on conflict (id) do nothing;
+drop policy if exists "planos fotos leer" on storage.objects;
+drop policy if exists "planos fotos subir" on storage.objects;
+drop policy if exists "planos fotos cambiar" on storage.objects;
+drop policy if exists "planos fotos borrar" on storage.objects;
+create policy "planos fotos leer" on storage.objects for select
+  using (bucket_id = '${BUCKET}' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "planos fotos subir" on storage.objects for insert
+  with check (bucket_id = '${BUCKET}' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "planos fotos cambiar" on storage.objects for update
+  using (bucket_id = '${BUCKET}' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "planos fotos borrar" on storage.objects for delete
+  using (bucket_id = '${BUCKET}' and (storage.foldername(name))[1] = auth.uid()::text);`;
+
+/* ================= UNIDADES Y FORMAS ================= */
+const UNI={mm:1,cm:10,m:1000,in:25.4};
+const fmt=v=>{if(v==null||v===''||isNaN(v))return '';const n=+v;return Math.abs(n-Math.round(n))<1e-9?String(Math.round(n)):String(+n.toFixed(3))};
+const aMM=(v,u)=>Math.round((+v)*(UNI[u]||1));
+const FORMAS={
+ tubo_rect:{t:'Tubo rectangular',d:['a','b','largo','e']},
+ tubo_redondo:{t:'Tubo redondo',d:['d','largo','e']},
+ barra_rect:{t:'Barra / pletina',d:['a','b','largo']},
+ barra_redonda:{t:'Barra redonda / eje',d:['d','largo']},
+ chapa:{t:'Chapa / placa',d:['largo','ancho','e']},
+ cono:{t:'Cono / reducción',d:['d','d2','largo','e']},
+ disco:{t:'Disco / rueda / arandela',d:['d','e','di']},
+ perfil_L:{t:'Perfil L (angular)',d:['a','b','e','largo']},
+ perfil_U:{t:'Perfil U',d:['a','b','e','largo']},
+ tornillo:{t:'Tornillo',d:['d','largo']},
+ tuerca:{t:'Tuerca',d:['d']},
+ otra:{t:'Otra forma (sin dibujo propio)',d:[]}};
+const DNOM={d2:'Diámetro menor',a:'Lado a',b:'Lado b',largo:'Largo',e:'Espesor',d:'Diámetro',di:'Diámetro interior',ancho:'Ancho'};
+const dimsTxt=(f,u,es)=>{if(!f||!FORMAS[f.tipo])return '';const d=f.dims||{};return FORMAS[f.tipo].d.filter(k=>d[k]).map(k=>DNOM[k]+' '+((es||[]).includes(k)?'≈':'')+fmt(d[k])+(u==='in'?'″':' '+(u||''))).join(' · ')};
+const dimsMM=(f,u,es)=>{if(!f||!FORMAS[f.tipo]||u==='mm')return '';const d=f.dims||{};return FORMAS[f.tipo].d.filter(k=>d[k]).map(k=>DNOM[k]+' '+((es||[]).includes(k)?'≈':'')+aMM(d[k],u)+' mm').join(' · ')};
+
+/* ================= DIBUJO 2D ACOTADO (SVG) ================= */
+function svg2D(p,u){
+ const f=p.forma||{},d=f.dims||{},tipo=f.tipo,U=u==='in'?'″':'';
+ const V=x=>fmt(x)+U;const W=360,H=200;let s='';
+ const st='stroke="#1a1a18" stroke-width="1.6" fill="#f2f6fa"',cs='stroke="#185FA5" stroke-width="1" fill="none"',tx='font-size="12" fill="#185FA5" font-family="system-ui" text-anchor="middle"';
+ const ah=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),l=6;const p1=[x2-l*Math.cos(a-0.4),y2-l*Math.sin(a-0.4)],p2=[x2-l*Math.cos(a+0.4),y2-l*Math.sin(a+0.4)];return `<path d="M${x2} ${y2}L${p1}M${x2} ${y2}L${p2}" ${cs}/>`};
+ const cotaH=(x1,x2,y,t,yb)=>`<path d="M${x1} ${yb}V${y+4}M${x2} ${yb}V${y+4}M${x1} ${y}H${x2}" ${cs}/>${ah(x2,y,x1,y)}${ah(x1,y,x2,y)}<text x="${(x1+x2)/2}" y="${y-4}" ${tx}>${esc(t)}</text>`;
+ const cotaV=(y1,y2,x,t,xb)=>`<path d="M${xb} ${y1}H${x-4}M${xb} ${y2}H${x-4}M${x} ${y1}V${y2}" ${cs}/>${ah(x,y2,x,y1)}${ah(x,y1,x,y2)}<text x="${x-6}" y="${(y1+y2)/2+4}" ${tx} text-anchor="end">${esc(t)}</text>`;
+ const lab=(x,y,t)=>`<text x="${x}" y="${y}" font-size="11" fill="#6b6a63" font-family="system-ui" text-anchor="middle">${t}</text>`;
+ /* vista larga (alzado) en la izquierda y sección/perfil a la derecha */
+ const alzado=(L,h,tL,th)=>{const k=Math.min(200/L,90/h);const w=L*k,hh=Math.max(h*k,4),x=20,y=60+(90-hh)/2;return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" ${st}/>`+cotaH(x,x+w,y-14,tL,y-2)+cotaV(y,y+hh,x+w+30,th,x+w+2)+lab(x+w/2,y+hh+22,'Alzado')};
+ const caja=(cx,cy,a,b,ta,tb,hueco)=>{const k=Math.min(90/a,90/b);const w=a*k,h=b*k,x=cx-w/2,y=cy-h/2;let r=`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/>`;if(hueco){const e=Math.max(hueco*k,1.5);r+=`<rect x="${x+e}" y="${y+e}" width="${Math.max(w-2*e,1)}" height="${Math.max(h-2*e,1)}" stroke="#1a1a18" stroke-width="1.2" fill="#fff"/>`}return r+cotaH(x,x+w,y-12,ta,y-2)+cotaV(y,y+h,x-10,tb,x-2)+lab(cx,y+h+20,'Sección')};
+ const circ=(cx,cy,D,tD,di,label)=>{const r=45;let o=`<circle cx="${cx}" cy="${cy}" r="${r}" ${st}/>`;if(di)o+=`<circle cx="${cx}" cy="${cy}" r="${Math.max(r*di/D,2)}" stroke="#1a1a18" stroke-width="1.2" fill="#fff"/>`;return o+cotaH(cx-r,cx+r,cy-r-12,tD,cy)+lab(cx,cy+r+20,label||'Sección')};
+ const n=v=>+v>0;
+ if(tipo==='tubo_rect'||tipo==='barra_rect'){if(!(n(d.a)&&n(d.b)))return null;const L=n(d.largo)?+d.largo:Math.max(d.a,d.b)*3;
+  s=(n(d.largo)?alzado(L,+d.b,'L '+V(L),V(d.b)):'')+caja(n(d.largo)?300:180,105,+d.a,+d.b,V(d.a),V(d.b),tipo==='tubo_rect'?(n(d.e)?+d.e:Math.min(d.a,d.b)*.08):0)+(tipo==='tubo_rect'&&n(d.e)?lab(300,190,'espesor '+V(d.e)):'')}
+ else if(tipo==='tubo_redondo'||tipo==='barra_redonda'){if(!n(d.d))return null;const L=n(d.largo)?+d.largo:+d.d*3;
+  s=(n(d.largo)?alzado(L,+d.d,'L '+V(L),'Ø'+V(d.d)):'')+circ(n(d.largo)?300:180,105,+d.d,'Ø'+V(d.d),tipo==='tubo_redondo'?(n(d.e)?d.d-2*d.e:d.d*.85):0)+(tipo==='tubo_redondo'&&n(d.e)?lab(300,190,'espesor '+V(d.e)):'')}
+ else if(tipo==='chapa'){if(!(n(d.largo)&&n(d.ancho)))return null;const k=Math.min(220/d.largo,120/d.ancho),w=d.largo*k,h=d.ancho*k,x=20,y=40+(120-h)/2;
+  s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${st}/>`+cotaH(x,x+w,y-14,V(d.largo),y-2)+cotaV(y,y+h,x+w+30,V(d.ancho),x+w+2)+lab(x+w/2,y+h+22,'Planta');
+  if(n(d.e)){const t=Math.max(d.e*k,3);s+=`<rect x="${300-t/2}" y="${y}" width="${t}" height="${h}" ${st}/>`+lab(300,y+h+22,'Canto')+`<text x="300" y="${y-6}" ${tx}>e ${esc(V(d.e))}</text>`}}
+ else if(tipo==='cono'){if(!(n(d.d)&&n(d.largo)))return null;const d2=n(d.d2)?+d.d2:0,k=Math.min(200/d.d,130/d.largo),W1=d.d*k,W2=d2*k,Hh=d.largo*k,cx=150,y=40;
+  s=`<path d="M${cx-W1/2} ${y}H${cx+W1/2}L${cx+W2/2} ${y+Hh}H${cx-W2/2}Z" ${st}/>`+cotaH(cx-W1/2,cx+W1/2,y-12,'Ø'+V(d.d),y-2)+(d2?cotaH(cx-W2/2,cx+W2/2,y+Hh+14,'Ø'+V(d2),y+Hh+2):'')+cotaV(y,y+Hh,cx+W1/2+34,V(d.largo),cx+W1/2+2)+(n(d.e)?lab(300,y+Hh+30,'espesor '+esc(V(d.e))):'')+lab(cx,y+Hh+34,'Alzado')}
+ else if(tipo==='disco'){if(!n(d.d))return null;s=circ(110,105,+d.d,'Ø'+V(d.d),n(d.di)?+d.di:0,'Frente');
+  if(n(d.e)){const k=90/d.d,t=Math.max(d.e*k,4);s+=`<rect x="${270-t/2}" y="60" width="${t}" height="90" ${st}/>`+cotaH(270-t/2,270+t/2,48,V(d.e),58)+lab(270,172,'Canto')}}
+ else if(tipo==='perfil_L'||tipo==='perfil_U'){if(!(n(d.a)&&n(d.b)))return null;const e=n(d.e)?+d.e:Math.min(d.a,d.b)*.1,k=Math.min(90/d.a,90/d.b),A=d.a*k,B=d.b*k,E=Math.max(e*k,2),x=250,y=60;
+  let path=tipo==='perfil_L'?`M${x} ${y}V${y+A}H${x+B}V${y+A-E}H${x+E}V${y}Z`:`M${x} ${y}H${x+B}V${y+E}H${x+E}V${y+A-E}H${x+B}V${y+A}H${x}Z`;
+  s=`<path d="${path}" ${st}/>`+cotaV(y,y+A,x-10,V(d.a),x-2)+cotaH(x,x+B,y+A+14,V(d.b),y+A+2)+lab(x+B/2,y+A+32,'Sección'+(n(d.e)?' · e '+esc(V(d.e)):''));
+  if(n(d.largo)){const L=+d.largo,kk=Math.min(180/L,60/A),w=L*kk,h=Math.max(A*kk,4);s+=`<rect x="20" y="${80}" width="${w}" height="${h}" ${st}/>`+cotaH(20,20+w,66,'L '+V(L),78)+lab(20+w/2,80+h+18,'Alzado')}}
+ else if(tipo==='tornillo'){if(!n(d.d))return null;const L=n(d.largo)?+d.largo:d.d*4,k=Math.min(200/(L+d.d*.7),40/(d.d*1.6)),Dd=d.d*k,Ll=L*k,hk=d.d*.7*k,x=40,y=105;
+  s=`<rect x="${x}" y="${y-Dd*.8}" width="${hk}" height="${Dd*1.6}" ${st}/><rect x="${x+hk}" y="${y-Dd/2}" width="${Ll}" height="${Dd}" ${st}/>`+cotaH(x+hk,x+hk+Ll,y-Dd*.8-14,'L '+V(L),y-Dd/2-2)+cotaV(y-Dd/2,y+Dd/2,x+hk+Ll+34,'Ø'+V(d.d),x+hk+Ll+2)+lab(x+hk+Ll/2,y+Dd+28,'Vista lateral')}
+ else if(tipo==='tuerca'){if(!n(d.d))return null;const r=45,cx=180,cy=105;const pts=[0,1,2,3,4,5].map(i=>[cx+r*Math.cos(i*Math.PI/3),cy+r*Math.sin(i*Math.PI/3)].join(',')).join(' ');
+  s=`<polygon points="${pts}" ${st}/><circle cx="${cx}" cy="${cy}" r="${r*.45}" stroke="#1a1a18" stroke-width="1.2" fill="#fff"/>`+lab(cx,cy+r+22,'Rosca Ø'+esc(V(d.d)))}
+ else return null;
+ return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dibujo 2D acotado">${s}</svg>`}
+
+/* ================= 3D DE CADA PIEZA ================= */
+const HAS3=()=>!!window.THREE;
+/* anillo o disco extruido a lo largo de Z, con aristas vivas */
+function anillo(R,r,L){const T=THREE,s=new T.Shape();s.absarc(0,0,R,0,Math.PI*2,false);if(r>0){const h=new T.Path();h.absarc(0,0,r,0,Math.PI*2,true);s.holes.push(h)}const g=new T.ExtrudeGeometry(s,{depth:L,bevelEnabled:false,curveSegments:56});g.translate(0,0,-L/2);return g}
+function malla3D(p,mat0){if(!HAS3())return null;const T=THREE,f=p.forma||{},d=f.dims||{},n=v=>+v>0;const g=new T.Group();
+ const mat=mat0||new T.MeshStandardMaterial({color:0x7d9cc0,metalness:.45,roughness:.4,side:T.DoubleSide});const mk=(geo,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);g.add(m);return m};
+ const tipo=f.tipo;
+ if((tipo==='tubo_rect'||tipo==='barra_rect')&&n(d.a)&&n(d.b)){const L=n(d.largo)?+d.largo:Math.max(d.a,d.b)*3;
+  if(tipo==='tubo_rect'){const e=n(d.e)?+d.e:Math.min(d.a,d.b)*.08;const s=new T.Shape();s.moveTo(-d.a/2,-d.b/2);s.lineTo(d.a/2,-d.b/2);s.lineTo(d.a/2,d.b/2);s.lineTo(-d.a/2,d.b/2);s.closePath();const h=new T.Path();h.moveTo(-d.a/2+e,-d.b/2+e);h.lineTo(-d.a/2+e,d.b/2-e);h.lineTo(d.a/2-e,d.b/2-e);h.lineTo(d.a/2-e,-d.b/2+e);h.closePath();s.holes.push(h);const geo=new T.ExtrudeGeometry(s,{depth:L,bevelEnabled:false});geo.translate(0,0,-L/2);mk(geo).rotation.y=Math.PI/2}
+  else mk(new T.BoxGeometry(L,+d.b,+d.a))}
+ else if((tipo==='tubo_redondo'||tipo==='barra_redonda')&&n(d.d)){const L=n(d.largo)?+d.largo:d.d*3;
+  if(tipo==='tubo_redondo'){const e=n(d.e)?+d.e:d.d*.075;mk(anillo(d.d/2,Math.max(d.d/2-e,d.d*.02),L)).rotation.y=Math.PI/2}
+  else mk(new T.CylinderGeometry(d.d/2,d.d/2,L,40)).rotation.z=Math.PI/2}
+ else if(tipo==='cono'&&n(d.d)&&n(d.largo)){const d2=n(d.d2)?+d.d2:0;mk(new T.CylinderGeometry(d.d/2,Math.max(d2/2,d.d*.005),+d.largo,56,1,true))}
+ else if(tipo==='chapa'&&n(d.largo)&&n(d.ancho)){mk(new T.BoxGeometry(+d.largo,n(d.e)?+d.e:Math.min(d.largo,d.ancho)*.03,+d.ancho))}
+ else if(tipo==='disco'&&n(d.d)){const e=n(d.e)?+d.e:d.d*.2;mk(anillo(d.d/2,n(d.di)?d.di/2:0,e))}
+ else if((tipo==='perfil_L'||tipo==='perfil_U')&&n(d.a)&&n(d.b)){const e=n(d.e)?+d.e:Math.min(d.a,d.b)*.1,L=n(d.largo)?+d.largo:Math.max(d.a,d.b)*3,s=new T.Shape();
+  if(tipo==='perfil_L'){s.moveTo(0,0);s.lineTo(+d.b,0);s.lineTo(+d.b,e);s.lineTo(e,e);s.lineTo(e,+d.a);s.lineTo(0,+d.a);s.closePath()}else{s.moveTo(0,0);s.lineTo(+d.b,0);s.lineTo(+d.b,e);s.lineTo(e,e);s.lineTo(e,d.a-e);s.lineTo(+d.b,d.a-e);s.lineTo(+d.b,+d.a);s.lineTo(0,+d.a);s.closePath()}
+  const geo=new T.ExtrudeGeometry(s,{depth:L,bevelEnabled:false});geo.translate(-d.b/2,-d.a/2,-L/2);mk(geo).rotation.y=Math.PI/2}
+ else if(tipo==='tornillo'&&n(d.d)){const L=n(d.largo)?+d.largo:d.d*4;mk(new T.CylinderGeometry(d.d/2,d.d/2,L,24),0,-L/2,0);mk(new T.CylinderGeometry(d.d*.9,d.d*.9,d.d*.65,6),0,d.d*.32,0)}
+ else if(tipo==='tuerca'&&n(d.d)){const s=new T.Shape();for(let i=0;i<6;i++){const a=i*Math.PI/3,x=d.d*.9*Math.cos(a),y=d.d*.9*Math.sin(a);i?s.lineTo(x,y):s.moveTo(x,y)}s.closePath();const h=new T.Path();h.absarc(0,0,d.d/2,0,Math.PI*2,true);s.holes.push(h);const geo=new T.ExtrudeGeometry(s,{depth:d.d*.8,bevelEnabled:false});geo.translate(0,0,-d.d*.4);mk(geo).rotation.x=Math.PI/2}
+ else return null;
+ return g}
+let R3=null;
+function rend3(){if(R3)return R3;if(!HAS3())return null;const T=THREE;try{const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});const sc=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x445566,.9));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(3,5,4);sc.add(dl);R3={r,sc,cam:new T.PerspectiveCamera(32,1,.001,1e6)};return R3}catch(e){return null}}
+function encuadra(cam,obj,dir){const T=THREE,b=new T.Box3().setFromObject(obj),c=b.getCenter(new T.Vector3()),rr=Math.max(b.getSize(new T.Vector3()).length()/2,1e-6);cam.near=rr*.02;cam.far=rr*50;cam.position.copy(c).addScaledVector(dir||new T.Vector3(.6,.45,.75).normalize(),rr/Math.sin(16*Math.PI/180));cam.lookAt(c);cam.updateProjectionMatrix();return c}
+const _th3={};
+function thumb3D(p){const k=JSON.stringify(p.forma||{});if(k in _th3)return _th3[k];const R=rend3(),g=malla3D(p);if(!R||!g)return _th3[k]=null;
+ R.r.setSize(168,168);R.r.setPixelRatio(1);R.sc.add(g);R.cam.aspect=1;encuadra(R.cam,g);R.r.render(R.sc,R.cam);const u=R.r.domElement.toDataURL('image/png');R.sc.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()});return _th3[k]=u}
+
+/* ================= RECORTES DEL PLANO ================= */
+const _crop={};
+async function recorte(planoId,box,sz){if(!box||box.length!==4)return null;const k=planoId+'|'+box.join(',')+'|'+(sz||168);if(_crop[k])return _crop[k];
+ const im=await fotoImg(planoId).catch(()=>null);if(!im)return null;let [y1,x1,y2,x2]=box.map(v=>v/1000);const mx=(x2-x1)*.12+.01,my=(y2-y1)*.12+.01;x1=Math.max(0,x1-mx);x2=Math.min(1,x2+mx);y1=Math.max(0,y1-my);y2=Math.min(1,y2+my);
+ const W=im.naturalWidth,H=im.naturalHeight,sx=x1*W,sy=y1*H,sw=Math.max((x2-x1)*W,4),sh=Math.max((y2-y1)*H,4),S=sz||168,c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);const k2=Math.min(S/sw,S/sh);x.drawImage(im,sx,sy,sw,sh,(S-sw*k2)/2,(S-sh*k2)/2,sw*k2,sh*k2);return _crop[k]=c.toDataURL('image/jpeg',.85)}
+
+/* ================= GEMINI ================= */
+const gKey=()=>localStorage.getItem('gemini_api_key')||'';
+function promptPlano(ctx){return `Eres un delineante industrial experto. Lee este plano (foto o dibujo técnico) y saca la LISTA DE DESPIECE completa y el MONTAJE en 3D.
+Devuelve SOLO un JSON válido con esta forma:
+{"titulo":"","unidades":"mm|cm|m|in","piezas":[{"n_existente":0,"marca":"","nombre":"","cantidad":1,"perfil":"","medidas":"","subconjunto":"","forma":{"tipo":"","dims":{}},"estimadas":[],"montaje":[{"x":0,"y":0,"z":0,"eje":"x","giro":0}],"box_2d":[ymin,xmin,ymax,xmax],"notas":""}],"variantes":null,"dudas":[""],"comprobaciones":[""]}
+Reglas de las piezas:
+- Una entrada por cada pieza distinta del plano, incluida la tornillería y los elementos comerciales (ruedas, rodamientos, tuercas…). Las piezas iguales van juntas con su cantidad ("(2)" en el plano = cantidad 2). Si el plano tiene una tabla o lista de piezas, úsala: respeta su numeración en "marca", sus nombres, cantidades y materiales (ponlos en "perfil" o "notas").
+- "nombre": nombre claro en español. "perfil": material o perfil como lo indica el plano. "medidas": las cotas tal como aparecen, sin convertir.
+- "unidades": las del plano. Pulgadas (fracciones como 3/8, planos americanos) = "in". No conviertas nada.
+- "forma.tipo": uno de tubo_rect, tubo_redondo, barra_rect, barra_redonda, chapa, cono, disco, perfil_L, perfil_U, tornillo, tuerca, otra. "forma.dims" con estas claves: tubo_rect {a,b,largo,e}, tubo_redondo {d,largo,e}, barra_rect {a,b,largo}, barra_redonda {d,largo}, chapa {largo,ancho,e}, cono {d,d2,largo,e} (d = diámetro mayor arriba, d2 = menor abajo, largo = altura), disco {d,e,di}, perfil_L {a,b,e,largo}, perfil_U {a,b,e,largo}, tornillo {d,largo}, tuerca {d}. Fracciones a decimal (3/8 = 0.375). Para ruedas, engranajes, bridas y anillos usa "disco".
+- Si una cota NO sale en el plano pero hace falta para dibujar la pieza, dedúcela del dibujo (proporciones respecto a cotas conocidas) y pon su clave en "estimadas". Si no se puede deducir, déjala fuera.
+- "box_2d": caja [ymin,xmin,ymax,xmax] normalizada de 0 a 1000 sobre la imagen que rodee el DIBUJO de la pieza (no el texto de su cota).
+- "subconjunto": grupo al que pertenece (p. ej. "Bastidor", "Cuerpo", "Tornillería").
+Reglas del montaje 3D:
+- "montaje": una entrada por cada unidad de la pieza (si cantidad 4 y se ven las 4, pon 4) con la posición del CENTRO de la pieza en el conjunto, en las unidades del plano. Ejes: x hacia la derecha (a lo largo del conjunto), y hacia arriba, z hacia quien mira el plano. Origen: un punto claro del conjunto (el suelo bajo el centro, el eje principal…).
+- "eje": dirección del eje principal de la pieza en el conjunto ("x", "y" o "z"): el largo de tubos, barras y perfiles; el eje de giro de discos, ruedas y tornillos; la cara de las chapas (dirección de su espesor). "giro": grados alrededor de ese eje si hace falta.
+- Usa las cotas para que las piezas encajen entre sí (sin huecos ni piezas metidas unas en otras de más).
+Tablas de tamaños o variantes:
+- Si el plano trae una tabla con varios tamaños o variantes (columnas o filas de medidas, p. ej. D = 200, 300… o "carbón / cascarilla"), devuelve "variantes": {"simbolos":[{"s":"D","nombre":"Diámetro"}],"filas":[{"nombre":"D = 200","valores":{"D":200,"d":120}}]} con TODAS las filas, y en "forma.dims" y "montaje" usa expresiones con esos símbolos (p. ej. "D", "0.5*D", "Hc+Hk") en vez de números. Si no hay tabla, "variantes": null.
+Comprobaciones:
+- Comprueba que las cotas cuadran entre sí (sumas de alturas = total, proporciones de la tabla, piezas que encajan). Si un número de la foto no cuadra, usa el valor coherente y explícalo en "comprobaciones" (p. ej. "En D = 200 la cota hв parece 80, pero la suma da 60").
+- NO inventes datos: lo dudoso o ilegible va en "dudas".
+- "titulo": nombre del conjunto o máquina si se reconoce.
+${ctx?`
+OTROS PLANOS DE ESTE MISMO PROYECTO ya leídos. Si una pieza de este plano es una de estas, pon su número en "n_existente" (si no, 0) y aprovecha este plano para dar las cotas que les falten o confirmar las estimadas. Usa el mismo origen y ejes de montaje que ellas:
+${ctx}`:''}`}
+function candidatosModelos(lista){return lista.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+ .filter(n=>n.startsWith('gemini')&&!/image|tts|embed|audio|exp|gemma|live|native|thinking-exp/.test(n))
+ .sort((a,b)=>{const p=n=>(/flash/.test(n)&&!/lite/.test(n)?0:/pro/.test(n)?1:2);const v=n=>parseFloat((n.match(/(\d+(\.\d+)?)/)||[0,0])[1]);return p(a)-p(b)||v(b)-v(a)||(/latest/.test(b)?1:0)-(/latest/.test(a)?1:0)})}
+let _gm={cola:null,usados:[]};
+async function fetchT(u,o,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(u,Object.assign({},o,{signal:c.signal}))}finally{clearTimeout(t)}}
+async function blobB64(b){return await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(b)})}
+function parseJSON(t){t=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();const i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0||j<0)throw new Error('La IA no ha devuelto una lista válida.');return JSON.parse(t.slice(i,j+1))}
+/* lee el plano probando como mucho 3 modelos; devuelve {ok,datos,errores,hayMas} */
+async function leerConGemini(planoId,nuevaTanda,ctx){const key=gKey();if(!key)throw errH('Falta la clave de Gemini. Ponla en Ajustes.');
+ const b=await fotoBlob(planoId);if(!b)throw errH('No encuentro la foto de este plano.');
+ if(!nuevaTanda||!_gm.cola){_gm.usados=[];let cand=[];try{const r=await fetchT('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(key),{},20000);if(r.ok)cand=candidatosModelos((await r.json()).models||[]);else if(r.status===400||r.status===403)throw errH('Google no acepta la clave de Gemini. Revísala en Ajustes.')}catch(e){if(e.humano)throw e}
+  const pref=lee('pl_gemini_model','');if(!cand.length)cand=['gemini-flash-latest','gemini-pro-latest','gemini-flash-lite-latest'];_gm.cola=[...new Set([pref,...cand].filter(Boolean))]}
+ const tanda=_gm.cola.splice(0,3),errores=[];
+ const body=JSON.stringify({contents:[{role:'user',parts:[{text:promptPlano(ctx)},{inline_data:{mime_type:'image/jpeg',data:await blobB64(b)}}]}],generationConfig:{temperature:0.1,responseMimeType:'application/json',maxOutputTokens:32768}});
+ for(const m of tanda){try{const r=await fetchT('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body},180000);
+   if(!r.ok){let t='';try{t=(await r.json()).error.message}catch(e){}errores.push({m,t:(r.status===429?'cupo gratuito agotado o saturado':r.status>=500?'servidores de Google saturados':'error '+r.status)+(t?' · '+t.slice(0,120):'')});continue}
+   const j=await r.json(),txt=((j.candidates||[])[0]||{}).content;const texto=txt&&txt.parts?txt.parts.map(p=>p.text||'').join(''):'';
+   const datos=parseJSON(texto);if(!Array.isArray(datos.piezas))throw new Error('sin piezas');pon('pl_gemini_model',m);return {ok:true,datos,modelo:m}}
+  catch(e){errores.push({m,t:e.name==='AbortError'?'tardó demasiado':(e.message||'no respondió')})}}
+ return {ok:false,errores,hayMas:_gm.cola.length>0}}
+
+/* ================= NUMERACIÓN COMÚN Y DATOS QUE SE SUMAN ENTRE PLANOS ================= */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9.]+/g,' ').trim();
+const clave=p=>norm(p.nombre)+'|'+norm(p.medidas);
+function piezasProyecto(pid){const out=[];planosDe(pid).forEach(pl=>(pl.datos.piezas||[]).forEach(p=>out.push({p,pl})));return out}
+function asignaNumeros(pid,nuevas,planoId){const ex=piezasProyecto(pid).filter(x=>x.pl.datos.id!==planoId);const porClave={},existen=new Set();let max=0;
+ ex.forEach(({p})=>{existen.add(p.n);porClave[clave(p)]=porClave[clave(p)]||p.n;max=Math.max(max,p.n||0)});
+ const usados=new Set(),mk=p=>{const m=String(p.marca||'').trim();return /^\d{1,4}$/.test(m)?+m:0};
+ /* 1º: la misma pieza de otro plano; 2º: el número que trae el propio plano (globo o tabla); 3º: el siguiente libre */
+ nuevas.forEach(p=>{let n=0;if(p.nEx&&existen.has(p.nEx))n=p.nEx;else if(porClave[clave(p)])n=porClave[clave(p)];p.n=n;if(n)usados.add(n)});
+ nuevas.forEach(p=>{if(p.n)return;const m=mk(p);if(m&&!existen.has(m)&&!usados.has(m)){p.n=m;usados.add(m);porClave[clave(p)]=m}});
+ const todos=()=>Math.max(max,...usados,0);
+ nuevas.forEach(p=>{if(!p.n){p.n=todos()+1;usados.add(p.n);porClave[clave(p)]=p.n}delete p.nEx})}
+/* un plano nuevo completa las piezas con el mismo número de los otros planos */
+function completaExistentes(pid,nuevas,planoId){const cambiados=new Set();let n=0;
+ planosDe(pid).forEach(pl=>{if(pl.datos.id===planoId)return;(pl.datos.piezas||[]).forEach(o=>{const p=nuevas.find(q=>q.n===o.n);if(!p)return;let cam=false;
+  const pf=p.forma||{},of=o.forma||(o.forma={tipo:'otra',dims:{}});of.dims=of.dims||{};
+  if(of.tipo==='otra'&&pf.tipo&&pf.tipo!=='otra'){o.forma=JSON.parse(JSON.stringify(pf));o.est=[...(p.est||[])];cam=true}
+  else if(of.tipo===pf.tipo){Object.entries(pf.dims||{}).forEach(([k,v])=>{const falta=!(k in of.dims),estO=(o.est||[]).includes(k),estP=(p.est||[]).includes(k);
+   if(falta||(estO&&!estP)){of.dims[k]=v;o.est=(o.est||[]).filter(x=>x!==k);if(estP)o.est.push(k);cam=true}})}
+  if((!o.montaje||!o.montaje.length)&&p.montaje&&p.montaje.length){o.montaje=JSON.parse(JSON.stringify(p.montaje));cam=true}
+  if(!o.medidas&&p.medidas){o.medidas=p.medidas;cam=true}if(!o.perfil&&p.perfil){o.perfil=p.perfil;cam=true}if(!o.subconjunto&&p.subconjunto){o.subconjunto=p.subconjunto;cam=true}
+  if(cam){cambiados.add(pl);n++}})});
+ return {n,planos:[...cambiados]}}
+function fraccion(s){s=String(s).trim().replace(',','.');let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m)return +m[1]+m[2]/m[3];m=s.match(/^(\d+)\/(\d+)$/);if(m)return m[1]/m[2];return parseFloat(s)}
+const EXPR=/^[\d\s.,+\-*/()A-Za-zÀ-ÿͰ-ϿЀ-ӿ_₀-₉]+$/;
+function dimVal(v){if(typeof v==='number')return v>0?v:null;const s=String(v==null?'':v).trim();if(!s)return null;if(/^[\d\s.,\/]+$/.test(s)){const f=fraccion(s);return f>0?f:null}return EXPR.test(s)&&s.length<60?s:null}
+function posVal(v){if(typeof v==='number')return isFinite(v)?v:null;const s=String(v==null?'':v).trim();if(!s)return null;if(/^-?[\d.]+$/.test(s))return +s;return EXPR.test(s)&&s.length<60?s:null}
+function normPieza(q,u){const f=q.forma||{};const tipo=FORMAS[f.tipo]?f.tipo:'otra';const dims={};Object.entries(f.dims||{}).forEach(([k,v])=>{if(!FORMAS[tipo].d.includes(k))return;const x=dimVal(v);if(x!=null)dims[k]=x});
+ let box=Array.isArray(q.box_2d)&&q.box_2d.length===4?q.box_2d.map(v=>Math.max(0,Math.min(1000,+v||0))):null;if(box&&(box[2]<=box[0]||box[3]<=box[1]))box=null;
+ const mt=(Array.isArray(q.montaje)?q.montaje:q.montaje?[q.montaje]:[]).slice(0,80).map(m=>({x:posVal(m&&m.x),y:posVal(m&&m.y),z:posVal(m&&m.z),eje:['x','y','z'].includes(String((m&&m.eje)||'').toLowerCase())?String(m.eje).toLowerCase():'',giro:+(m&&m.giro)||0})).filter(m=>m.x!=null&&m.y!=null&&m.z!=null);
+ const est=(Array.isArray(q.estimadas)?q.estimadas:[]).map(String).filter(k=>k in dims);
+ return {id:uid(),nombre:String(q.nombre||'Pieza').slice(0,120),marca:String(q.marca||'').slice(0,40),cantidad:Math.max(1,parseInt(q.cantidad)||1),perfil:String(q.perfil||'').slice(0,160),medidas:String(q.medidas||'').slice(0,200),subconjunto:String(q.subconjunto||'').slice(0,60),notas:String(q.notas||'').slice(0,300),unidades:u,forma:{tipo,dims},box,montaje:mt,est,nEx:parseInt(q.n_existente)||0}}
+function normVariantes(v){if(!v||!Array.isArray(v.filas))return null;
+ const filas=v.filas.slice(0,80).map((f,i)=>{const val={};Object.entries((f&&f.valores)||{}).forEach(([k,x])=>{const n=typeof x==='number'?x:fraccion(String(x));if(isFinite(n))val[String(k).slice(0,12)]=n});return {nombre:String((f&&f.nombre)||('Variante '+(i+1))).slice(0,60),valores:val}}).filter(f=>Object.keys(f.valores).length);
+ if(!filas.length)return null;const simbolos=(Array.isArray(v.simbolos)?v.simbolos:[]).slice(0,40).map(s=>({s:String((s&&s.s)||'').slice(0,12),nombre:String((s&&s.nombre)||'').slice(0,60)})).filter(s=>s.s);return {simbolos,filas}}
+/* contexto de los otros planos del proyecto para la IA */
+function contextoProyecto(pid,planoId){const ps=piezasProyecto(pid).filter(x=>x.pl.datos.id!==planoId);if(!ps.length)return '';const vistos=new Set(),out=[];
+ ps.forEach(({p})=>{if(vistos.has(p.n))return;vistos.add(p.n);out.push({n:p.n,nombre:p.nombre,marca:p.marca||undefined,medidas:p.medidas||undefined,unidades:p.unidades,forma:p.forma,estimadas:(p.est||[]).length?p.est:undefined,montaje:(p.montaje||[]).slice(0,4)})});
+ const pr=REG['proy:'+pid],v=pr&&pr.datos.variantes;let t=JSON.stringify(out.slice(0,120));if(v)t+='\nTabla de variantes ya conocida (símbolos): '+JSON.stringify(v.simbolos)+' · filas: '+v.filas.map(f=>f.nombre).join(', ');return t}
+
+/* ================= VARIANTES Y EXPRESIONES ================= */
+function valsDe(pid){const pr=REG['proy:'+pid];const v=pr&&pr.datos.variantes;if(!v||!v.filas||!v.filas.length)return {};return v.filas[Math.min(pr.datos.varSel||0,v.filas.length-1)].valores||{}}
+function evalNum(x,vals){if(x==null||x==='')return NaN;if(typeof x==='number')return x;let s=String(x).trim().replace(/,/g,'.');if(/^[\d\s.\/]+$/.test(s))return fraccion(s);
+ s=s.replace(/[A-Za-zÀ-ÿͰ-ϿЀ-ӿ_][A-Za-z0-9À-ÿͰ-ϿЀ-ӿ_₀-₉]*/g,id=>{if(id in vals)return '('+(+vals[id])+')';const k=Object.keys(vals).find(k=>k.toLowerCase()===id.toLowerCase());return k?'('+(+vals[k])+')':'#'});
+ if(!/^[\d\s.+\-*/()]+$/.test(s))return NaN;try{const v=Function('"use strict";return ('+s+')')();return isFinite(v)?v:NaN}catch(e){return NaN}}
+function pEval(p,vals){const q=JSON.parse(JSON.stringify(p));const d={};Object.entries((p.forma||{}).dims||{}).forEach(([k,v])=>{const n=evalNum(v,vals);if(n>0)d[k]=n});q.forma={tipo:(p.forma||{}).tipo||'otra',dims:d};
+ q.montaje=(p.montaje||[]).map(m=>({x:evalNum(m.x,vals),y:evalNum(m.y,vals),z:evalNum(m.z,vals),eje:m.eje||'',giro:+m.giro||0})).filter(m=>isFinite(m.x)&&isFinite(m.y)&&isFinite(m.z));q.est=p.est||[];return q}
+
+/* ================= MONTAJE 3D DEL PROYECTO ================= */
+const BASEAX={tubo_rect:'x',tubo_redondo:'x',barra_rect:'x',barra_redonda:'x',perfil_L:'x',perfil_U:'x',chapa:'y',disco:'z',tornillo:'y',tuerca:'y',cono:'y',otra:'y'};
+function orienta(obj,tipo,eje,giro){const T=THREE,v=a=>new T.Vector3(a==='x'?1:0,a==='y'?1:0,a==='z'?1:0);const b=BASEAX[tipo]||'x',t=eje||b;
+ const q=new T.Quaternion().setFromUnitVectors(v(b),v(t));if(giro)q.premultiply(new T.Quaternion().setFromAxisAngle(v(t),giro*Math.PI/180));obj.quaternion.copy(q)}
+const COLOR={tubo_rect:0x3a78c2,tubo_redondo:0x3a78c2,barra_rect:0x5b8fd0,barra_redonda:0xb9c3cd,perfil_L:0x3a78c2,perfil_U:0x3a78c2,chapa:0x7d9cc0,disco:0xb9c3cd,tornillo:0x5c6773,tuerca:0x5c6773,cono:0x3a78c2,otra:0x9aa5b1};
+function visorConjunto(st,pr,gs,onSel){const T=THREE,vals=valsDe(pr.datos.id);let ren;
+ try{ren=new T.WebGLRenderer({antialias:true})}catch(e){st.insertAdjacentHTML('afterbegin','<div class="empty" style="color:#fff">Este dispositivo no puede mostrar 3D.</div>');return {stop(){},cmd(){}}}
+ ren.setPixelRatio(Math.min(devicePixelRatio,2));st.prepend(ren.domElement);
+ const sc=new T.Scene();sc.background=new T.Color(0x0d2c4b);sc.add(new T.HemisphereLight(0xdff2ff,0x1a3550,.85));const l1=new T.DirectionalLight(0xffffff,.95);l1.position.set(5,8,6);sc.add(l1);const l2=new T.DirectionalLight(0x8fd3ff,.35);l2.position.set(-6,3,-4);sc.add(l2);
+ const grid=new T.GridHelper(1,12,0x2c5578,0x1a3a5c);sc.add(grid);
+ const cam=new T.PerspectiveCamera(38,1,.001,5000),ctl=new T.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;
+ const P=[];
+ gs.forEach(G=>{const p=pEval(G.p,vals),k=(UNI[p.unidades]||1)/1000,g=new T.Group();sc.add(g);
+  const mat=new T.MeshStandardMaterial({color:COLOR[p.forma.tipo]||0x9aa5b1,metalness:.45,roughness:.42,side:T.DoubleSide,transparent:true,opacity:1});
+  let hay=false;(p.montaje.length?p.montaje:[null]).forEach(m=>{const ob=malla3D(p,mat);if(!ob)return;hay=true;ob.scale.setScalar(k);orienta(ob,p.forma.tipo,m&&m.eje,m&&m.giro);if(m)ob.position.set(m.x*k,m.y*k,m.z*k);g.add(ob)});
+  P.push({n:G.p.n,name:G.p.nombre,p,g,mat,k,sinPos:!p.montaje.length,sinForma:!hay,sub:p.subconjunto||''})});
+ const bb=new T.Box3();P.forEach(o=>{if(!o.sinPos&&!o.sinForma)bb.expandByObject(o.g)});if(bb.isEmpty())P.forEach(o=>{if(!o.sinForma)bb.expandByObject(o.g)});if(bb.isEmpty())bb.set(new T.Vector3(-.1,0,-.1),new T.Vector3(.1,.2,.1));
+ const R=Math.max(bb.getSize(new T.Vector3()).length()/2,.02);let px=bb.max.x+R*.35;
+ P.forEach(o=>{if(o.sinForma){const s=R*.08,ob=new T.Mesh(new T.BoxGeometry(s,s,s),o.mat);if(!o.sinPos){const m=o.p.montaje[0];ob.position.set(m.x*o.k,m.y*o.k,m.z*o.k)}o.g.add(ob)}
+  if(o.sinPos){const b=new T.Box3().setFromObject(o.g),sz=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());o.g.position.set(px+sz.x/2-c.x,bb.min.y-b.min.y,-c.z);px+=sz.x+R*.12}});
+ const tot=new T.Box3();P.forEach(o=>{o.g.updateMatrixWorld(true);o.box0=new T.Box3().setFromObject(o.g);tot.union(o.box0)});
+ const C=bb.getCenter(new T.Vector3());
+ P.forEach((o,i)=>{o.base=o.g.position.clone();const c=o.box0.getCenter(new T.Vector3());let d=c.clone().sub(C);if(o.sinPos)d.set(1,0,0);if(d.length()<R*.05)d.set(0,i%2?1:-1,0);o.off=d.normalize().multiplyScalar(R*.8);o.a0=c});
+ grid.scale.setScalar(R*4);grid.position.set(C.x,tot.min.y,C.z);
+ const lab=st.querySelector('.lbls'),lines=st.querySelector('.lines'),bar=st.querySelector('.solo'),sheet=st.querySelector('.sheet');
+ P.forEach((o,i)=>{o.e=document.createElement('button');o.e.className='lb';o.e.dataset.i=i;o.e.type='button';lab.appendChild(o.e)});
+ let ex=0,exGoal=0,hi=null,solo=null,sub='',showL=true,cv='v3d',goal=null,run=true,W=1,H=1,last={i:-1,t:0};
+ function fit(e){const b=new T.Box3();P.forEach(o=>{if(o.g.visible)b.union(o.box0.clone().translate(o.off.clone().multiplyScalar(e)))});if(b.isEmpty())b.copy(tot);const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),h=Math.max(s.y,s.x*.8,s.z*.8,1e-3);return {cx:c.x,c:c.y,cz:c.z,h,dist:h*2.1}}
+ function fitSolo(o){const c=o.box0.getCenter(new T.Vector3()),s=Math.max(o.box0.getSize(new T.Vector3()).length(),1e-3);return {cx:c.x,c:c.y,cz:c.z,h:s,dist:s*1.6}}
+ const views=f=>{const t=[f.cx,f.c,f.cz],q=(x,y,z)=>[f.cx+x,f.c+y,f.cz+z];return {v3d:[q(f.dist*.55,f.h*.3,f.dist*.8),t],vfr:[q(0,0,f.dist),t],vla:[q(f.dist,0,0),t],vpl:[q(0,f.dist,.001),t]}};
+ function go(k,jump){cv=k;const f=solo?fitSolo(solo):fit(exGoal),v=views(f)[k];const p=new T.Vector3(...v[0]),t=new T.Vector3(...v[1]);cam.near=f.h/500;cam.far=f.h*80;cam.updateProjectionMatrix();if(jump){cam.position.copy(p);ctl.target.copy(t);goal=null}else goal={p,t};st.dispatchEvent(new CustomEvent('vista',{detail:k}))}
+ function mats(){P.forEach(o=>{o.mat.opacity=hi&&hi!==o?.22:1;o.mat.depthWrite=o.mat.opacity===1;o.mat.emissive.setHex(hi===o?0x8a2347:0);o.mat.needsUpdate=true})}
+ function size(){W=st.clientWidth||1;H=st.clientHeight||1;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
+ const ro=new ResizeObserver(size);ro.observe(st);size();
+ const tv=new T.Vector3(),ta=new T.Vector3(),tw=new T.Vector3();
+ function place(){if(!showL||solo){P.forEach(o=>o.e.style.display='none');lines.innerHTML='';return}
+  const narrow=W<700,nombres=!narrow&&(sub||P.filter(o=>o.g.visible).length<=14),vis=[],f=fit(exGoal);
+  P.forEach(o=>{if(!o.g.visible){o.e.style.display='none';return}tw.copy(o.a0).addScaledVector(o.off,ex);tv.copy(tw).project(cam);if(tv.z>1){o.e.style.display='none';return}ta.set(f.cx,tw.y,f.cz).project(cam);vis.push({o,x:(tv.x+1)/2*W,y:(1-tv.y)/2*H,r:tv.x>=ta.x})});
+  if(!vis.length){lines.innerHTML='';return}
+  const Rr=vis.filter(v=>v.r),L=vis.filter(v=>!v.r),gap=narrow?12:24,sp=Math.min(narrow?21:23,(H-24)/Math.max(Rr.length,L.length,1)),all=vis.map(v=>v.x),rm=nombres?170:30;
+  const xR=Math.min(Math.max(...all)+gap,W-rm),xL=Math.max(Math.min(...all)-gap,rm);let d='',c='';
+  [[Rr,xR,0],[L,xL,1]].forEach(([g,cx,left])=>{g.sort((a,b)=>a.y-b.y);let last2=-1e9,ys=g.map(v=>{const y=Math.max(v.y,last2+sp);last2=y;return y});
+   const over=ys.length?ys[ys.length-1]-(H-12):0;if(over>0){ys=ys.map(y=>y-over);for(let i=ys.length-2;i>=0;i--)ys[i]=Math.min(ys[i],ys[i+1]-sp)}if(ys.length&&ys[0]<12){const u=12-ys[0];ys=ys.map(y=>y+u)}
+   g.forEach((v,i)=>{const y=ys[i],e=v.o.e;e.style.display='';e.textContent=(!nombres&&hi!==v.o)?v.o.n:v.o.n+' · '+v.o.name;e.classList.toggle('l',!!left);e.classList.toggle('on',hi===v.o);e.style.left=cx+'px';e.style.top=y+'px';
+    d+=`M${v.x.toFixed(1)} ${v.y.toFixed(1)}L${cx.toFixed(1)} ${y.toFixed(1)}`;c+=`<circle cx="${v.x.toFixed(1)}" cy="${v.y.toFixed(1)}" r="2.5"/>`})});
+  lines.innerHTML=`<path d="${d}"/>${c}`}
+ function verSolo(o){solo=o;hi=null;mats();P.forEach(q=>q.g.visible=q===o);grid.visible=false;o.g.position.copy(o.base);bar.classList.add('on');bar.querySelector('b').textContent=o.n+' · '+o.name;
+  bar.querySelector('span').textContent=[o.p.perfil,dimsTxt(o.p.forma,o.p.unidades,o.p.est)].filter(Boolean).join(' · ');sheet.classList.remove('on');bar.querySelector('[data-c="2d"]').textContent='Ver despiece 2D';go(cv==='vpl'?'v3d':cv);if(onSel)onSel(null);st.scrollIntoView({block:'center',behavior:'smooth'})}
+ function salSolo(){if(!solo)return;solo=null;P.forEach(q=>q.g.visible=!sub||q.sub===sub);grid.visible=true;bar.classList.remove('on');sheet.classList.remove('on');go(cv)}
+ function tap(i){const o=P[i],t=performance.now();if(!o)return;if(last.i===i&&t-last.t<450){last={i:-1,t:0};verSolo(o);return}last={i,t};if(solo)return;hi=hi===o?null:o;mats();if(onSel)onSel(hi?hi.n:null)}
+ lab.addEventListener('click',e=>{const b=e.target.closest('.lb');if(b)tap(+b.dataset.i)});
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='volver')salSolo();else{const on=!sheet.classList.contains('on');sheet.classList.toggle('on',on);b.textContent=on?'Ver en 3D':'Ver despiece 2D';
+  if(on){const u=hojaVistas(solo.p);sheet.innerHTML=`<div class="sh"><b>${solo.n} · ${esc(solo.name)}</b><span>${esc(bar.querySelector('span').textContent)}</span>${u?`<img src="${u}" alt="Despiece 2D de ${esc(solo.name)}">`:'<p>Esta pieza no tiene forma definida: mira su recorte en el plano.</p>'}${svg2D(solo.p,solo.p.unidades)?'<div class="sv">'+svg2D(solo.p,solo.p.unidades)+'</div>':''}<small>Alzado, perfil y planta de una unidad con sus medidas exteriores, y el dibujo acotado con sus cotas propias.${solo.p.cantidad>1?' Cantidad: '+solo.p.cantidad+'.':''}</small></div>`}}});
+ ctl.addEventListener('start',()=>{goal=null});
+ function loop(){if(!run)return;if(goal){cam.position.lerp(goal.p,.12);ctl.target.lerp(goal.t,.12);if(cam.position.distanceTo(goal.p)<1e-4)goal=null}
+  ex+=(exGoal-ex)*.1;if(Math.abs(exGoal-ex)<.001)ex=exGoal;P.forEach(o=>{if(o!==solo)o.g.position.copy(o.base).addScaledVector(o.off,ex)});
+  ctl.update();ren.render(sc,cam);place();requestAnimationFrame(loop)}
+ go('v3d',true);loop();
+ window.__m3={P,tap,cmd:(c,a)=>api.cmd(c,a)};
+ const api={stop(){run=false;ro.disconnect();ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()},
+  cmd(c,a){if(c==='vista'){if(solo&&a==='vpl')return;go(a)}else if(c==='exp'){salSolo();exGoal=exGoal?0:1;go(cv);return exGoal}else if(c==='rot'){ctl.autoRotate=!ctl.autoRotate;return ctl.autoRotate}
+   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}}};
+ return api}
+/* alzado, perfil y planta de una pieza con sus medidas exteriores */
+function hojaVistas(p){const R=rend3();if(!R)return null;const T=THREE;const fm=new T.MeshBasicMaterial({color:0xe3eaf2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});const g0=malla3D(p,fm);if(!g0)return null;
+ const lm=new T.LineBasicMaterial({color:0x1a1a18}),g=new T.Group();g.add(g0);g.updateMatrixWorld(true);g0.traverse(o=>{if(o.isMesh){const l=new T.LineSegments(new T.EdgesGeometry(o.geometry,28),lm);l.matrixAutoUpdate=false;l.matrix.copy(o.matrixWorld);g.add(l)}});g.updateMatrixWorld(true);
+ const bx=new T.Box3().setFromObject(g),s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),Pn=340,m=70,mx=Math.max(s.x,s.y,s.z,1e-9),k=(Pn-2*m)/mx;
+ const sc2=new T.Scene();sc2.background=new T.Color(0xffffff);sc2.add(g);const cv=document.createElement('canvas');cv.width=Pn*3;cv.height=Pn;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+ R.r.setPixelRatio(1);R.r.setSize(Pn,Pn);
+ [['Alzado',[0,0,1],[0,1,0],'x','y'],['Perfil',[1,0,0],[0,1,0],'z','y'],['Planta',[0,1,0],[0,0,-1],'x','z']].forEach(([t,d,up,h,v],i)=>{const half=Pn/2/k,cm=new T.OrthographicCamera(-half,half,half,-half,0,mx*20);cm.up.set(...up);cm.position.copy(c).add(new T.Vector3(...d).multiplyScalar(mx*5));cm.lookAt(c);cm.updateProjectionMatrix();R.r.render(sc2,cm);x.drawImage(R.r.domElement,i*Pn,0);cotasCanvas(x,i*Pn,Pn,k,s[h],s[v],t,p.unidades);if(i){x.strokeStyle='#d3d1c7';x.beginPath();x.moveTo(i*Pn,10);x.lineTo(i*Pn,Pn-10);x.stroke()}});
+ g.traverse(o=>{if(o.geometry)o.geometry.dispose()});return cv.toDataURL('image/png')}
+function cotasCanvas(x,ox,P,k,w,h,t,u){const lb=v=>u==='in'?fmt(v)+'″ · '+aMM(v,'in')+' mm':fmt(v)+' '+(u||'mm');const cx=ox+P/2,cy=P/2,Wd=w*k,Hd=h*k,x0=cx-Wd/2,x1=cx+Wd/2,y0=cy-Hd/2,y1=cy+Hd/2;
+ x.strokeStyle='#185FA5';x.fillStyle='#185FA5';x.lineWidth=1;x.font='600 13px system-ui';x.textAlign='center';
+ const ar=(a,b,c,d)=>{const an=Math.atan2(d-b,c-a),l=6;x.beginPath();x.moveTo(c,d);x.lineTo(c-l*Math.cos(an-.45),d-l*Math.sin(an-.45));x.moveTo(c,d);x.lineTo(c-l*Math.cos(an+.45),d-l*Math.sin(an+.45));x.stroke()};
+ if(Wd>3){const y=y1+16;x.beginPath();x.moveTo(x0,y1+3);x.lineTo(x0,y+4);x.moveTo(x1,y1+3);x.lineTo(x1,y+4);x.moveTo(x0,y);x.lineTo(x1,y);x.stroke();ar(x1,y,x0,y);ar(x0,y,x1,y);x.fillText(lb(w),cx,y+16)}
+ if(Hd>3){const xx=x0-16;x.beginPath();x.moveTo(x0-3,y0);x.lineTo(xx-4,y0);x.moveTo(x0-3,y1);x.lineTo(xx-4,y1);x.moveTo(xx,y0);x.lineTo(xx,y1);x.stroke();ar(xx,y1,xx,y0);ar(xx,y0,xx,y1);x.save();x.translate(xx-5,cy);x.rotate(-Math.PI/2);x.fillText(lb(h),0,0);x.restore()}
+ x.fillStyle='#6b6a63';x.fillText(t,cx,16)}
+
+/* ================= NAVEGACIÓN Y PANTALLAS ================= */
+let VISTA={v:'inicio'};
+function ir(v){VISTA=v;history.pushState(v,'');pinta();scrollTo(0,0)}
+addEventListener('popstate',e=>{VISTA=e.state||{v:'inicio'};pinta()});
+$('#hBack').onclick=()=>history.back();
+$('#hCfg').onclick=()=>ir({v:'ajustes'});
+function cab(t,back){$('#hTitle').textContent=t;$('#hBack').hidden=!back}
+let LIMPIA=[];function limpia(){LIMPIA.forEach(f=>{try{f()}catch(e){}});LIMPIA=[];document.querySelectorAll('.modal').forEach(m=>m.remove())}
+function pinta(){limpia();const v=VISTA.v;if(v==='proyecto')return pProyecto();if(v==='plano')return pPlano();if(v==='ajustes')return pAjustes();return pInicio()}
+
+function pInicio(){cab('Planos · Despiece',false);const ps=proyectos();
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<button class="btn p" id="nuevo">➕ Nuevo proyecto</button></div>
+ ${ps.length?'<div class="list" style="margin-top:12px">'+ps.map(r=>{const pl=planosDe(r.datos.id),np=new Set(piezasProyecto(r.datos.id).map(x=>x.p.n)).size;return `<button class="pcard pc2" data-p="${esc(r.datos.id)}"><span class="pim" id="pim_${esc(r.datos.id)}"></span><span><span class="big" style="display:block">${esc(r.datos.nombre)}</span><span class="muted">${pl.length} plano${pl.length===1?'':'s'} · ${np} pieza${np===1?'':'s'}${r.datos.variantes?' · '+r.datos.variantes.filas.length+' variantes':''}</span></span></button>`}).join('')+'</div>'
+ :'<div class="empty"><p class="big">Aún no hay proyectos</p><p>Crea uno y súbele las fotos de sus planos: la app sacará el despiece, el plano numerado, el 2D de cada pieza y el modelo 3D.</p></div>'}`;
+ $('#nuevo').onclick=async()=>{const n=prompt('Nombre del proyecto','');if(!n||!n.trim())return;const id=uid();await guarda({id:'proy:'+id,datos:{id,nombre:n.trim(),creado:new Date().toISOString()},borrado:false});ir({v:'proyecto',p:id,tab:'planos'})};
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ir({v:'proyecto',p:b.dataset.p,tab:'planos'}));
+ ps.forEach(async r=>{const pl=planosDe(r.datos.id)[0];if(!pl)return;const u=await fotoURL(pl.datos.id).catch(()=>null);const e=document.getElementById('pim_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`})}
+
+function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir({v:'inicio'});cab(pr.datos.nombre,true);const tab=VISTA.tab||'planos',pls=planosDe(pr.datos.id),vr=pr.datos.variantes;
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
+ ${vr&&vr.filas.length>1?`<div class="f" style="max-width:460px"><label>Tamaño / variante (de la tabla del plano)</label><select id="vsel">${vr.filas.map((f,i)=>`<option value="${i}"${(pr.datos.varSel||0)===i?' selected':''}>${esc(f.nombre)}</option>`).join('')}</select></div>`:''}
+ <div class="tabs"><button data-t="planos" aria-pressed="${tab==='planos'}">Planos (${pls.length})</button><button data-t="modelo" aria-pressed="${tab==='modelo'}">Modelo 3D</button><button data-t="lista" aria-pressed="${tab==='lista'}">Lista de despiece</button></div><div id="cont"></div>`;
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{VISTA.tab=b.dataset.t;history.replaceState(VISTA,'');pinta()});
+ if($('#vsel'))$('#vsel').onchange=async e=>{pr.datos.varSel=+e.target.value;await guarda(pr);pinta()};
+ $('#ren').onclick=async()=>{const n=prompt('Nuevo nombre',pr.datos.nombre);if(!n||!n.trim())return;pr.datos.nombre=n.trim();await guarda(pr);pinta()};
+ $('#del').onclick=async()=>{if(!confirm('¿Borrar el proyecto "'+pr.datos.nombre+'" con todos sus planos y piezas?\n\nNo se puede deshacer.'))return;for(const pl of pls){pl.borrado=true;await guarda(pl)}pr.borrado=true;await guarda(pr);history.back()};
+ if(tab==='planos')return tabPlanos(pr,pls);if(tab==='modelo')return tabModelo(pr);return tabLista(pr,pls)}
+
+function tabModelo(pr){const c=$('#cont'),gs=agrupa(pr.datos.id);
+ if(!HAS3()){c.innerHTML='<div class="alert e">No se ha podido cargar el visor 3D. Revisa la conexión y vuelve a abrir la app.</div>';return}
+ if(!gs.length){c.innerHTML='<div class="empty">Todavía no hay piezas. Abre un plano y pulsa <b>Leer plano con IA</b>.</div>';return}
+ const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],sinPos=gs.filter(g=>!(g.p.montaje||[]).length);
+ c.innerHTML=`<div class="stage" id="st3"><div class="lbls"><svg class="lines"></svg></div><div class="solo"><button class="btn p" data-c="volver">← Volver al conjunto</button><button class="btn" data-c="2d">Ver despiece 2D</button><div class="sinf"><b></b><span></span></div></div><div class="sheet"></div></div>
+ <div class="vbar" id="vb"><button class="btn g" data-v="v3d" aria-pressed="true">Vista 3D</button><button class="btn g" data-v="vfr">Frente</button><button class="btn g" data-v="vla">Lateral</button><button class="btn g" data-v="vpl">Planta</button><button class="btn" id="exp" aria-pressed="false">Despiece</button><button class="btn g" id="rot" aria-pressed="false">Girar solo</button><button class="btn g" id="lbt" aria-pressed="true">Etiquetas</button></div>
+ ${subs.length>1?`<div class="vbar" id="chips"><span class="muted" style="align-self:center">Subconjunto:</span><button class="btn g" data-g="" aria-pressed="true">Todo</button>${subs.map(s=>`<button class="btn g" data-g="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>`:''}
+ ${sinPos.length?`<div class="alert w">${sinPos.length} pieza${sinPos.length===1?'':'s'} sin posición en el montaje (${sinPos.map(g=>g.p.n).join(', ')}): salen a un lado. Puedes ponerla en su ficha (posición X, Y, Z) o leer otro plano que la muestre.</div>`:''}
+ <p class="muted">Toca una pieza (aquí abajo o en las etiquetas) para resaltarla; tócala dos veces para verla sola con su despiece 2D. Arrastra para girar y pellizca para acercar.</p>
+ <div class="pz" id="pz">${gs.map(g=>`<button class="btn g" data-n="${g.p.n}" aria-pressed="false">${g.p.n} · ${esc(g.p.nombre)}</button>`).join('')}</div>`;
+ const v=visorConjunto($('#st3'),pr,gs,n=>{document.querySelectorAll('#pz [data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))});LIMPIA.push(()=>v.stop());
+ $('#st3').addEventListener('vista',e=>document.querySelectorAll('#vb [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===e.detail)));
+ document.querySelectorAll('#vb [data-v]').forEach(b=>b.onclick=()=>v.cmd('vista',b.dataset.v));
+ $('#exp').onclick=e=>{const on=v.cmd('exp');e.currentTarget.setAttribute('aria-pressed',!!on);e.currentTarget.textContent=on?'Montar piezas':'Despiece'};
+ $('#rot').onclick=e=>e.currentTarget.setAttribute('aria-pressed',!!v.cmd('rot'));$('#lbt').onclick=e=>e.currentTarget.setAttribute('aria-pressed',!!v.cmd('lbl'));
+ document.querySelectorAll('#chips [data-g]').forEach(b=>b.onclick=()=>{v.cmd('sub',b.dataset.g);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ document.querySelectorAll('#pz [data-n]').forEach(b=>b.onclick=()=>v.cmd('tap',+b.dataset.n))}
+
+function tabPlanos(pr,pls){const c=$('#cont');
+ c.innerHTML=`<div class="row"><button class="btn p" id="add">📷 Añadir plano (foto o imagen)</button><span class="muted">Puedes añadir varios planos al mismo proyecto: conjunto, detalles, vistas…</span></div>
+ ${pls.length?'<div class="thumbs" style="margin-top:12px">'+pls.map(r=>{const d=r.datos,n=(d.piezas||[]).length;return `<button class="thumb" data-pl="${esc(d.id)}"><div class="im" id="ti_${esc(d.id)}"></div><b>${esc(d.nombre)}</b><span>${d.leido?`<span class="st ${d.dudas&&d.dudas.length?'du':'ok'}">${n} piezas${d.dudas&&d.dudas.length?' · dudas':''}</span>`:'<span class="st">Sin leer</span>'}</span></button>`}).join('')+'</div>':'<div class="empty">Este proyecto aún no tiene planos.</div>'}`;
+ $('#add').onclick=()=>{const f=$('#fileIn');f.value='';f.onchange=()=>anadePlanos(pr,[...f.files]);f.click()};
+ document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>ir({v:'plano',pl:b.dataset.pl}));
+ pls.forEach(async r=>{const u=await fotoURL(r.datos.id).catch(()=>null);const e=document.getElementById('ti_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`})}
+
+async function anadePlanos(pr,files){if(!files.length)return;let n=planosDe(pr.datos.id).length;
+ for(const f of files){busy('Preparando '+f.name+'…');try{const {blob,w,h}=await reduce(f);const id=uid();await idbPut('img',{id,blob,subida:false});
+  await guarda({id:'plano:'+id,datos:{id,proyecto:pr.datos.id,nombre:(f.name||'Plano').replace(/\.[a-z0-9]+$/i,'')||('Plano '+(n+1)),creado:new Date().toISOString(),orden:++n,w,h,piezas:[],leido:false},borrado:false})}
+  catch(e){toast('No se pudo abrir '+f.name,4000)}}
+ busy();pinta();if(files.length===1){const pls=planosDe(pr.datos.id);ir({v:'plano',pl:pls[pls.length-1].datos.id})}}
+async function reduce(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const M=2400,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));return {blob,w,h}}finally{URL.revokeObjectURL(u)}}
+
+/* ---------- pantalla de un plano ---------- */
+let ZOOM=1,MOVER=null,SEL=null;
+function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history.back();const d=r.datos,pr=REG['proy:'+d.proyecto];cab(d.nombre,true);const ps=d.piezas||[];
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<span class="muted">${esc(pr?pr.datos.nombre:'')}</span></div>
+ <div class="row" style="margin:8px 0"><button class="btn p" id="leer">🤖 ${d.leido?'Volver a leer':'Leer plano'} con IA</button><button class="btn" id="addp">➕ Pieza a mano</button><button class="btn g" id="renp">Renombrar</button><button class="btn r" id="delp">Borrar plano</button></div>
+ <div id="iaRes"></div>
+ ${d.leido?`<div class="alert i">${esc(d.titulo||'Plano leído')} · unidades: <b>${d.unidades==='in'?'pulgadas':esc(d.unidades||'mm')}</b> · ${ps.length} piezas${d.modelo?' · leído con '+esc(d.modelo):''}</div>`:''}
+ ${(d.dudas||[]).length?`<div class="alert w"><b>Dudas de la lectura</b> (revísalas en el plano):<ul style="margin:4px 0 0 18px;padding:0">${d.dudas.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
+ ${(d.comprobaciones||[]).length?`<div class="alert i"><b>Comprobaciones de la lectura</b>:<ul style="margin:4px 0 0 18px;padding:0">${d.comprobaciones.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
+ <div class="vbar"><button class="btn g" id="zm">−</button><button class="btn g" id="zf">Ajustar</button><button class="btn g" id="zp">+</button><span class="muted" id="movTxt"></span></div>
+ <div class="viewer" id="vw"><div class="canvas" id="cv"><img id="pimg" alt="Plano"></div></div>
+ <h2 style="font-size:18px;margin:16px 0 6px">Despiece de este plano</h2>
+ <div class="dp" id="dpl"></div>`;
+ $('#leer').onclick=()=>leer(r,false);$('#addp').onclick=()=>editaPieza(r,null);
+ $('#renp').onclick=async()=>{const n=prompt('Nombre del plano',d.nombre);if(!n||!n.trim())return;d.nombre=n.trim();await guarda(r);pinta()};
+ $('#delp').onclick=async()=>{if(!confirm('¿Borrar este plano y sus piezas?\n\nNo se puede deshacer.'))return;r.borrado=true;await guarda(r);history.back()};
+ $('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
+ fotoURL(d.id).then(u=>{if(u){$('#pimg').src=u;$('#pimg').onload=()=>{zoom(ZOOM);marcas(r)}}else $('#vw').innerHTML='<div class="empty">No se encuentra la foto de este plano en este dispositivo ni en Supabase.</div>'});
+ $('#cv').onclick=e=>{if(!MOVER)return;const rc=$('#cv').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*1000,y=(e.clientY-rc.top)/rc.height*1000;const p=ps.find(q=>q.id===MOVER);if(p){const b=p.box||[y-40,x-40,y+40,x+40],h=(b[2]-b[0])/2,w=(b[3]-b[1])/2;p.box=[y-h,x-w,y+h,x+w].map(v=>Math.round(Math.max(0,Math.min(1000,v))));guarda(r)}MOVER=null;$('#vw').classList.remove('moving');$('#movTxt').textContent='';marcas(r);listaPlano(r)};
+ listaPlano(r)}
+function zoom(z){ZOOM=Math.max(1,Math.min(5,z));const cv=$('#cv'),vw=$('#vw');if(!cv)return;const img=$('#pimg'),ar=img.naturalWidth?img.naturalHeight/img.naturalWidth:1.4;const fitW=Math.min(vw.clientWidth,(vw.clientHeight-4)/ar);cv.style.width=Math.max(fitW*ZOOM,50)+'px'}
+function marcas(r){const cv=$('#cv');if(!cv)return;cv.querySelectorAll('.mk,.bx').forEach(e=>e.remove());(r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box;
+ if(SEL===p.id){const b=document.createElement('div');b.className='bx';Object.assign(b.style,{left:x1/10+'%',top:y1/10+'%',width:(x2-x1)/10+'%',height:(y2-y1)/10+'%'});cv.appendChild(b)}
+ const m=document.createElement('button');m.className='mk'+(SEL===p.id?' on':'');m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';m.onclick=e=>{if(MOVER)return;e.stopPropagation();selecciona(r,p.id,true)};cv.appendChild(m)})}
+function selecciona(r,id,desdePlano){SEL=SEL===id&&desdePlano?null:id;marcas(r);document.querySelectorAll('#dpl .it').forEach(e=>e.classList.toggle('sel',e.dataset.id===SEL));if(desdePlano&&SEL){const e=document.querySelector(`#dpl .it[data-id="${SEL}"]`);if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+function centraEn(p){const vw=$('#vw'),cv=$('#cv');if(!p.box||!vw)return;const [y1,x1,y2,x2]=p.box;vw.scrollTo({left:(x1+x2)/2000*cv.clientWidth-vw.clientWidth/2,top:(y1+y2)/2000*cv.clientHeight-vw.clientHeight/2,behavior:'smooth'})}
+function listaPlano(r){const el=$('#dpl');if(!el)return;const ps=[...(r.datos.piezas||[])].sort((a,b)=>a.n-b.n),vals=valsDe(r.datos.proyecto);
+ if(!ps.length){el.innerHTML='<div class="empty">'+(r.datos.leido?'No hay piezas.':'Pulsa <b>Leer plano con IA</b> para sacar el despiece, o añade piezas a mano.')+'</div>';return}
+ el.innerHTML=ps.map(p=>itemHTML(p,pEval(p,vals),null)).join('');
+ ps.forEach(p=>rellenaItem(p,pEval(p,vals),r.datos.id));
+ el.querySelectorAll('.it').forEach(b=>{b.onclick=()=>{const p=ps.find(q=>q.id===b.dataset.id);if(SEL===p.id){editaPieza(r,p);return}selecciona(r,p.id,false);centraEn(p)}})}
+function itemHTML(p,pe,extra){const u=p.unidades,dt=dimsTxt(pe.forma,u,pe.est),dm=dimsMM(pe.forma,u,pe.est);
+ return `<button class="it${SEL===p.id?' sel':''}" data-id="${esc(p.id)}"><span class="n">${p.n}</span>
+ <span><span class="im" id="c_${esc(p.id)}">plano</span><div class="cap">Plano</div></span>
+ <span><span class="im" id="s_${esc(p.id)}"></span><div class="cap">2D</div></span>
+ <span><span class="im d3" id="t_${esc(p.id)}"></span><div class="cap">3D</div></span>
+ <span class="tx"><b>${esc(p.nombre)}${p.marca?' <span class="muted">('+esc(p.marca)+')</span>':''}</b><span class="md">${esc(p.perfil||'')}${p.perfil&&p.medidas?' · ':''}${esc(p.medidas||'')}</span>
+ <div class="mm">Cant. ${p.cantidad}${p.subconjunto?' · '+esc(p.subconjunto):''}${dt?' · '+esc(dt):''}${dm?' · '+esc(dm):''}${(pe.est||[]).length?' · <b>≈ estimada</b>':''}${(p.montaje||[]).length?'':' · sin posición 3D'}</div>${extra||''}</span></button>`}
+async function rellenaItem(p,pe,planoId){const s=document.getElementById('s_'+p.id),t=document.getElementById('t_'+p.id),c=document.getElementById('c_'+p.id);
+ const sv=svg2D(pe,p.unidades);if(s)s.innerHTML=sv||'sin dibujo';
+ if(t){const u=thumb3D(pe);if(u)t.style.backgroundImage=`url("${u}")`;else t.textContent='sin 3D'}
+ if(c){const u=await recorte(planoId,p.box);if(u){c.textContent='';c.style.backgroundImage=`url("${u}")`}else c.textContent='sin posición'}}
+
+async function leer(r,mas){const d=r.datos,pr=REG['proy:'+d.proyecto],box=$('#iaRes');if(!gKey()){box.innerHTML='<div class="alert e">Falta la clave de Gemini. Ponla en <b>Ajustes</b> (⚙).</div>';return}
+ if(!mas&&d.leido&&(d.piezas||[]).length&&!confirm('Volver a leer sustituye las piezas de este plano (también las que hayas corregido a mano).\n\n¿Seguir?'))return;
+ busy('Leyendo el plano con la IA…\nPuede tardar hasta un par de minutos.');let res;
+ try{res=await leerConGemini(d.id,mas,contextoProyecto(d.proyecto,d.id))}catch(e){busy();box.innerHTML=`<div class="alert e">${esc(e.humano?e.message:'No se pudo leer: '+e.message)}</div>`;return}busy();
+ if(!res.ok){box.innerHTML=`<div class="alert e"><b>No se ha podido leer el plano.</b> Modelos probados:<ul style="margin:4px 0 0 18px;padding:0">${res.errores.map(x=>'<li><b>'+esc(x.m)+'</b>: '+esc(x.t)+'</li>').join('')}</ul>${res.hayMas?'<div class="row" style="margin-top:8px"><button class="btn p" id="mas">Probar 3 modelos más</button></div>':'<p>No quedan más modelos por probar ahora. El cupo gratuito de Gemini se renueva cada día.</p>'}</div>`;const m=$('#mas');if(m)m.onclick=()=>leer(r,true);return}
+ const u=['mm','cm','m','in'].includes(res.datos.unidades)?res.datos.unidades:'mm';const nuevas=(res.datos.piezas||[]).map(q=>normPieza(q,u));asignaNumeros(d.proyecto,nuevas,d.id);
+ const vr=normVariantes(res.datos.variantes);if(vr&&pr){const old=pr.datos.variantes;if(!old||vr.filas.length>=old.filas.length){pr.datos.variantes=vr;if((pr.datos.varSel||0)>=vr.filas.length)pr.datos.varSel=0;await guarda(pr)}}
+ const mg=completaExistentes(d.proyecto,nuevas,d.id);for(const pl of mg.planos)await guarda(pl);
+ d.piezas=nuevas;d.unidades=u;d.titulo=String(res.datos.titulo||'').slice(0,120);
+ d.dudas=(res.datos.dudas||[]).map(String).filter(Boolean).slice(0,40);d.comprobaciones=(res.datos.comprobaciones||[]).map(String).filter(Boolean).slice(0,40);
+ d.leido=true;d.modelo=res.modelo;SEL=null;await guarda(r);pinta();toast(nuevas.length+' piezas leídas'+(mg.n?' · '+mg.n+' completadas en otros planos':''),3500)}
+
+/* ---------- ficha de una pieza (ver y editar) ---------- */
+function editaPieza(r,p){const d=r.datos,nueva=!p,vals=valsDe(d.proyecto);p=p?JSON.parse(JSON.stringify(p)):{id:uid(),nombre:'',marca:'',cantidad:1,perfil:'',medidas:'',subconjunto:'',notas:'',unidades:d.unidades||'mm',forma:{tipo:'otra',dims:{}},box:null,n:0,montaje:[],est:[]};
+ p.est=p.est||[];p.montaje=p.montaje||[];const m0=p.montaje[0]||{};
+ const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheetm" role="dialog" aria-modal="true" aria-label="Pieza">
+ <div class="row" style="justify-content:space-between"><h2>${nueva?'Nueva pieza':'Pieza '+p.n+' · '+esc(p.nombre)}</h2><button class="btn g" data-x>Cerrar</button></div>
+ <div class="views"><div class="vw"><h3>En el plano</h3><div class="bd" id="mC">${p.box?'…':'<span class="muted">Sin posición en el plano</span>'}</div></div><div class="vw"><h3>Dibujo 2D acotado</h3><div class="bd" id="mS"></div></div><div class="vw"><h3>Alzado · perfil · planta</h3><div class="bd" id="mV"></div></div><div class="vw"><h3>3D (gírala con el dedo)</h3><canvas id="v3"></canvas></div></div>
+ <div class="g2"><div class="f"><label>Número</label><input id="fN" type="number" min="1" value="${p.n||''}" placeholder="auto"></div><div class="f"><label>Cantidad</label><input id="fQ" type="number" min="1" value="${p.cantidad}"></div><div class="f"><label>Marca en el plano</label><input id="fM" value="${esc(p.marca)}"></div><div class="f"><label>Unidades</label><select id="fU">${['mm','cm','m','in'].map(x=>`<option value="${x}"${p.unidades===x?' selected':''}>${x==='in'?'pulgadas':x}</option>`).join('')}</select></div></div>
+ <div class="f"><label>Nombre</label><input id="fNo" value="${esc(p.nombre)}"></div>
+ <div class="g2"><div class="f"><label>Perfil / material</label><input id="fP" value="${esc(p.perfil)}"></div><div class="f"><label>Subconjunto</label><input id="fSu" value="${esc(p.subconjunto)}"></div></div>
+ <div class="f"><label>Medidas (como en el plano)</label><input id="fMe" value="${esc(p.medidas)}"></div>
+ <div class="f"><label>Forma para el 2D y el 3D</label><select id="fT">${Object.entries(FORMAS).map(([k,v])=>`<option value="${k}"${p.forma.tipo===k?' selected':''}>${v.t}</option>`).join('')}</select></div>
+ <div class="g2" id="fD"></div><p class="muted" id="fDn"></p>
+ <div class="big" style="font-size:16px;margin-top:10px">Posición en el montaje 3D${p.montaje.length>1?' <span class="muted">(unidad 1 de '+p.montaje.length+')</span>':''}</div>
+ <div class="g2"><div class="f"><label>X (derecha)</label><input id="mX" value="${esc(m0.x!=null?m0.x:'')}"></div><div class="f"><label>Y (arriba)</label><input id="mY" value="${esc(m0.y!=null?m0.y:'')}"></div><div class="f"><label>Z (hacia ti)</label><input id="mZ" value="${esc(m0.z!=null?m0.z:'')}"></div><div class="f"><label>Eje de la pieza</label><select id="mE"><option value="">automático</option>${['x','y','z'].map(a=>`<option value="${a}"${m0.eje===a?' selected':''}>${a.toUpperCase()}</option>`).join('')}</select></div><div class="f"><label>Giro (grados)</label><input id="mG" inputmode="decimal" value="${esc(m0.giro||'')}"></div></div>
+ <div class="f"><label>Notas</label><textarea id="fNt" rows="2">${esc(p.notas)}</textarea></div>
+ <div class="row" style="margin-top:8px"><button class="btn p" id="ok">Guardar</button>${nueva?'':'<button class="btn" id="mv">📍 Colocar en el plano</button><button class="btn r" id="bo">Borrar pieza</button>'}<button class="btn g" data-x>Cancelar</button></div></div>`;
+ document.body.appendChild(m);let v3=null,tm=0;const cerrar=()=>{if(v3)v3.stop();m.remove()};
+ m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-x'))cerrar()});
+ const raw0={};Object.entries(p.forma.dims||{}).forEach(([k,v])=>raw0[k]=String(v));
+ const dimsUI=()=>{const t=$('#fT').value;$('#fD').innerHTML=FORMAS[t].d.map(k=>`<div class="f"><label>${DNOM[k]}${p.forma.tipo===t&&p.est.includes(k)?' <span class="st du">≈ estimada</span>':''}</label><input data-d="${k}" value="${p.forma.tipo===t&&p.forma.dims[k]!=null?esc(typeof p.forma.dims[k]==='number'?fmt(p.forma.dims[k]):p.forma.dims[k]):''}"></div>`).join('');
+  const vr=(REG['proy:'+d.proyecto]||{datos:{}}).datos.variantes;$('#fDn').textContent=vr?'Puedes escribir números o fórmulas con los símbolos de la tabla: '+vr.simbolos.map(s=>s.s).join(', ')+' (p. ej. 0.5*D).':'';
+  m.querySelectorAll('[data-d]').forEach(i=>i.oninput=vista)};
+ const lee2=()=>{const dims={};m.querySelectorAll('[data-d]').forEach(i=>{const x=dimVal(i.value);if(x!=null)dims[i.dataset.d]=x});return {tipo:$('#fT').value,dims}};
+ const vista=()=>{clearTimeout(tm);tm=setTimeout(()=>{const q=pEval(Object.assign({},p,{forma:lee2(),unidades:$('#fU').value}),vals);$('#mS').innerHTML=svg2D(q,q.unidades)||'<span class="muted">Esta forma no tiene dibujo acotado propio: usa el recorte del plano.</span>';
+  const h=hojaVistas(q);$('#mV').innerHTML=h?`<img src="${h}" alt="Alzado, perfil y planta">`:'<span class="muted">Sin forma definida</span>';if(v3)v3.pon(q)},120)};
+ $('#fT').onchange=()=>{dimsUI();vista()};$('#fU').onchange=vista;dimsUI();v3=visor3D($('#v3'));vista();
+ if(p.box)recorte(d.id,p.box,480).then(u=>{if(u)$('#mC').innerHTML=`<img src="${u}" alt="Pieza en el plano">`});
+ $('#ok').onclick=async()=>{const forma=lee2();const est=(p.forma.tipo===forma.tipo?p.est:[]).filter(k=>k in forma.dims&&String(forma.dims[k])===String(raw0[k]!=null?dimVal(raw0[k]):''));
+  const q=Object.assign(p,{nombre:$('#fNo').value.trim()||'Pieza',marca:$('#fM').value.trim(),cantidad:Math.max(1,parseInt($('#fQ').value)||1),perfil:$('#fP').value.trim(),medidas:$('#fMe').value.trim(),subconjunto:$('#fSu').value.trim(),notas:$('#fNt').value.trim(),unidades:$('#fU').value,forma,est});
+  const mx=posVal($('#mX').value),my=posVal($('#mY').value),mz=posVal($('#mZ').value);
+  if(mx!=null&&my!=null&&mz!=null){const n0={x:mx,y:my,z:mz,eje:$('#mE').value,giro:+$('#mG').value||0};q.montaje=[n0,...(q.montaje||[]).slice(1)]}else if(!$('#mX').value.trim()&&!$('#mY').value.trim()&&!$('#mZ').value.trim())q.montaje=[];
+  const nn=parseInt($('#fN').value);const lst=d.piezas||(d.piezas=[]);if(nn>0)q.n=nn;else if(!q.n)asignaNumeros(d.proyecto,[q],null);
+  const i=lst.findIndex(x=>x.id===q.id);if(i>=0)lst[i]=q;else lst.push(q);if(!d.leido)d.leido=true;await guarda(r);cerrar();SEL=q.id;pinta();
+  if(nueva&&VISTA.v==='plano'){MOVER=q.id;$('#vw').classList.add('moving');$('#movTxt').textContent='Toca en el plano donde está la pieza '+q.n}};
+ const mv=$('#mv');if(mv)mv.onclick=()=>{cerrar();if(VISTA.v!=='plano')ir({v:'plano',pl:d.id});MOVER=p.id;SEL=p.id;setTimeout(()=>{$('#vw').classList.add('moving');$('#movTxt').textContent='Toca en el plano donde está la pieza '+p.n;marcas(r)},50)};
+ const bo=$('#bo');if(bo)bo.onclick=async()=>{if(!confirm('¿Borrar la pieza '+p.n+' de este plano?'))return;d.piezas=(d.piezas||[]).filter(x=>x.id!==p.id);await guarda(r);cerrar();SEL=null;pinta()}}
+function visor3D(cv){if(!HAS3())return null;const T=THREE;let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return null}
+ const sc=new T.Scene();sc.background=new T.Color(0xe8eef5);sc.add(new T.HemisphereLight(0xffffff,0x445566,.9));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(3,5,4);sc.add(dl);
+ const cam=new T.PerspectiveCamera(32,1,.001,1e6),ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=true;let g=null,run=true;
+ const size=()=>{const w=cv.clientWidth||1,h=cv.clientHeight||1;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();const ro=new ResizeObserver(size);ro.observe(cv);
+ const loop=()=>{if(!run)return;ctl.update();r.render(sc,cam);requestAnimationFrame(loop)};loop();
+ return {pon(p){if(g){sc.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}g=malla3D(p);if(g){sc.add(g);const c=encuadra(cam,g);ctl.target.copy(c)}},stop(){run=false;ro.disconnect();r.dispose();if(r.forceContextLoss)r.forceContextLoss()}}}
+
+/* ---------- lista de despiece del proyecto (todos los planos) ---------- */
+function agrupa(pid){const m=new Map();piezasProyecto(pid).forEach(({p,pl})=>{if(!m.has(p.n))m.set(p.n,{p,pl,planos:[],cant:0});const g=m.get(p.n);g.planos.push(pl.datos.nombre);g.cant=Math.max(g.cant,p.cantidad)});return [...m.values()].sort((a,b)=>a.p.n-b.p.n)}
+function tabLista(pr,pls){const c=$('#cont'),gs=agrupa(pr.datos.id),vals=valsDe(pr.datos.id),vr=pr.datos.variantes;
+ if(!gs.length){c.innerHTML='<div class="empty">Todavía no hay piezas. Abre un plano y pulsa <b>Leer plano con IA</b>.</div>';return}
+ const est=gs.filter(g=>(g.p.est||[]).length),sinPos=gs.filter(g=>!(g.p.montaje||[]).length),dud=[];pls.forEach(pl=>[...(pl.datos.dudas||[]),...(pl.datos.comprobaciones||[])].forEach(x=>dud.push([pl.datos.nombre,x])));
+ const subs=[...new Set(gs.map(g=>g.p.subconjunto||''))];
+ c.innerHTML=`<div class="row"><button class="btn p" id="cp">Copiar para Excel</button><button class="btn" id="csv">Descargar CSV</button><span class="muted">${gs.length} piezas distintas · ${gs.reduce((s,g)=>s+g.cant,0)} unidades${vr?' · variante: '+esc(vr.filas[Math.min(pr.datos.varSel||0,vr.filas.length-1)].nombre):''}</span></div>
+ <p class="muted">Una pieza que sale en varios planos lleva el mismo número y se cuenta una vez (la mayor cantidad indicada). Toca una pieza para ver su ficha.</p>
+ ${subs.map(s=>`${subs.length>1?`<h2 class="sub">${esc(s||'Sin subconjunto')}</h2>`:''}<div class="dp">${gs.filter(g=>(g.p.subconjunto||'')===s).map(g=>itemHTML(g.p,pEval(g.p,vals),`<div class="mm">En: ${esc([...new Set(g.planos)].join(', '))}</div>`)).join('')}</div>`).join('')}
+ <div class="card"><div class="big">Qué sale del plano y qué no</div>
+ ${est.length?`<p><b>Medidas estimadas (≈)</b>, deducidas del dibujo porque el plano no las acota: ${est.map(g=>`${g.p.n} ${esc(g.p.nombre)} (${(g.p.est||[]).map(k=>DNOM[k]||k).join(', ')})`).join(' · ')}.</p>`:'<p>Todas las medidas de las piezas salen del plano.</p>'}
+ ${sinPos.length?`<p><b>Sin posición en el montaje 3D:</b> ${sinPos.map(g=>g.p.n+' '+esc(g.p.nombre)).join(' · ')}.</p>`:''}
+ ${dud.length?`<p><b>Dudas y comprobaciones de la lectura:</b></p><ul style="margin:0;padding-left:20px">${dud.map(([pn,x])=>`<li>${esc(x)} <span class="muted">(${esc(pn)})</span></li>`).join('')}</ul>`:'<p>La lectura no ha dejado dudas.</p>'}
+ <p class="muted">Cuantos más planos del proyecto leas (detalles, vistas, tablas), más medidas se completan y menos quedan estimadas.</p></div>`;
+ gs.forEach(g=>rellenaItem(g.p,pEval(g.p,vals),g.pl.datos.id));
+ c.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const g=gs.find(x=>x.p.id===b.dataset.id);editaPieza(g.pl,g.p)});
+ const filas=()=>[['Nº','Nombre','Marca','Cantidad','Perfil / material','Medidas (plano)','Unidades','Forma','Cotas','Cotas en mm','Estimadas','Subconjunto','Posición 3D (x, y, z)','Planos','Notas'],...gs.map(g=>{const p=g.p,pe=pEval(p,vals),m=pe.montaje[0];return [p.n,p.nombre,p.marca,g.cant,p.perfil,p.medidas,p.unidades==='in'?'pulgadas':p.unidades,(FORMAS[pe.forma.tipo]||{}).t||'',dimsTxt(pe.forma,p.unidades,[]),p.unidades==='mm'?dimsTxt(pe.forma,'mm',[]):dimsMM(pe.forma,p.unidades,[]),(pe.est||[]).map(k=>DNOM[k]||k).join(', '),p.subconjunto,m?[m.x,m.y,m.z].map(v=>fmt(v)).join(', '):'',[...new Set(g.planos)].join(', '),p.notas]})];
+ $('#cp').onclick=async()=>{const t=filas().map(f=>f.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Lista copiada: pégala en Excel')}catch(e){toast('No se pudo copiar',3000)}};
+ $('#csv').onclick=()=>{const t='﻿'+filas().map(f=>f.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='Despiece '+pr.datos.nombre.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.csv';document.body.appendChild(a);a.click();a.remove()}}
+
+/* ---------- ajustes ---------- */
+function pAjustes(){cab('Ajustes',true);const c=conf()||lee('tp_sb_conf',null)||{};const con=nube();
+ $('#app').innerHTML=`<div class="card"><div class="big">☁ Supabase (ordenador y teléfono)</div>
+ ${con?`<div class="alert ok">Conectado como <b>${esc(conf().email)}</b>. Los cambios se sincronizan solos.</div><div class="row"><button class="btn p" id="sy">Sincronizar ahora</button><button class="btn r" id="out">Desconectar este dispositivo</button></div>`
+ :`<p class="muted">Usa el mismo proyecto de Supabase, correo y contraseña que TimerPro. ${lee('tp_sb_conf',null)&&!conf()?'He rellenado la dirección y la clave de TimerPro.':''}</p>
+ <div class="f"><label>Dirección del proyecto (Project URL)</label><input id="sU" value="${esc(c.url||'')}" placeholder="https://xxxx.supabase.co"></div>
+ <div class="f"><label>Clave pública (anon key)</label><input id="sK" value="${esc(c.key||'')}"></div>
+ <div class="f"><label>Correo</label><input id="sE" type="email" value="${esc(c.email||'')}" autocomplete="username"></div>
+ <div class="f"><label>Contraseña</label><input id="sP" type="password" autocomplete="current-password"></div>
+ <div class="row"><button class="btn p" id="in">Conectar</button><span class="muted" id="sMsg"></span></div>`}
+ <details style="margin-top:10px"><summary><b>Código de preparación de Supabase</b> (una sola vez)</summary><p class="muted">En Supabase: <b>SQL Editor</b> → <b>New query</b> → pega esto → <b>Run</b>. Crea la tabla de planos y la carpeta de fotos, sin tocar las de TimerPro.</p><pre class="sql">${esc(SQL)}</pre><button class="btn" id="cSql">Copiar código</button></details></div>
+ <div class="card"><div class="big">🤖 Clave de Gemini</div><p class="muted">La misma que usa TimerPro. Solo se usa cuando pulsas <b>Leer plano con IA</b>.</p>
+ <div class="f"><label>Clave (API key)</label><input id="gK" value="${esc(gKey())}" autocomplete="off"></div><div class="row"><button class="btn p" id="gS">Guardar clave</button>${lee('pl_gemini_model','')?'<span class="muted">Último modelo bueno: '+esc(lee('pl_gemini_model',''))+'</span>':''}</div></div>
+ <div class="card"><div class="big">💾 Copia de seguridad</div><p class="muted">Descarga todos los proyectos con sus fotos en un archivo, o carga uno.</p><div class="row"><button class="btn" id="bD">Descargar copia</button><button class="btn" id="bL">Cargar copia</button></div></div>
+ <p class="muted" style="text-align:center">${BUILD}</p>`;
+ const q=s=>$(s);if(q('#cSql'))q('#cSql').onclick=async()=>{try{await navigator.clipboard.writeText(SQL);toast('Código copiado')}catch(e){toast('No se pudo copiar')}};
+ q('#gS').onclick=()=>{const v=q('#gK').value.trim();if(v)localStorage.setItem('gemini_api_key',v);else localStorage.removeItem('gemini_api_key');_gm.cola=null;toast('Clave guardada')};
+ if(con){q('#sy').onclick=()=>sincroniza(true);q('#out').onclick=()=>{if(!confirm('¿Desconectar este dispositivo de Supabase? Los datos se quedan aquí y en Supabase.'))return;localStorage.removeItem('pl_sb_sesion');localStorage.removeItem('pl_sb_conf');pinta()}}
+ else q('#in').onclick=async()=>{const u=q('#sU').value.trim().replace(/\/+$/,''),k=q('#sK').value.trim(),e=q('#sE').value.trim().toLowerCase(),p=q('#sP').value,msg=t=>q('#sMsg').textContent=t;
+  if(!/^https:\/\/[^\/]+$/.test(u)||!k||!e||!p){msg('Faltan datos.');return}msg('Conectando…');
+  try{const r=await fetch(u+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:k,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});
+   if(r.status===400||r.status===401){msg('El correo o la contraseña no son correctos.');return}if(!r.ok){msg('Supabase ha rechazado la entrada (error '+r.status+').');return}
+   pon('pl_sb_conf',{url:u,key:k,email:e});guardaSesion(await r.json());pon('pl_sb_ult',null);
+   Object.values(REG).forEach(x=>x.pend=true);for(const x of Object.values(REG))await idbPut('reg',x);
+   msg('Sincronizando…');await sincroniza(false);if(estado.err){msg(estado.err);return}toast('Conectado a Supabase');pinta()}
+  catch(er){msg('No se ha podido conectar. Si el proyecto lleva días sin usarse, ábrelo en Supabase y pulsa Resume project.')}};
+ q('#bD').onclick=async()=>{busy('Preparando copia…');try{const imgs={};for(const r of Object.values(REG))if(r.id.startsWith('plano:')&&!r.borrado){const b=await fotoBlob(r.datos.id).catch(()=>null);if(b)imgs[r.datos.id]='data:image/jpeg;base64,'+await blobB64(b)}
+  const t=JSON.stringify({app:'planos',build:BUILD,fecha:new Date().toISOString(),registros:Object.values(REG).filter(r=>!r.borrado).map(r=>({id:r.id,datos:r.datos,actualizado:r.actualizado})),fotos:imgs});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='Planos copia '+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()}finally{busy()}};
+ q('#bL').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{const fl=f.files[0];if(!fl)return;busy('Cargando copia…');try{const j=JSON.parse(await fl.text());if(j.app!=='planos')throw 0;let n=0;
+  for(const x of j.registros||[]){const loc=REG[x.id];if(loc&&loc.actualizado>=x.actualizado)continue;await guarda({id:x.id,datos:x.datos,borrado:false});n++}
+  for(const [id,u] of Object.entries(j.fotos||{})){if(await idbGet('img',id))continue;const b=await (await fetch(u)).blob();await idbPut('img',{id,blob:b,subida:false})}
+  toast(n+' registros cargados');programaSubida()}catch(e){toast('Ese archivo no es una copia de Planos',4000)}finally{busy()}};f.click()}}
+
+/* ================= ARRANQUE ================= */
+(async()=>{try{await idbOpen();(await idbAll('reg')).forEach(r=>REG[r.id]=r)}catch(e){$('#app').innerHTML='<div class="alert e">Este navegador no permite guardar datos (modo privado). Ábrela en una ventana normal.</div>';return}
+ history.replaceState(VISTA,'');pinta();
+ if(nube())sincroniza(false);
+ setInterval(()=>{if(nube()&&document.visibilityState==='visible')sincroniza(false)},60000);
+ addEventListener('online',()=>{pintaEstado();sincroniza(false)});addEventListener('offline',pintaEstado);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza(false)});
+ addEventListener('resize',()=>{if(VISTA.v==='plano')zoom(ZOOM)});
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ window.__app={REG,sincroniza,pinta,ir}})();
+</script>
+</body>
+</html>
