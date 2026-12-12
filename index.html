@@ -111,7 +111,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261212-planos3</span>
+ <span class="build" id="build">build-20261212-planos4</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -121,7 +121,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261212-planos3';
+const BUILD='build-20261212-planos4';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -521,54 +521,79 @@ function pInicio(){cab('Planos · Despiece',false);const ps=proyectos();
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>ir({v:'proyecto',p:b.dataset.p,tab:'planos'}));
  ps.forEach(async r=>{const pl=planosDe(r.datos.id)[0];if(!pl)return;const u=await fotoURL(pl.datos.id).catch(()=>null);const e=document.getElementById('pim_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`})}
 
-function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir({v:'inicio'});cab(pr.datos.nombre,true);
- const pls=planosDe(pr.datos.id),vr=pr.datos.variantes,gs=agrupa(pr.datos.id),sinLeer=pls.filter(r=>!r.datos.leido);
- const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],sinPos=gs.filter(g=>!(g.p.montaje||[]).length);
- $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn p" id="add">📷 Añadir plano</button><button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
- <div id="iaRes"></div>
- ${vr&&vr.filas.length>1?`<div class="f" style="max-width:460px"><label>Tamaño / variante (de la tabla del plano)</label><select id="vsel">${vr.filas.map((f,i)=>`<option value="${i}"${(pr.datos.varSel||0)===i?' selected':''}>${esc(f.nombre)}</option>`).join('')}</select></div>`:''}
- ${gs.length&&HAS3()?`<div class="stage" id="st3"><div class="lbls"><svg class="lines"></svg></div>
+/* ---------- visor 3D con su menú (igual para el proyecto y para cada plano) ---------- */
+function htmlVisor(gs){const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],sinPos=gs.filter(g=>!(g.p.montaje||[]).length);
+ return `<div class="stage" id="st3"><div class="lbls"><svg class="lines"></svg></div>
   <div class="solo"><button class="btn p" data-c="volver">← Volver al conjunto</button><button class="btn" data-c="2d">Ver despiece 2D</button><button class="btn" data-c="edit">✎ Editar pieza</button><div class="sinf"><b></b><span></span></div></div><div class="sheet"></div>
   <div class="p2d" id="p2d"><div class="pls" id="pls"></div><div class="pwa" id="pwa"><div class="pwi" id="pwi"><img id="p2i" alt="Plano con las piezas numeradas"></div></div></div></div>
  <div class="vbar" id="vb"><button class="btn g" id="m3" aria-pressed="true">Modelo 3D</button><button class="btn g" id="m2" aria-pressed="false">Plano 2D</button><span class="sep"></span><button class="btn g" data-v="v3d" aria-pressed="true">Vista 3D</button><button class="btn g" data-v="vfr">Frente</button><button class="btn g" data-v="vla">Lateral</button><button class="btn g" data-v="vpl">Planta</button><button class="btn" id="exp" aria-pressed="false">Despiece</button><button class="btn g" id="rot" aria-pressed="false">Girar solo</button><button class="btn g" id="lbt" aria-pressed="true">Etiquetas</button></div>
  ${subs.length>1?`<div class="vbar" id="chips"><span class="muted" style="align-self:center">Subconjunto:</span><button class="btn g" data-g="" aria-pressed="true">Todo</button>${subs.map(s=>`<button class="btn g" data-g="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>`:''}
  <p class="muted">Toca una pieza (en la lista, en las etiquetas o en el plano) para resaltarla; tócala dos veces para verla sola, con su despiece 2D y el botón para editarla. Arrastra para girar y pellizca para acercar.</p>
- ${sinPos.length?`<div class="alert w">${sinPos.length} pieza${sinPos.length===1?'':'s'} sin posición en el montaje (${sinPos.map(g=>g.p.n).join(', ')}): salen a un lado. Puedes ponerla en su ficha (posición X, Y, Z) o leer otro plano que la muestre.</div>`:''}`
- :`<div class="hero"><div class="big">📷 Haz una foto del plano</div><p>La app la lee con la IA y te monta el modelo 3D, el plano numerado, el despiece 2D de cada pieza y la lista de despiece.</p><div class="row" style="justify-content:center"><button class="btn p" id="add2">📷 Añadir plano (foto o imagen)</button>${sinLeer.length?`<button class="btn" id="leerTodo">🤖 Leer ${sinLeer.length} plano${sinLeer.length===1?'':'s'} sin leer</button>`:''}</div></div>`}
- <h2 class="sub">Planos del proyecto (${pls.length})</h2>
- ${pls.length?'<div class="thumbs">'+pls.map(r=>{const d=r.datos,n=(d.piezas||[]).length;return `<button class="thumb" data-pl="${esc(d.id)}"><div class="im" id="ti_${esc(d.id)}"></div><b>${esc(d.nombre)}</b><span>${d.leido?`<span class="st ${d.dudas&&d.dudas.length?'du':'ok'}">${n} piezas${d.dudas&&d.dudas.length?' · dudas':''}</span>`:'<span class="st">Sin leer</span>'}</span></button>`}).join('')+'</div><p class="muted">Toca un plano para verlo en grande, volver a leerlo o corregir sus piezas.</p>':'<p class="muted">Aún no hay planos. Puedes añadir varios: conjunto, detalles, vistas, tablas…</p>'}
- ${sinLeer.length&&gs.length?`<div class="row"><button class="btn" id="leerTodo">🤖 Leer ${sinLeer.length} plano${sinLeer.length===1?'':'s'} sin leer</button></div>`:''}
- ${gs.length?'<h2 class="sub" style="font-size:20px">Lista de despiece</h2><div id="cont"></div>':''}`;
- const add=()=>{const f=$('#fileIn');f.value='';f.onchange=()=>anadePlanos(pr,[...f.files]);f.click()};$('#add').onclick=add;if($('#add2'))$('#add2').onclick=add;
- document.querySelectorAll('#leerTodo').forEach(b=>b.onclick=()=>leerVarios(sinLeer));
- if($('#vsel'))$('#vsel').onchange=async e=>{pr.datos.varSel=+e.target.value;await guarda(pr);pinta()};
- $('#ren').onclick=async()=>{const n=prompt('Nuevo nombre',pr.datos.nombre);if(!n||!n.trim())return;pr.datos.nombre=n.trim();await guarda(pr);pinta()};
- $('#del').onclick=async()=>{if(!confirm('¿Borrar el proyecto "'+pr.datos.nombre+'" con todos sus planos y piezas?\n\nNo se puede deshacer.'))return;for(const pl of pls){pl.borrado=true;await guarda(pl)}pr.borrado=true;await guarda(pr);history.back()};
- document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>ir({v:'plano',pl:b.dataset.pl}));
- pls.forEach(async r=>{const u=await fotoURL(r.datos.id).catch(()=>null);const e=document.getElementById('ti_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`});
- if(!gs.length||!HAS3())return;
- /* lista de despiece debajo del visor */
- let scT=0;const st=$('#st3');
- tabLista(pr,pls,g=>{v.cmd('tap',g.p.n);clearTimeout(scT);scT=setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),470)});
+ ${sinPos.length?`<div class="alert w">${sinPos.length} pieza${sinPos.length===1?'':'s'} sin posición en el montaje (${sinPos.map(g=>g.p.n).join(', ')}): salen a un lado. Puedes ponerla en su ficha (posición X, Y, Z).</div>`:''}`}
+function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
+ tabLista(pr,pls,g=>{v.cmd('tap',g.p.n);clearTimeout(scT);scT=setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),470)},gs);
  const marca=n=>{document.querySelectorAll('#cont .it').forEach(e=>e.classList.toggle('sel',n!=null&&+e.dataset.n===n));document.querySelectorAll('#pwi .mk').forEach(e=>e.classList.toggle('on',n!=null&&+e.dataset.n===n))};
- const v=visorConjunto(st,pr,gs,marca,n=>{const g=gs.find(x=>x.p.n===n);if(g)editaPieza(g.pl,g.p)});LIMPIA.push(()=>v.stop());
+ v=visorConjunto(st,pr,gs,marca,n=>{const g=gs.find(x=>x.p.n===n);if(g)editaPieza(g.pl,g.p)});LIMPIA.push(()=>v.stop());
  st.addEventListener('vista',e=>document.querySelectorAll('#vb [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===e.detail)));
  document.querySelectorAll('#vb [data-v]').forEach(b=>b.onclick=()=>{modo(true);v.cmd('vista',b.dataset.v)});
  $('#exp').onclick=e=>{modo(true);const on=v.cmd('exp');e.currentTarget.setAttribute('aria-pressed',!!on);e.currentTarget.textContent=on?'Montar piezas':'Despiece'};
  $('#rot').onclick=e=>e.currentTarget.setAttribute('aria-pressed',!!v.cmd('rot'));$('#lbt').onclick=e=>e.currentTarget.setAttribute('aria-pressed',!!v.cmd('lbl'));
  document.querySelectorAll('#chips [data-g]').forEach(b=>b.onclick=()=>{modo(true);v.cmd('sub',b.dataset.g);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
- /* plano 2D dentro del visor, con las piezas numeradas */
  const p2d=$('#p2d'),leidos=pls.filter(r=>(r.datos.piezas||[]).length);let actual=leidos[0]||pls[0];
  function modo(es3d){$('#m3').setAttribute('aria-pressed',es3d);$('#m2').setAttribute('aria-pressed',!es3d);p2d.classList.toggle('on',!es3d);if(!es3d)verPlano(actual)}
  $('#m3').onclick=()=>modo(true);$('#m2').onclick=()=>modo(false);
  $('#pls').innerHTML=pls.length>1?pls.map(r=>`<button class="btn g" data-p2="${esc(r.datos.id)}">${esc(r.datos.nombre)}</button>`).join(''):'';
  $('#pls').onclick=e=>{const b=e.target.closest('[data-p2]');if(b)verPlano(REG['plano:'+b.dataset.p2])};
- function ajusta(){const r=actual&&actual.datos,a=$('#pwa'),w=a.clientWidth,h=a.clientHeight;if(!r||!w||!h)return;const ar=(r.w||1)/(r.h||1),W=Math.min(w,h*ar);const i=$('#pwi');i.style.width=W+'px';i.style.height=W/ar+'px'}
+ function ajusta(){const r=actual&&actual.datos,a=$('#pwa');if(!r||!a)return;const w=a.clientWidth,h=a.clientHeight;if(!w||!h)return;const ar=(r.w||1)/(r.h||1),W=Math.min(w,h*ar);const i=$('#pwi');i.style.width=W+'px';i.style.height=W/ar+'px'}
  async function verPlano(r){if(!r)return;actual=r;document.querySelectorAll('[data-p2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2===r.datos.id));
   const u=await fotoURL(r.datos.id).catch(()=>null);$('#p2i').src=u||'';ajusta();const pi=$('#pwi');pi.querySelectorAll('.mk').forEach(e=>e.remove());
   (r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box,m=document.createElement('button');m.className='mk';m.dataset.n=p.n;m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';
    m.onclick=()=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)};pi.appendChild(m)})}
- const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect())}
+ const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect());return v}
+/* piezas de un solo plano, agrupadas por número */
+function agrupaPlano(r){const m=new Map();(r.datos.piezas||[]).forEach(p=>{if(!m.has(p.n))m.set(p.n,{p,pl:r,planos:[r.datos.nombre],cant:0});const g=m.get(p.n);g.cant=Math.max(g.cant,p.cantidad)});return [...m.values()].sort((a,b)=>a.p.n-b.p.n)}
+
+function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir({v:'inicio'});cab(pr.datos.nombre,true);
+ const pls=planosDe(pr.datos.id),vr=pr.datos.variantes,gs=agrupa(pr.datos.id),sinLeer=pls.filter(r=>!r.datos.leido);
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn p" id="add">📷 Añadir plano</button><button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
+ <div id="iaRes"></div>
+ ${vr&&vr.filas.length>1?`<div class="f" style="max-width:460px"><label>Tamaño / variante (de la tabla del plano)</label><select id="vsel">${vr.filas.map((f,i)=>`<option value="${i}"${(pr.datos.varSel||0)===i?' selected':''}>${esc(f.nombre)}</option>`).join('')}</select></div>`:''}
+ <h2 class="sub" style="font-size:20px">Planos del proyecto (${pls.length})</h2>
+ ${pls.length?'<div class="thumbs">'+pls.map(r=>{const d=r.datos,n=(d.piezas||[]).length;return `<button class="thumb" data-pl="${esc(d.id)}"><div class="im" id="ti_${esc(d.id)}"></div><b>${esc(d.nombre)}</b><span>${d.leido?`<span class="st ${d.dudas&&d.dudas.length?'du':'ok'}">${n} piezas${d.dudas&&d.dudas.length?' · dudas':''}</span>`:'<span class="st">Sin leer</span>'}</span></button>`}).join('')+'</div><p class="muted">Toca un plano para ver <b>su modelo 3D</b> con su menú, su plano numerado y su lista de piezas.</p>'
+ :`<div class="hero"><div class="big">📷 Haz una foto del plano</div><p>La app la lee con la IA y te monta el modelo 3D, el plano numerado, el despiece 2D de cada pieza y la lista de despiece.</p><button class="btn p" id="add2">📷 Añadir plano (foto o imagen)</button></div>`}
+ ${sinLeer.length?`<div class="row"><button class="btn" id="leerTodo">🤖 Leer ${sinLeer.length} plano${sinLeer.length===1?'':'s'} sin leer</button></div>`:''}
+ ${gs.length&&HAS3()?`<h2 class="sub" style="font-size:20px">Todo el proyecto junto</h2><p class="muted">Aquí se juntan las piezas de todos los planos. Si cada plano es una vista o una parte distinta, ábrelo arriba para ver su propio 3D.</p>`+htmlVisor(gs)+'<h2 class="sub" style="font-size:20px">Lista de despiece del proyecto</h2><div id="cont"></div>':''}`;
+ const add=()=>{const f=$('#fileIn');f.value='';f.onchange=()=>anadePlanos(pr,[...f.files]);f.click()};$('#add').onclick=add;if($('#add2'))$('#add2').onclick=add;
+ if($('#leerTodo'))$('#leerTodo').onclick=()=>leerVarios(sinLeer);
+ if($('#vsel'))$('#vsel').onchange=async e=>{pr.datos.varSel=+e.target.value;await guarda(pr);pinta()};
+ $('#ren').onclick=async()=>{const n=prompt('Nuevo nombre',pr.datos.nombre);if(!n||!n.trim())return;pr.datos.nombre=n.trim();await guarda(pr);pinta()};
+ $('#del').onclick=async()=>{if(!confirm('¿Borrar el proyecto "'+pr.datos.nombre+'" con todos sus planos y piezas?\n\nNo se puede deshacer.'))return;for(const pl of pls){pl.borrado=true;await guarda(pl)}pr.borrado=true;await guarda(pr);history.back()};
+ document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>ir({v:'plano',pl:b.dataset.pl}));
+ pls.forEach(async r=>{const u=await fotoURL(r.datos.id).catch(()=>null);const e=document.getElementById('ti_'+r.datos.id);if(e&&u)e.style.backgroundImage=`url("${u}")`});
+ if(gs.length&&HAS3())montaVisor(pr,pls,gs)}
+
+/* ---------- pantalla de un plano: su propio 3D con su menú ---------- */
+let ZOOM=1,MOVER=null,SEL=null;
+function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history.back();const d=r.datos,pr=REG['proy:'+d.proyecto];cab(d.nombre,true);const gs=agrupaPlano(r),ps=d.piezas||[];
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<span class="muted">${esc(pr?pr.datos.nombre:'')}</span></div>
+ <div class="row" style="margin:8px 0"><button class="btn p" id="leer">🤖 ${d.leido?'Volver a leer':'Leer plano'} con IA</button><button class="btn" id="addp">➕ Pieza a mano</button><button class="btn g" id="renp">Renombrar</button><button class="btn r" id="delp">Borrar plano</button></div>
+ <div id="iaRes"></div>
+ ${d.leido?`<div class="alert i">${esc(d.titulo||'Plano leído')} · unidades: <b>${d.unidades==='in'?'pulgadas':esc(d.unidades||'mm')}</b> · ${ps.length} piezas${d.modelo?' · leído con '+esc(d.modelo):''}</div>`:''}
+ ${gs.length&&HAS3()?htmlVisor(gs):`<div class="hero"><div class="big">🤖 ${d.leido?'Este plano no tiene piezas':'Este plano aún no está leído'}</div><p>Pulsa <b>${d.leido?'Volver a leer':'Leer plano'} con IA</b> y la app sacará sus piezas, su modelo 3D y su despiece.</p></div>`}
+ ${(d.dudas||[]).length?`<div class="alert w"><b>Dudas de la lectura</b> (revísalas en el plano):<ul style="margin:4px 0 0 18px;padding:0">${d.dudas.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
+ ${(d.comprobaciones||[]).length?`<div class="alert i"><b>Comprobaciones de la lectura</b>:<ul style="margin:4px 0 0 18px;padding:0">${d.comprobaciones.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
+ ${gs.length?'<h2 class="sub" style="font-size:20px">Lista de despiece de este plano</h2><div id="cont"></div>':''}
+ <h2 class="sub" style="font-size:20px">Plano en grande</h2><p class="muted">Acerca con + y −. Para mover un número: abre la pieza (dos toques → ✎ Editar pieza) y pulsa «📍 Colocar en el plano».</p>
+ <div class="vbar"><button class="btn g" id="zm">−</button><button class="btn g" id="zf">Ajustar</button><button class="btn g" id="zp">+</button><span class="muted" id="movTxt"></span></div>
+ <div class="viewer" id="vw"><div class="canvas" id="cv"><img id="pimg" alt="Plano"></div></div><div id="dpl"></div>`;
+ $('#leer').onclick=()=>leer(r,false);$('#addp').onclick=()=>editaPieza(r,null);
+ $('#renp').onclick=async()=>{const n=prompt('Nombre del plano',d.nombre);if(!n||!n.trim())return;d.nombre=n.trim();await guarda(r);pinta()};
+ $('#delp').onclick=async()=>{if(!confirm('¿Borrar este plano y sus piezas?\n\nNo se puede deshacer.'))return;r.borrado=true;await guarda(r);history.back()};
+ $('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
+ fotoURL(d.id).then(u=>{if(u){$('#pimg').src=u;$('#pimg').onload=()=>{zoom(ZOOM);marcas(r)}}else $('#vw').innerHTML='<div class="empty">No se encuentra la foto de este plano en este dispositivo ni en Supabase.</div>'});
+ $('#cv').onclick=async e=>{if(!MOVER)return;const rc=$('#cv').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*1000,y=(e.clientY-rc.top)/rc.height*1000;const p=ps.find(q=>q.id===MOVER);if(p){const b=p.box||[y-40,x-40,y+40,x+40],h=(b[2]-b[0])/2,w=(b[3]-b[1])/2;p.box=[y-h,x-w,y+h,x+w].map(v=>Math.round(Math.max(0,Math.min(1000,v))));await guarda(r)}MOVER=null;$('#vw').classList.remove('moving');$('#movTxt').textContent='';pinta()};
+ if(gs.length&&HAS3())montaVisor(pr,[r],gs);
+ if(MOVER){$('#vw').classList.add('moving');$('#movTxt').textContent='Toca en el plano en grande donde está la pieza';setTimeout(()=>$('#vw').scrollIntoView({block:'center',behavior:'smooth'}),300)}}
 /* lee seguidos varios planos (los que estén sin leer) */
 async function leerVarios(lista){for(const r of lista){if(!REG[r.id]||r.datos.leido)continue;const ok=await leer(r,false);if(ok===false)break}}
 function tabModelo(pr){const c=$('#cont'),gs=agrupa(pr.datos.id);
@@ -606,26 +631,6 @@ async function anadePlanos(pr,files){if(!files.length)return;let n=planosDe(pr.d
  await leerVarios(nuevos)}
 async function reduce(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const M=2400,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));return {blob,w,h}}finally{URL.revokeObjectURL(u)}}
 
-/* ---------- pantalla de un plano ---------- */
-let ZOOM=1,MOVER=null,SEL=null;
-function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history.back();const d=r.datos,pr=REG['proy:'+d.proyecto];cab(d.nombre,true);const ps=d.piezas||[];
- $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<span class="muted">${esc(pr?pr.datos.nombre:'')}</span></div>
- <div class="row" style="margin:8px 0"><button class="btn p" id="leer">🤖 ${d.leido?'Volver a leer':'Leer plano'} con IA</button><button class="btn" id="addp">➕ Pieza a mano</button><button class="btn g" id="renp">Renombrar</button><button class="btn r" id="delp">Borrar plano</button></div>
- <div id="iaRes"></div>
- ${d.leido?`<div class="alert i">${esc(d.titulo||'Plano leído')} · unidades: <b>${d.unidades==='in'?'pulgadas':esc(d.unidades||'mm')}</b> · ${ps.length} piezas${d.modelo?' · leído con '+esc(d.modelo):''}</div>`:''}
- ${(d.dudas||[]).length?`<div class="alert w"><b>Dudas de la lectura</b> (revísalas en el plano):<ul style="margin:4px 0 0 18px;padding:0">${d.dudas.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
- ${(d.comprobaciones||[]).length?`<div class="alert i"><b>Comprobaciones de la lectura</b>:<ul style="margin:4px 0 0 18px;padding:0">${d.comprobaciones.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
- <div class="vbar"><button class="btn g" id="zm">−</button><button class="btn g" id="zf">Ajustar</button><button class="btn g" id="zp">+</button><span class="muted" id="movTxt"></span></div>
- <div class="viewer" id="vw"><div class="canvas" id="cv"><img id="pimg" alt="Plano"></div></div>
- <h2 style="font-size:18px;margin:16px 0 6px">Despiece de este plano</h2>
- <div class="dp" id="dpl"></div>`;
- $('#leer').onclick=()=>leer(r,false);$('#addp').onclick=()=>editaPieza(r,null);
- $('#renp').onclick=async()=>{const n=prompt('Nombre del plano',d.nombre);if(!n||!n.trim())return;d.nombre=n.trim();await guarda(r);pinta()};
- $('#delp').onclick=async()=>{if(!confirm('¿Borrar este plano y sus piezas?\n\nNo se puede deshacer.'))return;r.borrado=true;await guarda(r);history.back()};
- $('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
- fotoURL(d.id).then(u=>{if(u){$('#pimg').src=u;$('#pimg').onload=()=>{zoom(ZOOM);marcas(r)}}else $('#vw').innerHTML='<div class="empty">No se encuentra la foto de este plano en este dispositivo ni en Supabase.</div>'});
- $('#cv').onclick=e=>{if(!MOVER)return;const rc=$('#cv').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*1000,y=(e.clientY-rc.top)/rc.height*1000;const p=ps.find(q=>q.id===MOVER);if(p){const b=p.box||[y-40,x-40,y+40,x+40],h=(b[2]-b[0])/2,w=(b[3]-b[1])/2;p.box=[y-h,x-w,y+h,x+w].map(v=>Math.round(Math.max(0,Math.min(1000,v))));guarda(r)}MOVER=null;$('#vw').classList.remove('moving');$('#movTxt').textContent='';marcas(r);listaPlano(r)};
- listaPlano(r)}
 function zoom(z){ZOOM=Math.max(1,Math.min(5,z));const cv=$('#cv'),vw=$('#vw');if(!cv)return;const img=$('#pimg'),ar=img.naturalWidth?img.naturalHeight/img.naturalWidth:1.4;const fitW=Math.min(vw.clientWidth,(vw.clientHeight-4)/ar);cv.style.width=Math.max(fitW*ZOOM,50)+'px'}
 function marcas(r){const cv=$('#cv');if(!cv)return;cv.querySelectorAll('.mk,.bx').forEach(e=>e.remove());(r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box;
  if(SEL===p.id){const b=document.createElement('div');b.className='bx';Object.assign(b.style,{left:x1/10+'%',top:y1/10+'%',width:(x2-x1)/10+'%',height:(y2-y1)/10+'%'});cv.appendChild(b)}
@@ -706,7 +711,7 @@ function visor3D(cv){if(!HAS3())return null;const T=THREE;let r;try{r=new T.WebG
 
 /* ---------- lista de despiece del proyecto (todos los planos) ---------- */
 function agrupa(pid){const m=new Map();piezasProyecto(pid).forEach(({p,pl})=>{if(!m.has(p.n))m.set(p.n,{p,pl,planos:[],cant:0});const g=m.get(p.n);g.planos.push(pl.datos.nombre);g.cant=Math.max(g.cant,p.cantidad)});return [...m.values()].sort((a,b)=>a.p.n-b.p.n)}
-function tabLista(pr,pls,onItem){const c=$('#cont'),gs=agrupa(pr.datos.id),vals=valsDe(pr.datos.id),vr=pr.datos.variantes;
+function tabLista(pr,pls,onItem,gs0){const c=$('#cont'),gs=gs0||agrupa(pr.datos.id),vals=valsDe(pr.datos.id),vr=pr.datos.variantes;
  if(!gs.length){c.innerHTML='<div class="empty">Todavía no hay piezas. Abre un plano y pulsa <b>Leer plano con IA</b>.</div>';return}
  const est=gs.filter(g=>(g.p.est||[]).length),sinPos=gs.filter(g=>!(g.p.montaje||[]).length),dud=[];pls.forEach(pl=>[...(pl.datos.dudas||[]),...(pl.datos.comprobaciones||[])].forEach(x=>dud.push([pl.datos.nombre,x])));
  const subs=[...new Set(gs.map(g=>g.p.subconjunto||''))];
