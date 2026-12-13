@@ -50,7 +50,9 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .seqcap{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(10,37,64,.9);color:#fff;border:1px solid #ff5c8a;border-radius:8px;padding:6px 12px;font:600 14px system-ui;z-index:5;max-width:90%;text-align:center;pointer-events:none}
 .medlab{position:absolute;transform:translate(-50%,-130%);background:#fff;color:#1a1a18;border:2px solid #ff2d6b;border-radius:8px;padding:5px 10px;font:14px system-ui;z-index:5;pointer-events:none;text-align:center;white-space:nowrap}
 .nota{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--ln);padding:8px 0}.nf img{width:110px;height:84px;object-fit:cover;border-radius:6px}
-#viT .btn[aria-pressed=true]{background:var(--rs);border-color:var(--rs);color:#fff}
+#viT .btn[aria-pressed=true],#shF .btn[aria-pressed=true]{background:var(--rs);border-color:var(--rs);color:#fff}
+.shm .shv{max-height:56vh;overflow:auto;background:#e9edf2;border-radius:10px;padding:10px;margin:8px 0}.shm .shv figure{margin:0 0 12px;text-align:center}.shm .shv img{display:block;max-width:100%;margin:0 auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}.shm .shv figcaption{font-size:13px;color:var(--gr);margin-top:4px}.shm .shv textarea{width:100%;min-height:40vh;font:15px system-ui;box-sizing:border-box;padding:8px}.shm .shv .empty{background:#fff}
+.shb{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--ln);border-radius:12px;background:#fff;cursor:pointer;font-size:13px;line-height:20px}.shb:hover{border-color:var(--rs)}
 .vibox{height:min(62vh,560px);background:#f4f6f9;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:auto;flex-wrap:wrap;gap:8px;margin-top:8px}.vibox img{max-width:100%;max-height:100%;object-fit:contain}.visv{width:100%;max-width:640px}.visv svg{width:100%;height:auto}
 .secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:6px 0 12px}
 .sec{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:6px;text-align:left;color:inherit;cursor:pointer;font:inherit}
@@ -127,7 +129,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261213-planos11</span>
+ <span class="build" id="build">build-20261213-planos12</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -137,7 +139,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261213-planos11';
+const BUILD='build-20261213-planos12';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -628,7 +630,7 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
  P.forEach((o,i)=>{o.e=document.createElement('button');o.e.className='lb';o.e.dataset.i=i;o.e.type='button';lab.appendChild(o.e)});
  let ex=0,exGoal=0,hi=null,solo=null,sub='',showL=true,cv='v3d',goal=null,run=true,W=1,H=1,last={i:-1,t:0},estMode=false,medir=false,mpts=[],mobj=[],seq=null,cutOn=false,dn0=null;
  const cap=st.querySelector('.seqcap'),mlab=st.querySelector('.medlab'),cutPlane=new T.Plane(new T.Vector3(0,-1,0),0),ray=new T.Raycaster(),mp=new T.Vector2();ren.localClippingEnabled=true;
- const uni=(gs[0]&&gs[0].p.unidades)||'mm',pesot=st.querySelector('.pesot');let pk='';
+ const uni=(gs[0]&&gs[0].p.unidades)||'mm',pesot=st.querySelector('.pesot');let pk='',LAY=[];
  function pintaPeso(){const k=(solo?'s'+solo.n:'')+'|'+sub;if(k===pk)return;pk=k;let t,kg;if(solo){kg=solo.kg;const c=solo.p.cantidad||1;t='Pieza '+solo.n+(c>1?' ('+c+' ud)':'')}else if(sub){kg=P.filter(o=>o.sub===sub).reduce((a,o)=>a+o.kg,0);t=sub}else{kg=P.reduce((a,o)=>a+o.kg,0);t='Peso total'}pesot.innerHTML=kg?`${esc(t)} <b>≈ ${fmtKg(kg)}</b>`:'';pesot.style.display=kg?'':'none'}
  function fit(e){const b=new T.Box3();P.forEach(o=>{if(o.g.visible)b.union(o.box0.clone().translate(o.off.clone().multiplyScalar(e)))});if(b.isEmpty())b.copy(tot);const c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),h=Math.max(s.y,s.x*.8,s.z*.8,1e-3);return {cx:c.x,c:c.y,cz:c.z,h,dist:h*2.1}}
  function fitSolo(o){const c=o.box0.getCenter(new T.Vector3()),s=Math.max(o.box0.getSize(new T.Vector3()).length(),1e-3);return {cx:c.x,c:c.y,cz:c.z,h:s,dist:s*1.6}}
@@ -650,7 +652,7 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
  function size(){W=st.clientWidth||1;H=st.clientHeight||1;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
  const ro=new ResizeObserver(size);ro.observe(st);size();
  const tv=new T.Vector3(),ta=new T.Vector3(),tw=new T.Vector3();
- function place(){if(!showL||solo){P.forEach(o=>o.e.style.display='none');lines.innerHTML='';return}
+ function place(){LAY=[];if(!showL||solo){P.forEach(o=>o.e.style.display='none');lines.innerHTML='';return}
   const narrow=W<700,nombres=!narrow&&(sub||P.filter(o=>o.g.visible).length<=14),vis=[],f=fit(exGoal);
   P.forEach(o=>{if(!o.g.visible){o.e.style.display='none';return}tw.copy(o.a0).addScaledVector(o.off,ex);tv.copy(tw).project(cam);if(tv.z>1){o.e.style.display='none';return}ta.set(f.cx,tw.y,f.cz).project(cam);vis.push({o,x:(tv.x+1)/2*W,y:(1-tv.y)/2*H,r:tv.x>=ta.x})});
   if(vis.length>30&&!sub){vis.forEach(v=>{if(v.o!==hi)v.o.e.style.display='none'});vis.splice(0,vis.length,...vis.filter(v=>v.o===hi))}
@@ -659,7 +661,7 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
   const xR=Math.min(Math.max(...all)+gap,W-rm),xL=Math.max(Math.min(...all)-gap,rm);let d='',c='';
   [[Rr,xR,0],[L,xL,1]].forEach(([g,cx,left])=>{g.sort((a,b)=>a.y-b.y);let last2=-1e9,ys=g.map(v=>{const y=Math.max(v.y,last2+sp);last2=y;return y});
    const over=ys.length?ys[ys.length-1]-(H-12):0;if(over>0){ys=ys.map(y=>y-over);for(let i=ys.length-2;i>=0;i--)ys[i]=Math.min(ys[i],ys[i+1]-sp)}if(ys.length&&ys[0]<12){const u=12-ys[0];ys=ys.map(y=>y+u)}
-   g.forEach((v,i)=>{const y=ys[i],e=v.o.e;e.style.display='';e.textContent=(!nombres&&hi!==v.o)?v.o.n:v.o.n+' · '+v.o.name;e.classList.toggle('l',!!left);e.classList.toggle('on',hi===v.o);e.style.left=cx+'px';e.style.top=y+'px';
+   g.forEach((v,i)=>{const y=ys[i],e=v.o.e;e.style.display='';e.textContent=(!nombres&&hi!==v.o)?v.o.n:v.o.n+' · '+v.o.name;e.classList.toggle('l',!!left);e.classList.toggle('on',hi===v.o);e.style.left=cx+'px';e.style.top=y+'px';LAY.push({x:v.x,y:v.y,cx,cy:y,t:e.textContent,left:!!left,on:hi===v.o});
     d+=`M${v.x.toFixed(1)} ${v.y.toFixed(1)}L${cx.toFixed(1)} ${y.toFixed(1)}`;c+=`<circle cx="${v.x.toFixed(1)}" cy="${v.y.toFixed(1)}" r="2.5"/>`})});
   lines.innerHTML=`<path d="${d}"/>${c}`}
  function verSolo(o){solo=o;hi=null;mats();P.forEach(q=>q.g.visible=q===o);grid.visible=false;o.g.position.copy(o.base);bar.classList.add('on');bar.querySelector('b').textContent=o.n+' · '+o.name;
@@ -668,18 +670,48 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
  function tap(i){const o=P[i],t=performance.now();if(!o)return;if(last.i===i&&t-last.t<450){last={i:-1,t:0};verSolo(o);return}last={i,t};if(solo)return;hi=hi===o?null:o;mats();if(onSel)onSel(hi?hi.n:null)}
  lab.addEventListener('click',e=>{const b=e.target.closest('.lb');if(b)tap(+b.dataset.i)});
  bar.addEventListener('click',async e=>{const b=e.target.closest('[data-est]');if(b&&solo){await ponEstado(pr,solo.n,b.dataset.est);pintaSoloEst(solo);document.dispatchEvent(new CustomEvent('estado'))}const nb=e.target.closest('[data-nota]');if(nb&&solo){const o=solo;notasPieza(pr,o.n,o.name,()=>{pintaSoloEst(o);document.dispatchEvent(new CustomEvent('estado'))})}});
- bar.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='volver')salSolo();else if(b.dataset.c==='edit'){if(onEdit&&solo)onEdit(solo.n)}else{const on=!sheet.classList.contains('on');sheet.classList.toggle('on',on);b.textContent=on?'Ver en 3D':'Ver despiece 2D';
+ bar.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='volver')salSolo();else if(b.dataset.c==='share')st.dispatchEvent(new CustomEvent('compartir'));else if(b.dataset.c==='edit'){if(onEdit&&solo)onEdit(solo.n)}else{const on=!sheet.classList.contains('on');sheet.classList.toggle('on',on);b.textContent=on?'Ver en 3D':'Ver despiece 2D';
   if(on){const u=hojaVistas(solo.p);sheet.innerHTML=`<div class="sh"><b>${solo.n} · ${esc(solo.name)}</b><span>${esc(bar.querySelector('span').textContent)}</span>${u?`<img src="${u}" alt="Despiece 2D de ${esc(solo.name)}">`:'<p>Esta pieza no tiene forma definida: mira su recorte en el plano.</p>'}${svg2D(solo.p,solo.p.unidades)?'<div class="sv">'+svg2D(solo.p,solo.p.unidades)+'</div>':''}<small>Alzado, perfil y planta de una unidad con sus medidas exteriores, y el dibujo acotado con sus cotas propias.${solo.p.cantidad>1?' Cantidad: '+solo.p.cantidad+'.':''}</small></div>`}}});
  ctl.addEventListener('start',()=>{goal=null});
  function loop(){if(!run)return;if(goal){cam.position.lerp(goal.p,.12);ctl.target.lerp(goal.t,.12);if(cam.position.distanceTo(goal.p)<1e-4)goal=null}
   ex+=(exGoal-ex)*.1;if(Math.abs(exGoal-ex)<.001)ex=exGoal;P.forEach(o=>{if(o!==solo)o.g.position.copy(o.base).addScaledVector(o.off,ex);if(o.drop>0){o.drop=Math.max(0,o.drop-.06);o.g.position.y+=R*.3*o.drop*o.drop}});
   if(mpts.length===2&&mlab.style.display!=='none'){const c=mpts[0].clone().add(mpts[1]).multiplyScalar(.5).project(cam);mlab.style.left=((c.x+1)/2*W)+'px';mlab.style.top=((1-c.y)/2*H)+'px'}else if(mpts.length===1){const c=mpts[0].clone().project(cam);mlab.style.left=((c.x+1)/2*W)+'px';mlab.style.top=((1-c.y)/2*H)+'px'}
   ctl.update();ren.render(sc,cam);place();pintaPeso();requestAnimationFrame(loop)}
+ function txtPeso(){let t,kg;if(solo){kg=solo.kg;const c=solo.p.cantidad||1;t='Pieza '+solo.n+(c>1?' ('+c+' ud)':'')}else if(sub){kg=P.filter(o=>o.sub===sub).reduce((a,o)=>a+o.kg,0);t=sub}else{kg=P.reduce((a,o)=>a+o.kg,0);t='Peso total'}return kg?t+' ≈ '+fmtKg(kg):''}
+ function guardaV(){return {cv,cp:cam.position.clone(),ct:ctl.target.clone(),sub,hi,solo,est:estMode,ex,exG:exGoal,vis:P.map(q=>q.g.visible),grid:grid.visible,goal}}
+ function reponeV(s){cv=s.cv;sub=s.sub;hi=s.hi;solo=s.solo;estMode=s.est;ex=s.ex;exGoal=s.exG;P.forEach((q,i)=>{q.g.visible=s.vis[i];q.g.position.copy(q.base);if(q!==solo)q.g.position.addScaledVector(q.off,ex)});grid.visible=s.grid;
+  const f=solo?fitSolo(solo):fit(exGoal);cam.near=f.h/500;cam.far=f.h*80;cam.updateProjectionMatrix();cam.position.copy(s.cp);ctl.target.copy(s.ct);cam.lookAt(ctl.target);goal=s.goal;mats();ren.setPixelRatio(Math.min(devicePixelRatio,2));size();pk='';place();st.dispatchEvent(new CustomEvent('vista',{detail:cv}))}
+ function dibEtiq(x){x.save();x.strokeStyle='#ff5c8a';x.fillStyle='#ff5c8a';x.lineWidth=1;LAY.forEach(l=>{x.beginPath();x.moveTo(l.x,l.y);x.lineTo(l.cx,l.cy);x.stroke();x.beginPath();x.arc(l.x,l.y,2.5,0,7);x.fill()});
+  x.font='600 13px '+DOCF;x.textBaseline='middle';x.lineWidth=1;LAY.forEach(l=>{const w=x.measureText(l.t).width+14,h=21,x0=l.left?l.cx-w:l.cx;rrect(x,x0,l.cy-h/2,w,h,5);x.fillStyle=l.on?'#ff5c8a':'rgba(10,37,64,.88)';x.fill();x.strokeStyle='#ff5c8a';x.stroke();x.fillStyle='#fff';x.textAlign='left';x.fillText(l.t,x0+7,l.cy+.5)});x.restore()}
+ /* captura del 3D tal como se ve (o con otra vista, sección, despiece o estado), con etiquetas, peso y rótulos */
+ function foto(o){o=o||{};const s=guardaV();
+  try{if(o.tam){W=o.tam[0];H=o.tam[1];cam.aspect=W/H;cam.updateProjectionMatrix()}
+   if(o.conjunto&&(solo||sub)){solo=null;sub='';P.forEach(q=>q.g.visible=true);grid.visible=true}
+   if('sub' in o&&o.sub!==sub){solo=null;sub=o.sub||'';P.forEach(q=>q.g.visible=!sub||q.sub===sub);grid.visible=true}
+   if(o.conjunto||'sub' in o)hi=null;if('exp' in o)exGoal=o.exp;if('est' in o)estMode=!!o.est;
+   ex=exGoal;P.forEach(q=>{q.g.position.copy(q.base);if(q!==solo)q.g.position.addScaledVector(q.off,ex)});mats();
+   if(o.vista)go(o.vista,true);else if(o.conjunto||'sub' in o||'exp' in o)go(cv,true);else if(goal){cam.position.copy(goal.p);ctl.target.copy(goal.t);goal=null}cam.lookAt(ctl.target);
+   const k=Math.min(4,Math.max(2,1800/W),4096/W,4096/H);ren.setPixelRatio(k);ren.setSize(W,H,false);ren.render(sc,cam);
+   const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const x=c.getContext('2d');x.drawImage(ren.domElement,0,0,c.width,c.height);x.scale(k,k);
+   if(o.etiquetas!==false){place();dibEtiq(x)}
+   const tp=txtPeso();if(tp)rotulo(x,[tp],10,H-10,{ay:'b',borde:'#f0b429',fs:14,color:'#ffd36b'});
+   if(solo){x.font='15px '+DOCF;const L=[solo.n+' · '+solo.name,...partirLineas(x,bar.querySelector('span').textContent,W-40)].filter(Boolean);rotulo(x,L,10,10,{fs:15,cols:L.map((_,i)=>i?'#8fd3ff':'#fff')})}
+   if(!o.vista&&seq&&cap.style.display!=='none')rotulo(x,[cap.textContent],W/2,10,{ax:'c',borde:'#ff5c8a'});
+   if(!o.vista&&mpts.length===2&&mlab.style.display!=='none')rotulo(x,mlab.innerText.split('\n').filter(Boolean),parseFloat(mlab.style.left)||W/2,(parseFloat(mlab.style.top)||40)-8,{ax:'c',ay:'b',bg:'#fff',color:'#1a1a18',borde:'#ff2d6b'});
+   if(estMode)rotulo(x,['■ Pendiente','■ Montada','■ Revisada'],W-10,10,{ax:'r',b1:false,cols:['#c3cbd3','#5fd17d','#7cc0ff']});
+   if(cutOn&&!o.vista){const ct=document.getElementById('cutT');if(ct&&ct.textContent)rotulo(x,['✂ Cortado por '+ct.textContent],W-10,H-10,{ax:'r',ay:'b',borde:'#ff5c8a'})}
+   return c}finally{reponeV(s)}}
+ /* una imagen por cada paso del montaje, de abajo arriba; la pieza nueva en rosa */
+ function pasos(){const s=guardaV();try{W=640;H=480;cam.aspect=W/H;cam.updateProjectionMatrix();solo=null;exGoal=0;ex=0;hi=null;estMode=false;const lst=P.filter(o=>(!sub||o.sub===sub)&&!o.sinForma).sort((a,b)=>a.box0.min.y-b.box0.min.y||a.n-b.n);
+  P.forEach(q=>{q.g.position.copy(q.base);q.g.visible=lst.includes(q)});grid.visible=true;mats();go('v3d',true);cam.position.sub(ctl.target).multiplyScalar(.75).add(ctl.target);cam.lookAt(ctl.target);
+  const k=1.25;ren.setPixelRatio(k);ren.setSize(W,H,false);const fw=Math.round(W*k),fh=Math.round(H*k),frames=[],c=document.createElement('canvas');c.width=fw;c.height=fh;const x=c.getContext('2d');
+  lst.forEach(q=>q.g.visible=false);lst.forEach(q=>{q.g.visible=true;q.mat.color.setHex(0xff5c8a);q.mat.emissive.setHex(0x8a2347);ren.render(sc,cam);x.drawImage(ren.domElement,0,0,fw,fh);frames.push(c.toDataURL('image/jpeg',.85));q.mat.color.setHex(q.c0);q.mat.emissive.setHex(0)});
+  return {frames,lst:lst.map(q=>({n:q.n,name:q.name}))}}finally{reponeV(s)}}
  go('v3d',true);loop();
  window.__m3={P,tap,cam,ren,cmd:(c,a)=>api.cmd(c,a)};
  const api={stop(){run=false;if(seq)clearInterval(seq.t);ro.disconnect();ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()},
   cmd(c,a){if(c==='vista'){if(solo&&a==='vpl')return;go(a)}else if(c==='exp'){salSolo();exGoal=exGoal?0:1;go(cv);return exGoal}else if(c==='rot'){ctl.autoRotate=!ctl.autoRotate;return ctl.autoRotate}
-   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='solo'){const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''))}verSolo(P[i])}else if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}}};
+   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='solo'){const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''))}verSolo(P[i])}else if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}else if(c==='foto')return foto(a);else if(c==='pasos')return pasos();else if(c==='info')return {solo:solo?solo.n:null,hi:hi?hi.n:null,sub,est:estMode,exp:!!exGoal,corte:cutOn,seq:!!seq,sheet:sheet.classList.contains('on'),vis:P.filter(o=>o.g.visible).map(o=>o.n)}}};
  return api}
 /* alzado, perfil y planta de una pieza con sus medidas exteriores */
 function hojaVistas(p){const R=rend3();if(!R)return null;const T=THREE;const fm=new T.MeshBasicMaterial({color:0xe3eaf2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});const g0=malla3D(p,fm);if(!g0)return null;
@@ -800,9 +832,9 @@ function listaTornillos(pr,pls,gs){const M=new Map(),add=(met,c,pl)=>{const o=M.
 function ventanaTabla(titulo,cab,filas,pie,nota){const m=document.createElement('div');m.className='modal';
  m.innerHTML=`<div class="sheetm" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="row" style="justify-content:space-between"><h2>${esc(titulo)}</h2><button class="btn g" data-x>Cerrar</button></div>
  ${filas.length?`<div style="overflow:auto"><table class="tb"><thead><tr>${cab.map(c=>'<th>'+esc(c)+'</th>').join('')}</tr></thead><tbody>${filas.map(f=>'<tr>'+f.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')}</tbody>${pie?'<tfoot><tr>'+pie.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr></tfoot>':''}</table></div>`:'<p class="muted">No hay datos.</p>'}
- ${nota?'<p class="muted">'+nota+'</p>':''}<div class="row" style="margin-top:8px"><button class="btn p" id="tbCp">Copiar para Excel</button><button class="btn g" data-x>Cerrar</button></div></div>`;
+ ${nota?'<p class="muted">'+nota+'</p>':''}<div class="row" style="margin-top:8px"><button class="btn p" id="tbCp">Copiar para Excel</button><button class="btn" id="tbSh">📤 Compartir</button><button class="btn g" data-x>Cerrar</button></div></div>`;
  document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-x'))m.remove()});
- m.querySelector('#tbCp').onclick=async()=>{const t=[cab,...filas,...(pie?[pie]:[])].map(f=>f.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copiado: pégalo en Excel')}catch(e){toast('No se pudo copiar',3000)}}}
+ m.querySelector('#tbSh').onclick=()=>compartirTabla(titulo,cab,filas,pie,nota);m.querySelector('#tbCp').onclick=async()=>{const t=[cab,...filas,...(pie?[pie]:[])].map(f=>f.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copiado: pégalo en Excel')}catch(e){toast('No se pudo copiar',3000)}}}
 function verMaterial(pr,gs){const vals=valsDe(pr.datos.id),L=listaMaterial(gs,vals),tot=L.reduce((s,o)=>s+o.kg,0);
  ventanaTabla('Lista de material · '+pr.datos.nombre,['Material','Piezas','Total','Pedir','Peso ≈','Nº de pieza'],L.map(o=>[o.clave,o.cantidad,o.total,o.pedido,o.kg?fmtKg(o.kg):'',[...new Set(o.piezas)].join(', ')]),['Total','','','',fmtKg(tot),''],
  'Perfiles: barras de 12 m para IPE, HEA, HEB y UPN de más de 100; de 6 m para angulares, UPN pequeños, tubos y pletinas. Se reparten los cortes en barras dejando 3 mm por corte. Los pesos de perfiles normalizados salen del catálogo; el resto, del volumen de acero (7850 kg/m³). Las medidas con ≈ son estimadas.')}
@@ -824,8 +856,9 @@ function notasPieza(pr,n,nombre,alCambiar){const m=document.createElement('div')
   ${L.length?L.map(x=>`<div class="nota"><div class="nf" id="nf_${esc(x.id)}">${x.f?'':''}</div><div style="flex:1"><div class="muted">${esc(new Date(x.fecha).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}))}</div><div>${esc(x.t||'')}</div></div><button class="btn r" data-b="${esc(x.id)}" aria-label="Borrar nota">🗑</button></div>`).join(''):'<p class="muted">Aún no hay notas de esta pieza.</p>'}
   <div class="f"><label>Nota nueva</label><textarea id="nT" rows="2" placeholder="p. ej. llegó doblada, falta un taladro…"></textarea></div>
   <div class="row"><button class="btn" id="nFoto">📷 Añadir foto</button><span class="muted" id="nFt"></span></div>
-  <div class="row" style="margin-top:8px"><button class="btn p" id="nOk">Guardar nota</button><button class="btn g" data-x>Cerrar</button></div></div>`;
+  <div class="row" style="margin-top:8px"><button class="btn p" id="nOk">Guardar nota</button><button class="btn" id="nSh">📤 Compartir notas</button><button class="btn g" data-x>Cerrar</button></div></div>`;
   for(const x of L)if(x.f){const u=await fotoURL(x.f).catch(()=>null);const e=document.getElementById('nf_'+x.id);if(e&&u)e.innerHTML=`<img src="${u}" alt="Foto de la nota">`}
+  m.querySelector('#nSh').onclick=()=>compartir({opciones:[{id:'n',t:'Notas y fotos de la pieza '+n,f:()=>docNotas(pr,n,nombre)}]});
   let foto=null;m.querySelector('#nFoto').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.setAttribute('capture','environment');f.onchange=()=>{foto=f.files[0]||null;m.querySelector('#nFt').textContent=foto?'Foto lista: '+foto.name:''};f.click()};
   m.querySelector('#nOk').onclick=async()=>{const t=m.querySelector('#nT').value.trim();if(!t&&!foto){toast('Escribe una nota o añade una foto');return}let fid=null;
    if(foto){busy('Guardando la foto…');try{const {blob}=await reduce(foto);fid='nf'+uid();await idbPut('img',{id:fid,blob,subida:false,pieza:true})}catch(e){toast('No se pudo guardar la foto',3000)}busy()}
@@ -836,14 +869,14 @@ function notasPieza(pr,n,nombre,alCambiar){const m=document.createElement('div')
 /* ================= VER UNA IMAGEN DE LA PIEZA EN GRANDE (Plano / 2D / 3D) ================= */
 function verImagen(pr,g,tipo,onItem){const p=g.p,pe=pEval(p,valsDe(pr.datos.id)),m=document.createElement('div');m.className='modal';let v3=null;
  m.innerHTML=`<div class="sheetm" role="dialog" aria-modal="true" aria-label="Imagen de la pieza"><div class="row" style="justify-content:space-between"><h2>${p.n} · ${esc(p.nombre)}</h2><button class="btn g" data-x>Cerrar</button></div>
- <div class="row" id="viT"><button class="btn g" data-t="plano">Plano</button><button class="btn g" data-t="2d">2D</button><button class="btn g" data-t="3d">3D</button>${onItem?'<button class="btn p" id="vi3">🔎 Ver en el 3D del conjunto</button>':''}</div>
+ <div class="row" id="viT"><button class="btn g" data-t="plano">Plano</button><button class="btn g" data-t="2d">2D</button><button class="btn g" data-t="3d">3D</button>${onItem?'<button class="btn p" id="vi3">🔎 Ver en el 3D del conjunto</button>':''}<button class="btn" id="viS">📤 Compartir</button></div>
  <div class="vibox" id="viB"></div><p class="muted" id="viP"></p></div>`;document.body.appendChild(m);
  const cerrar=()=>{if(v3)v3.stop();m.remove()};m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-x'))cerrar()});
- const pinta=async t=>{if(v3){v3.stop();v3=null}m.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const B=m.querySelector('#viB'),Pp=m.querySelector('#viP');Pp.textContent='';
+ let tAct=tipo;const pinta=async t=>{tAct=t;if(v3){v3.stop();v3=null}m.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const B=m.querySelector('#viB'),Pp=m.querySelector('#viP');Pp.textContent='';
   if(t==='plano'){if(!p.box){B.innerHTML='<div class="empty">Esta pieza no tiene marcada su posición en la foto del plano.</div>';Pp.textContent='Puedes marcarla en «✎ Editar pieza» → «📍 Colocar en el plano».';return}B.innerHTML='<div class="empty">Cargando…</div>';const u=await recorte(g.pl.datos.id,p.box,900);B.innerHTML=u?`<img src="${u}" alt="La pieza en el plano">`:'<div class="empty">No se encuentra la foto del plano.</div>';Pp.textContent='Recorte de «'+g.pl.datos.nombre+'».'}
   else if(t==='2d'){const sv=svg2D(pe,p.unidades),h=hojaVistas(pe);B.innerHTML=(sv?'<div class="visv">'+sv+'</div>':'')+(h?`<img src="${h}" alt="Alzado, perfil y planta">`:'')||'<div class="empty">Esta pieza no tiene forma definida.</div>';Pp.textContent=dimsTxt(pe.forma,p.unidades,pe.est)}
   else{B.innerHTML='<canvas id="viC" style="width:100%;height:100%"></canvas>';v3=visor3D(B.querySelector('#viC'));if(v3)v3.pon(pe);else B.innerHTML='<div class="empty">Este dispositivo no puede mostrar 3D.</div>';const w=pesoUd(pe);Pp.textContent='Gírala con el dedo.'+(w?' Peso ≈ '+fmtKg(w.kg)+' por unidad.':'')}};
- m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>pinta(b.dataset.t));const b3=m.querySelector('#vi3');if(b3)b3.onclick=()=>{cerrar();onItem(g,'3d')};pinta(tipo)}
+ m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>pinta(b.dataset.t));const b3=m.querySelector('#vi3');if(b3)b3.onclick=()=>{cerrar();onItem(g,'3d')};m.querySelector('#viS').onclick=()=>compartirPieza(pr,g,tAct==='plano'&&!p.box?'ficha':tAct);pinta(tipo)}
 
 /* ================= HOJA DE DESPIECE PARA IMPRIMIR O GUARDAR EN PDF ================= */
 async function hojaPDF(pr,pls,gs,titulo){const w=window.open('','_blank');if(!w){toast('El navegador ha bloqueado la ventana: permite las ventanas emergentes para esta app',5000);return}
@@ -878,18 +911,260 @@ async function paginasPDF(file){const lib=await cargaPDFjs();const doc=await lib
   const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));blob.name=base+(N>1?' · pág '+i:'')+'.jpg';out.push(new File([blob],blob.name,{type:'image/jpeg'}))}
  if(doc.numPages>N)toast('El PDF tiene '+doc.numPages+' páginas: se han cogido las 40 primeras',5000);return out}
 
+/* ================= COMPARTIR: imagen, PDF, texto y Excel, con vista previa ================= */
+const DOCF='system-ui,"Segoe UI",Arial,sans-serif',FB=s=>'bold '+s+'px '+DOCF;
+const hoyTxt=()=>new Date().toLocaleDateString('es-ES');
+const nomArch=s=>String(s||'Planos').replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim().slice(0,90)||'Planos';
+function cargaImg(src){return new Promise(ok=>{if(!src)return ok(null);if(src instanceof HTMLCanvasElement)return ok(src);if(src instanceof HTMLImageElement&&src.complete&&src.naturalWidth)return ok(src);
+ const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=typeof src==='string'?src:src.src})}
+const tamI=i=>[i.naturalWidth||i.width,i.naturalHeight||i.height];
+async function svgCanvas(sv,w){if(!sv)return null;const h=Math.round(w*200/360),s=sv.replace('<svg ','<svg width="'+w+'" height="'+h+'" ').replace(/text-anchor="middle"(\s+text-anchor="[a-z]+")/g,'$1');const i=await cargaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s));if(!i)return null;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(i,0,0,w,h);return c}
+function pieza3D(pe,S){const R=rend3(),g=malla3D(pe);if(!R||!g)return null;R.r.setPixelRatio(1);R.r.setSize(S,S);R.sc.add(g);R.cam.aspect=1;encuadra(R.cam,g);R.r.render(R.sc,R.cam);
+ const c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(R.r.domElement,0,0,S,S);R.sc.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()});return c}
+function rrect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+/* un rótulo con fondo (para poner textos encima de las capturas) */
+function rotulo(x,lineas,X,Y,o){o=o||{};const fs=o.fs||14,lh=fs*1.35,pad=o.pad||8;x.save();x.textBaseline='middle';const fw=lineas.map((l,i)=>{x.font=(i===0&&o.b1!==false?'bold ':'')+fs+'px '+DOCF;return x.measureText(l).width});
+ const w=Math.max(...fw)+pad*2,h=lineas.length*lh+pad*1.2;let x0=X,y0=Y;if(o.ax==='c')x0=X-w/2;if(o.ax==='r')x0=X-w;if(o.ay==='b')y0=Y-h;
+ rrect(x,x0,y0,w,h,7);x.fillStyle=o.bg||'rgba(10,37,64,.92)';x.fill();if(o.borde){x.strokeStyle=o.borde;x.lineWidth=1.5;x.stroke()}
+ lineas.forEach((l,i)=>{x.font=(i===0&&o.b1!==false?'bold ':'')+fs+'px '+DOCF;x.fillStyle=(o.cols&&o.cols[i])||o.color||'#fff';x.textAlign=o.ax==='c'?'center':'left';x.fillText(l,o.ax==='c'?X:x0+pad,y0+pad*.6+lh*(i+.5))});x.restore();return {w,h}}
+/* une varias imágenes en una sola, con su título encima de cada una */
+async function rejilla(items,cols,ancho){const L=[];for(const it of items){const i=await cargaImg(it.src);if(i)L.push({i,t:it.t})}if(!L.length)return null;cols=Math.min(cols,L.length);
+ const gap=16,cw=Math.round((ancho-gap*(cols+1))/cols),cab=it=>it.t?Math.round(ancho*.03):0,ar=Math.max(...L.map(o=>{const [w,h]=tamI(o.i);return h/w})),ch=Math.round(cw*ar),rows=Math.ceil(L.length/cols);
+ const c=document.createElement('canvas');c.width=ancho;c.height=gap+rows*(ch+cab(L[0])+gap);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ L.forEach((o,k)=>{const r=Math.floor(k/cols),cc=k%cols,X=gap+cc*(cw+gap),Y=gap+r*(ch+cab(o)+gap);if(o.t){x.font=FB(Math.round(ancho*.017));x.fillStyle='#000';x.textBaseline='middle';x.textAlign='center';x.fillText(o.t,X+cw/2,Y+cab(o)/2)}
+  const [iw,ih]=tamI(o.i),k2=Math.min(cw/iw,ch/ih),w=iw*k2,h=ih*k2;x.drawImage(o.i,X+(cw-w)/2,Y+cab(o)+(ch-h)/2,w,h)});return c}
+/* pone un título encima de una imagen */
+async function conTitulo(src,t){const i=await cargaImg(src);if(!i)return null;const [w,h]=tamI(i),bh=Math.max(54,Math.round(w*.04)),c=document.createElement('canvas');c.width=w;c.height=h+bh;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,c.height);
+ x.font=FB(Math.round(bh*.5));x.fillStyle='#000';x.textBaseline='middle';x.fillText(t,Math.round(bh*.3),bh/2);x.drawImage(i,0,bh);return c}
+/* plano (foto) con los números de las piezas encima */
+async function planoNumerado(r,conNum){const im=await fotoImg(r.datos.id).catch(()=>null);if(!im)return null;let [w,h]=tamI(im);const k=Math.min(1,2600/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);if(conNum===false)return c;
+ const R=Math.max(13,Math.round(Math.max(w,h)*.011));x.textAlign='center';x.textBaseline='middle';
+ (r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box,X=(x1+x2)/2000*w,Y=(y1+y2)/2000*h,t=String(p.n);x.font=FB(Math.round(R*1.05));const tw=Math.max(R*2,x.measureText(t).width+R);
+  rrect(x,X-tw/2,Y-R,tw,R*2,R);x.fillStyle='#e0457b';x.fill();x.lineWidth=Math.max(2,R*.16);x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.fillText(t,X,Y+1)});return c}
+
+/* ---------- maquetación en hojas A4 (150 ppp): letras en negro y en negrita para imprimir en blanco y negro ---------- */
+function partirLineas(x,t,w){const out=[];String(t==null?'':t).split('\n').forEach(par=>{let l='';par.split(/\s+/).filter(s=>s!=='').forEach(pa=>{let p=pa;
+  while(x.measureText(p).width>w&&p.length>1){let i=p.length-1;while(i>1&&x.measureText(p.slice(0,i)).width>w)i--;if(l){out.push(l);l=''}out.push(p.slice(0,i));p=p.slice(i)}
+  const tt=l?l+' '+p:p;if(l&&x.measureText(tt).width>w){out.push(l);l=p}else l=tt});out.push(l)});return out}
+async function maqueta(doc){const ap=!!doc.apaisado,PW=ap?1754:1240,PH=ap?1240:1754,M=66,W=PW-2*M,TOP=M,BOT=PH-M-40,GAP=16;
+ const srcs=new Map(),col=s=>{if(s&&!srcs.has(s))srcs.set(s,null)};
+ const rec=bs=>bs.forEach(b=>{if(!b)return;if(b.t==='img')col(b.src);else if(b.t==='imgs')b.items.forEach(i=>i&&col(i.src));else if(b.t==='tabla')(b.filas||[]).forEach(f=>f.forEach(c=>{if(c&&c.img)col(c.img)}));else if(b.t==='grupo')rec(b.b)});
+ rec(doc.bloques);for(const k of srcs.keys())srcs.set(k,await cargaImg(k));const D=s=>srcs.get(s);
+ const hojas=[],c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');let y=TOP,empez=false;
+ /* cada hoja terminada se guarda en JPEG y se reutiliza el mismo lienzo (así no se llena la memoria del teléfono) */
+ const cierra=()=>hojas.push(c.toDataURL('image/jpeg',.9));const np=()=>{if(empez)cierra();empez=true;x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='top';x.textAlign='left';y=TOP};np();
+ const mx=document.createElement('canvas').getContext('2d');
+ /* textos */
+ const tam=b=>b.t==='h1'?44:b.t==='h2'?32:(b.s||24);
+ const altoTxt=b=>{const sz=tam(b),lh=Math.round(sz*1.32);mx.font=FB(sz);return partirLineas(mx,b.x,W).length*lh+(b.t==='h1'?14:b.t==='h2'?10:0)};
+ const ponTxt=b=>{const sz=tam(b),lh=Math.round(sz*1.32);x.font=FB(sz);x.fillStyle='#000';const L=partirLineas(x,b.x,W);L.forEach((l,i)=>x.fillText(l,M,y+i*lh));const h=L.length*lh;if(b.t==='h1'||b.t==='h2')x.fillRect(M,y+h+(b.t==='h1'?4:2),W,b.t==='h1'?4:2);y+=h+(b.t==='h1'?14:b.t==='h2'?10:0)};
+ /* una imagen */
+ const dimImg=b=>{const im=D(b.src);if(!im)return null;const [iw,ih]=tamI(im);let w=Math.min(W,b.w||W),h=w*ih/iw;const mh=Math.min(b.maxH||1e9,BOT-TOP-(b.cap?40:0));if(h>mh){h=mh;w=h*iw/ih}return {w,h,im}};
+ const altoImg=b=>{const d=dimImg(b);return d?d.h+(b.cap?40:0):0};
+ const ponImg=b=>{const d=dimImg(b);if(!d)return;const X=M+(W-d.w)/2;x.drawImage(d.im,X,y,d.w,d.h);if(b.marco){x.strokeStyle='#000';x.lineWidth=2;x.strokeRect(X,y,d.w,d.h)}y+=d.h;if(b.cap){x.font=FB(22);x.fillStyle='#000';x.textAlign='center';x.fillText(b.cap,M+W/2,y+8);x.textAlign='left';y+=40}};
+ /* fila de imágenes con su pie */
+ const filasImgs=b=>{const it=b.items.filter(i=>i&&D(i.src)),cols=Math.max(1,Math.min(b.cols||it.length,it.length||1)),out=[];for(let i=0;i<it.length;i+=cols)out.push({t:'fimg',items:it.slice(i,i+cols),cols,h:b.h,maxH:b.maxH});return out};
+ const dimFila=b=>{const cw=(W-GAP*(b.cols-1))/b.cols;let h=b.h;if(!h){h=Math.max(...b.items.map(i=>{const [iw,ih]=tamI(D(i.src));return cw*ih/iw}));h=Math.min(h,b.maxH||520,BOT-TOP-80)}
+  mx.font=FB(20);const capH=Math.max(0,...b.items.map(i=>i.cap?partirLineas(mx,i.cap,cw).slice(0,2).length*26+8:0));return {cw,h,capH}};
+ const altoFila=b=>{const d=dimFila(b);return d.h+d.capH};
+ const ponFila=b=>{const d=dimFila(b);b.items.forEach((i,k)=>{const im=D(i.src),[iw,ih]=tamI(im),k2=Math.min(d.cw/iw,d.h/ih),w=iw*k2,h=ih*k2,X=M+k*(d.cw+GAP);x.drawImage(im,X+(d.cw-w)/2,y+(d.h-h)/2,w,h);x.strokeStyle='#000';x.lineWidth=1;x.strokeRect(X+.5,y+.5,d.cw-1,d.h-1);
+   if(i.cap){x.font=FB(20);x.fillStyle='#000';x.textAlign='center';partirLineas(x,i.cap,d.cw).slice(0,2).forEach((l,j)=>x.fillText(l,X+d.cw/2,y+d.h+6+j*26));x.textAlign='left'}});y+=d.h+d.capH};
+ /* tablas */
+ const FS=b=>b.fs||(b.anchas?18:20),PAD=8,celTxt=v=>v==null?'':(typeof v==='object'?'':String(v));
+ const anchos=b=>{const fs=FS(b);mx.font=FB(fs);const n=Math.max((b.cab||[]).length,...b.filas.map(f=>f.length),(b.pie||[]).length),mn=[],nat=[],fijo=[];
+  /* mínimo: que quepa la palabra más larga (sin partirla); natural: todo el texto en una línea */
+  for(let j=0;j<n;j++){let a=40,m=40,fx=false;[b.cab,...b.filas,b.pie].forEach(f=>{if(!f)return;const v=f[j];if(v&&v.img){fx=true;a=Math.max(a,(v.w||150)+2*PAD);m=a}else{const t=celTxt(v);a=Math.max(a,Math.min(620,mx.measureText(t).width+2*PAD+2));t.split(/\s+/).forEach(w=>m=Math.max(m,Math.min(240,mx.measureText(w).width+2*PAD+2)))}});
+   mn.push(m);nat.push(Math.max(a,m));fijo.push(fx)}
+  const sm=mn.reduce((a,v)=>a+v,0);if(sm>=W)return mn.map(v=>v*W/sm);const extra=nat.map((v,j)=>fijo[j]?0:v-mn[j]),se=extra.reduce((a,v)=>a+v,0),libre=W-sm;
+  if(se>=libre)return mn.map((v,j)=>v+(se?extra[j]*libre/se:0));const tn=nat.reduce((a,v,j)=>a+(fijo[j]?0:v),0),resto=W-nat.reduce((a,v,j)=>a+(fijo[j]?v:0),0);return nat.map((v,j)=>fijo[j]?v:v*resto/tn)};
+ const altoFilaT=(b,f,ws)=>{const fs=FS(b),lh=Math.round(fs*1.3);mx.font=FB(fs);let h=lh+2*PAD;f.forEach((v,j)=>{if(v&&v.img)h=Math.max(h,(v.h||120)+2*PAD);else h=Math.max(h,partirLineas(mx,celTxt(v),Math.max(10,ws[j]-2*PAD)).length*lh+2*PAD)});return h};
+ const ponFilaT=(b,f,ws,tipo)=>{const fs=FS(b),lh=Math.round(fs*1.3),h=altoFilaT(b,f,ws);let X=M;x.font=FB(fs);
+  ws.forEach((w,j)=>{const v=f[j];if(tipo==='cab'||tipo==='pie'){x.fillStyle='#e3e3e3';x.fillRect(X,y,w,h)}else if(b.cebra&&tipo%2){x.fillStyle='#f4f4f4';x.fillRect(X,y,w,h)}x.strokeStyle='#000';x.lineWidth=1.3;x.strokeRect(X,y,w,h);
+   if(v&&v.img){const im=D(v.img);if(im){const [iw,ih]=tamI(im),bw=w-2*PAD,bh=(v.h||120),k2=Math.min(bw/iw,bh/ih);x.drawImage(im,X+PAD+(bw-iw*k2)/2,y+PAD+(bh-ih*k2)/2,iw*k2,ih*k2)}}
+   else{x.fillStyle='#000';partirLineas(x,celTxt(v),Math.max(10,w-2*PAD)).forEach((l,i)=>x.fillText(l,X+PAD,y+PAD+i*lh))}X+=w});y+=h};
+ const altoTabla=b=>{const ws=anchos(b);return [b.cab,...b.filas,b.pie].filter(Boolean).reduce((a,f)=>a+altoFilaT(b,f,ws),0)};
+ const ponTabla=b=>{const ws=anchos(b);if(b.cab){if(y+altoFilaT(b,b.cab,ws)+(b.filas[0]?altoFilaT(b,b.filas[0],ws):0)>BOT&&y>TOP)np();ponFilaT(b,b.cab,ws,'cab')}
+  b.filas.forEach((f,i)=>{const h=altoFilaT(b,f,ws);if(y+h>BOT&&y>TOP){np();if(b.cab)ponFilaT(b,b.cab,ws,'cab')}ponFilaT(b,f,ws,i)});if(b.pie){if(y+altoFilaT(b,b.pie,ws)>BOT)np();ponFilaT(b,b.pie,ws,'pie')}};
+ const alto=b=>{if(!b)return 0;if(b.t==='h1'||b.t==='h2'||b.t==='p')return altoTxt(b);if(b.t==='img')return altoImg(b);if(b.t==='fimg')return altoFila(b);if(b.t==='imgs')return filasImgs(b).reduce((a,f)=>a+altoFila(f)+GAP,0);
+  if(b.t==='tabla')return altoTabla(b);if(b.t==='grupo')return b.b.filter(Boolean).reduce((a,q)=>a+alto(q)+GAP,0);return 0};
+ const primero=b=>!b?0:b.t==='tabla'?(()=>{const ws=anchos(b);return (b.cab?altoFilaT(b,b.cab,ws):0)+(b.filas[0]?altoFilaT(b,b.filas[0],ws):0)})():b.t==='imgs'?(filasImgs(b)[0]?altoFila(filasImgs(b)[0]):0):b.t==='grupo'?alto(b):alto(b);
+ const pon=(b,sig)=>{if(!b)return;if(b.t==='salto'){if(y>TOP)np();return}
+  if(b.t==='tabla'){ponTabla(b);y+=GAP;return}if(b.t==='imgs'){filasImgs(b).forEach(f=>{if(y+altoFila(f)>BOT&&y>TOP)np();ponFila(f);y+=GAP});return}
+  if(b.t==='grupo'){if(y+alto(b)>BOT&&y>TOP)np();const L=b.b.filter(Boolean);L.forEach((q,i)=>pon(q,L[i+1]));return}
+  let h=b.t==='img'?0:alto(b);if((b.t==='h1'||b.t==='h2')&&sig)h+=Math.min(sig.t==='img'?Math.min(primero(sig),(BOT-TOP)*.45):primero(sig),BOT-TOP-h-1);if(h&&y+h>BOT&&y>TOP)np();
+  if(b.t==='img'){const d=dimImg(b);if(d&&y+d.h+(b.cap?40:0)>BOT){const av=BOT-y-(b.cap?40:0);if(av>=(BOT-TOP)*.45)b=Object.assign({},b,{maxH:av});else np()}ponImg(b)}else ponTxt(b);y+=GAP};
+ const L=doc.bloques.filter(Boolean);L.forEach((b,i)=>pon(b,L[i+1]));
+ if(y>TOP||!hojas.length)cierra();
+ const out=[];for(let i=0;i<hojas.length;i++){const im=await cargaImg(hojas[i]);hojas[i]=null;x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,PW,PH);if(im)x.drawImage(im,0,0);
+  x.font=FB(17);x.fillStyle='#000';x.textBaseline='alphabetic';const yb=PH-M+14;x.fillRect(M,yb-30,W,2);x.textAlign='left';
+  let t=(doc.pie||doc.nombre||'');while(t.length>4&&x.measureText(t).width>W-330)t=t.slice(0,-2);x.fillText(t,M,yb);x.textAlign='right';x.fillText('Página '+(i+1)+' de '+hojas.length+' · '+hoyTxt(),M+W,yb);out.push(await aBlob(c,'image/jpeg',.88))}
+ return {b:out,w:PW,h:PH}}
+
+/* ---------- texto (para WhatsApp: *negrita*) y Excel (CSV) sacados de los mismos bloques ---------- */
+function aTexto(doc){if(doc.texto)return doc.texto;const L=[];const rec=bs=>bs.forEach(b=>{if(!b||b.noTxt)return;if(b.t==='h1')L.push('*'+b.x+'*');else if(b.t==='h2')L.push('','*'+b.x+'*');else if(b.t==='p')L.push(b.x);
+  else if(b.t==='tabla'){const cv=v=>v&&v.img?'':(v==null?'':String(v).trim());if(b.cab&&!b.kv)L.push('_'+b.cab.map(cv).filter(Boolean).join(' · ')+'_');b.filas.forEach(f=>{const vs=f.map(cv);L.push(b.kv?vs.reduce((a,v,i)=>a+(i%2?v+(i<vs.length-1?' · ':''):(v?v+': ':'')),'- '):'• '+vs.filter(Boolean).join(' · '))});if(b.pie)L.push('*'+b.pie.map(cv).filter(Boolean).join(' · ')+'*')}
+  else if(b.t==='imgs'&&b.txt)b.items.forEach(i=>i&&i.cap&&L.push('• '+i.cap));else if(b.t==='grupo')rec(b.b)});rec(doc.bloques);return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+function aFilasExcel(doc){if(doc.excel)return doc.excel;const T=[];const rec=bs=>bs.forEach(b=>{if(!b)return;if(b.t==='tabla'&&!b.kv&&b.excel!==false){if(T.length)T.push([]);if(b.tit)T.push([b.tit]);const cv=v=>v&&v.img?'':(v==null?'':v);if(b.cab)T.push(b.cab.map(cv));b.filas.forEach(f=>T.push(f.map(cv)));if(b.pie)T.push(b.pie.map(cv))}else if(b.t==='grupo')rec(b.b)});rec(doc.bloques);return T.length?T:null}
+const aCSV=T=>'﻿'+T.map(f=>f.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+const aTSV=T=>T.map(f=>f.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+
+/* ---------- PDF propio (cada hoja es una imagen JPEG): no necesita librerías ni conexión ---------- */
+const aBlob=(c,t,q)=>new Promise(ok=>c.toBlob(ok,t||'image/jpeg',q||.9));
+async function hacerPDF(pages,ap,IW,IH){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const add=d=>{const u=typeof d==='string'?enc.encode(d):d;parts.push(u);len+=u.length};
+ const PW=ap?841.89:595.28,PH=ap?595.28:841.89,N=pages.length;add(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+ const obj=(n,f)=>{offs[n]=len;add(n+' 0 obj\n');f();add('\nendobj\n')};
+ obj(1,()=>add('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>add('<< /Type /Pages /Kids ['+pages.map((p,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+N+' >>'));
+ for(let i=0;i<N;i++){const jp=new Uint8Array(await pages[i].arrayBuffer()),a=3+i*3,cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+  obj(a,()=>add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+(a+2)+' 0 R >> >> /Contents '+(a+1)+' 0 R >>'));
+  obj(a+1,()=>add('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream'));
+  obj(a+2,()=>{add('<< /Type /XObject /Subtype /Image /Width '+IW+' /Height '+IH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jp.length+' >>\nstream\n');add(jp);add('\nendstream')})}
+ const n=3+N*3,xr=len;let t='xref\n0 '+n+'\n0000000000 65535 f \n';for(let i=1;i<n;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';add(t+'trailer\n<< /Size '+n+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'})}
+async function aJPG(src){const i=await cargaImg(src);if(!i)return null;const [w,h]=tamI(i),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(i,0,0);return aBlob(c,'image/jpeg',.92)}
+const kb=n=>n>1048576?(n/1048576).toLocaleString('es-ES',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' KB';
+
+/* ---------- ventana de compartir: qué, formato, vista previa y acciones ---------- */
+const FORMATOS=[['img','🖼 Imagen'],['pdf','📄 PDF'],['txt','💬 Texto'],['xls','📊 Excel']];
+function compartir(o){const ops=(o.opciones||[]).filter(Boolean);if(!ops.length)return;let sel=ops.find(x=>x.id===o.def)||ops[0],fm=lee('pl_sh_fmt','pdf'),res=null,tok=0;const docs={},pags={},urls=[];
+ const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheetm shm" role="dialog" aria-modal="true" aria-label="Compartir"><div class="row" style="justify-content:space-between"><h2>📤 Compartir</h2><button class="btn g" data-x>Cerrar</button></div>
+ ${ops.length>1?`<div class="f"><label for="shQ">Qué quieres compartir</label><select id="shQ">${ops.map(x=>`<option value="${esc(x.id)}"${x===sel?' selected':''}>${esc(x.t)}</option>`).join('')}</select></div>`:`<p><b>${esc(sel.t)}</b></p>`}
+ <div class="row" id="shF" role="group" aria-label="Formato"></div><div class="shv" id="shV"></div><p class="muted" id="shI"></p>
+ <div class="row" id="shA"><button class="btn p" id="shS">📤 Compartir (WhatsApp, correo…)</button><button class="btn" id="shW" hidden>WhatsApp</button><button class="btn" id="shD">⬇ Descargar</button><button class="btn" id="shP">🖨 Imprimir</button><button class="btn" id="shC">📋 Copiar</button></div></div>`;
+ document.body.appendChild(m);const q=s=>m.querySelector(s),V=q('#shV'),I=q('#shI');
+ const cerrar=()=>{tok++;urls.forEach(u=>URL.revokeObjectURL(u));m.remove()};m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-x'))cerrar()});
+ const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
+ const espera=t=>{V.innerHTML='<div class="empty">'+esc(t||'Preparando…')+'</div>';I.textContent='';q('#shA').querySelectorAll('button').forEach(b=>b.disabled=true)};
+ async function doc(){if(!docs[sel.id])docs[sel.id]=Promise.resolve().then(()=>sel.f());return docs[sel.id]}
+ async function paginas(d){if(!pags[sel.id])pags[sel.id]=maqueta(d);return pags[sel.id]}
+ function botones(d){const tx=aTexto(d),xl=aFilasExcel(d),hay={img:1,pdf:1,txt:!!tx,xls:!!xl};if(!hay[fm])fm='pdf';
+  q('#shF').innerHTML=FORMATOS.filter(f=>hay[f[0]]).map(f=>`<button class="btn g" data-f="${f[0]}" aria-pressed="${f[0]===fm}">${f[1]}</button>`).join('');
+  q('#shF').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fm=b.dataset.f;pon('pl_sh_fmt',fm);prepara()})}
+ async function prepara(){const t=++tok;espera(sel.prep||'Preparando…');let d;try{d=await doc()}catch(e){console.error(e);if(t===tok){V.innerHTML='<div class="empty">No se ha podido preparar: '+esc(e&&e.message||e)+'</div>'}return}if(t!==tok)return;botones(d);
+  const nom=nomArch(d.nombre);res={fm,nom,files:[],text:'',tabla:null};
+  try{if(fm==='txt'){res.text=aTexto(d);V.innerHTML='<textarea id="shT" aria-label="Texto para compartir" spellcheck="false"></textarea>';q('#shT').value=res.text;q('#shT').oninput=e=>res.text=e.target.value;I.textContent='Puedes cambiar el texto antes de mandarlo. '+res.text.length+' letras.'}
+   else if(fm==='xls'){const T=aFilasExcel(d);res.tabla=T;res.files=[new File([aCSV(T)],nom+'.csv',{type:'text/csv'})];V.innerHTML='<div style="overflow:auto"><table class="tb">'+T.slice(0,60).map((f,i)=>'<tr>'+f.map(v=>(i===0?'<th>':'<td>')+esc(v)+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')+'</table></div>'+(T.length>60?'<p class="muted">… y '+(T.length-60)+' filas más.</p>':'');I.textContent='Archivo «'+nom+'.csv» · se abre con Excel · '+(T.length-1)+' filas'}
+   else if(fm==='img'){let bl=[];if(d.imagenes&&d.imagenes.length){for(const s of d.imagenes){const b=await aJPG(s);if(b)bl.push(b)}}else{espera('Preparando las hojas…');bl=(await paginas(d)).b}if(t!==tok)return;
+    res.files=bl.map((b,i)=>new File([b],nom+(bl.length>1?' - '+(i+1):'')+'.jpg',{type:'image/jpeg'}));V.innerHTML=res.files.map((f,i)=>`<figure><img src="${url(f)}" alt="Imagen ${i+1}">${res.files.length>1?'<figcaption>Imagen '+(i+1)+' de '+res.files.length+'</figcaption>':''}</figure>`).join('');
+    I.textContent=(res.files.length>1?res.files.length+' imágenes':'1 imagen')+' · '+kb(bl.reduce((a,b)=>a+b.size,0))}
+   else{espera('Preparando el PDF…');const P=await paginas(d);if(t!==tok)return;const b=await hacerPDF(P.b,!!d.apaisado,P.w,P.h);if(t!==tok)return;res.files=[new File([b],nom+'.pdf',{type:'application/pdf'})];
+    const pv=P.b.map(x=>url(x));res.prev=pv;V.innerHTML=pv.map((u,i)=>`<figure class="pg"><img src="${u}" alt="Página ${i+1}"><figcaption>Página ${i+1} de ${pv.length}</figcaption></figure>`).join('');I.textContent='PDF «'+nom+'.pdf» · '+P.b.length+' página'+(P.b.length===1?'':'s')+' · '+kb(b.size)}}
+  catch(e){console.error(e);V.innerHTML='<div class="empty">No se ha podido preparar: '+esc(e&&e.message||e)+'</div>';return}
+  q('#shA').querySelectorAll('button').forEach(b=>b.disabled=false);q('#shW').hidden=fm!=='txt';q('#shC').hidden=fm==='pdf';q('#shS').textContent=fm==='txt'?'📤 Compartir texto (WhatsApp, correo…)':'📤 Compartir (WhatsApp, correo…)'}
+ const baja=()=>{if(res.fm==='txt'){const f=new File([res.text],res.nom+'.txt',{type:'text/plain'});descarga([f])}else descarga(res.files)};
+ function descarga(fs){fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=url(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*350));toast(fs.length>1?'Descargando '+fs.length+' archivos':'Descargado: '+fs[0].name,3500)}
+ q('#shS').onclick=async()=>{if(!res)return;try{if(res.fm==='txt'){if(navigator.share){await navigator.share({title:res.nom,text:res.text});return}await navigator.clipboard.writeText(res.text);toast('Texto copiado: pégalo en WhatsApp o donde quieras',4000);return}
+   if(navigator.canShare&&navigator.canShare({files:res.files})){await navigator.share({files:res.files,title:res.nom});return}descarga(res.files);toast('Este navegador no deja compartir archivos directamente: lo he descargado para que lo mandes tú',6000)}
+  catch(e){if(e&&e.name==='AbortError')return;console.error(e);try{descarga(res.fm==='txt'?[new File([res.text],res.nom+'.txt',{type:'text/plain'})]:res.files);toast('No se ha podido abrir el menú de compartir: lo he descargado',5000)}catch(_){}}};
+ q('#shW').onclick=()=>{if(res)window.open('https://wa.me/?text='+encodeURIComponent(res.text),'_blank')};
+ q('#shD').onclick=()=>{if(res)baja()};
+ q('#shC').onclick=async()=>{if(!res)return;try{if(res.fm==='txt'){await navigator.clipboard.writeText(res.text);toast('Texto copiado')}else if(res.fm==='xls'){await navigator.clipboard.writeText(aTSV(res.tabla));toast('Copiado: pégalo en Excel')}
+   else{const i=await cargaImg(url(res.files[0])),[w,h]=tamI(i),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0);const b=await aBlob(c,'image/png');await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast(res.files.length>1?'Copiada la imagen 1 de '+res.files.length+' (las demás, con Descargar)':'Imagen copiada: pégala donde quieras',4000)}}
+  catch(e){toast('Este navegador no deja copiar esto: usa Descargar',4000)}};
+ q('#shP').onclick=()=>{if(!res)return;const w=window.open('','_blank');if(!w){toast('El navegador ha bloqueado la ventana: permite las ventanas emergentes para esta app',5000);return}
+  let cuerpo,css='';if(res.fm==='txt')cuerpo='<pre style="white-space:pre-wrap;font:bold 15px system-ui">'+esc(res.text)+'</pre>';
+  else if(res.fm==='xls'){css='table{border-collapse:collapse;font:bold 12px system-ui}td,th{border:1px solid #000;padding:3px 5px;text-align:left}th{background:#e3e3e3}';cuerpo='<table>'+res.tabla.map((f,i)=>'<tr>'+f.map(v=>(i?'<td>':'<th>')+esc(v)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>'}
+  else{const L=res.fm==='pdf'?res.prev:res.files.map(f=>url(f)),ap=res.fm==='pdf'&&pags[sel.id]&&docs[sel.id];css=res.fm==='pdf'?'@page{margin:0}img{display:block;width:100%;page-break-after:always}':'@page{margin:8mm}img{display:block;max-width:100%;max-height:96vh;margin:0 auto;page-break-after:always}';cuerpo=L.map(u=>'<img src="'+u+'">').join('')}
+  w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+esc(res.nom)+'</title><style>body{margin:0;font-family:system-ui}.bar{position:sticky;top:0;background:#fff;padding:8px;border-bottom:1px solid #ccc}.bar button{font-size:16px;padding:8px 14px}@media print{.bar{display:none}}'+css+'</style></head><body><div class="bar"><button onclick="print()">🖨 Imprimir</button></div>'+cuerpo+'<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>');w.document.close()};
+ if(q('#shQ'))q('#shQ').onchange=e=>{sel=ops.find(x=>x.id===e.target.value)||ops[0];prepara()};
+ prepara();return m}
+
+/* ---------- bloques que se repiten ---------- */
+const cabDoc=(t,sub)=>[{t:'h1',x:t},sub?{t:'p',x:sub}:null];
+function datosPieza(pr,g,vals){const p=g.p,pe=pEval(p,vals),u=pesoUd(pe),cant=g.cant||p.cantidad||1,e=ESTADOS.find(x=>x[0]===estadoDe(pr,p.n));
+ return {p,pe,u,cant,e,filas:[['Cantidad',String(cant),'Perfil / material',p.perfil||'—'],['Medidas (plano)',p.medidas||'—','Cotas',dimsTxt(pe.forma,p.unidades,pe.est)||'—'],['Peso',u?'≈ '+fmtKg(u.kg)+' / ud · total ≈ '+fmtKg(u.kg*cant):'—','Sección · estado',(p.subconjunto||'—')+' · '+(e?e[1]:'')]]}}
+async function fichaBloques(pr,g,vals,grande){const {p,pe,filas}=datosPieza(pr,g,vals),sv=svg2D(pe,p.unidades),hv=hojaVistas(pe),nt=notasDe(pr,p.n);
+ const rc=p.box?await recorte(g.pl.datos.id,p.box,grande?900:360):null,svc=sv?await svgCanvas(sv,grande?900:560):null,t3=grande?pieza3D(pe,800):thumb3D(pe);
+ const B=[{t:'h2',x:p.n+' · '+p.nombre+(p.marca?' ('+p.marca+')':'')},{t:'tabla',kv:true,filas,excel:false,fs:grande?20:17},
+  {t:'imgs',items:[rc&&{src:rc,cap:'En el plano'},svc?{src:svc,cap:'2D acotado'}:(!grande&&hv?{src:hv,cap:'Alzado · perfil · planta'}:null),t3&&{src:t3,cap:'3D'}],h:grande?380:165}];
+ if(grande&&hv)B.push({t:'img',src:hv,cap:'Alzado, perfil y planta de una unidad',maxH:420});
+ if((pe.est||[]).length)B.push({t:'p',x:'≈ Medidas estimadas: '+(pe.est||[]).map(k=>dn(pe.forma.tipo,k)).join(', '),s:20});
+ if(nt.length){B.push({t:'p',x:'Notas: '+nt.map(x=>(x.t||'(foto)')).join(' · '),s:20});if(grande){const fs=[];for(const x of nt)if(x.f){const u=await fotoURL(x.f).catch(()=>null);if(u)fs.push({src:u,cap:new Date(x.fecha).toLocaleDateString('es-ES')})}if(fs.length)B.push({t:'imgs',items:fs,cols:3,maxH:420,noTxt:true})}}
+ if(grande)B.push({t:'p',x:'En: '+[...new Set(g.planos||[g.pl.datos.nombre])].join(', '),s:20});return grande?B:{t:'grupo',b:B}}
+function tablaPiezas(pr,gs,vals,o){o=o||{};return {t:'tabla',tit:o.tit,cab:['Nº','Pieza','Marca','Cant.','Perfil / material','Medidas','Peso ≈',...(o.sec===false?[]:['Sección']),'Estado'],cebra:true,anchas:true,
+ filas:gs.map(g=>{const p=g.p,pe=pEval(p,vals),u=pesoUd(pe),cant=g.cant||p.cantidad||1;return [p.n,p.nombre,p.marca||'',cant,p.perfil||'',p.medidas||dimsTxt(pe.forma,p.unidades,pe.est)||'',u?fmtKg(u.kg*cant):'',...(o.sec===false?[]:[p.subconjunto||'']),ESTADOS.find(x=>x[0]===estadoDe(pr,p.n))[1]]}),
+ pie:['','Total','',String(gs.reduce((a,g)=>a+(g.cant||1),0)),'','','≈ '+fmtKg(gs.reduce((a,g)=>a+pesoGrupo(g.p,pEval(g.p,vals),g.cant),0)),...(o.sec===false?[]:['']),'']}}
+function tablaConDibujos(pr,gs,vals){return {t:'tabla',cab:['Nº','Plano','2D','3D','Pieza'],anchas:true,excel:false,filas:gs.map(g=>{const p=g.p,pe=pEval(p,vals),u=pesoUd(pe),cant=g.cant||p.cantidad||1;
+ return [p.n,{img:p.box?'rc:'+g.pl.datos.id+'|'+p.box.join(','):null,w:150,h:120},{img:'sv:'+p.id,w:190,h:120},{img:thumb3D(pe),w:130,h:120},[p.nombre+(p.marca?' ('+p.marca+')':''),'Cant. '+cant+(p.perfil?' · '+p.perfil:''),p.medidas||dimsTxt(pe.forma,p.unidades,pe.est)||'',u?'≈ '+fmtKg(u.kg*cant):'',p.subconjunto||''].filter(Boolean).join('\n')]})}}
+/* resuelve las imágenes «rc:» (recorte del plano) y «sv:» (2D) de la tabla con dibujos */
+async function resuelveDibujos(b,gs,vals){for(const f of b.filas)for(const c of f){if(!c||!c.img||typeof c.img!=='string')continue;
+ if(c.img.startsWith('rc:')){const [id,bx]=c.img.slice(3).split('|');c.img=await recorte(id,bx.split(',').map(Number),300)}else if(c.img.startsWith('sv:')){const g=gs.find(x=>x.p.id===c.img.slice(3)),pe=pEval(g.p,vals),sv=svg2D(pe,g.p.unidades);c.img=sv?await svgCanvas(sv,380):(hojaVistas(pe)||null)}}return b}
+function filasDespiece(pr,gs,vals){return [['Nº','Nombre','Marca','Cantidad','Perfil / material','Medidas (plano)','Unidades','Forma','Cotas','Cotas en mm','Estimadas','Subconjunto','Posición 3D (x, y, z)','Planos','Notas','Peso ud ≈ (kg)','Peso total ≈ (kg)','Estado'],...gs.map(g=>{const p=g.p,pe=pEval(p,vals),m=pe.montaje[0],w=pesoUd(pe);
+ return [p.n,p.nombre,p.marca,g.cant,p.perfil,p.medidas,p.unidades==='in'?'pulgadas':p.unidades,(FORMAS[pe.forma.tipo]||{}).t||'',dimsTxt(pe.forma,p.unidades,[]),p.unidades==='mm'?dimsTxt(pe.forma,'mm',[]):dimsMM(pe.forma,p.unidades,[]),(pe.est||[]).map(k=>dn(pe.forma.tipo,k)).join(', '),p.subconjunto,m?[m.x,m.y,m.z].map(v=>fmt(v)).join(', '):'',[...new Set(g.planos||[])].join(', '),p.notas,w?w.kg.toFixed(2).replace('.',','):'',w?(w.kg*g.cant).toFixed(2).replace('.',','):'',ESTADOS.find(x=>x[0]===estadoDe(pr,p.n))[1]]})]}
+function tablaMaterial(pr,gs,vals){const L=listaMaterial(gs,vals),tot=L.reduce((s,o)=>s+o.kg,0);return {t:'tabla',tit:'Lista de material',cab:['Material','Piezas','Total','Pedir','Peso ≈','Nº de pieza'],cebra:true,anchas:true,filas:L.map(o=>[o.clave,o.cantidad,o.total,o.pedido,o.kg?fmtKg(o.kg):'',[...new Set(o.piezas)].join(', ')]),pie:['Total','','','',fmtKg(tot),'']}}
+function tablaTornillos(pr,pls,gs){const L=listaTornillos(pr,pls,gs);if(!L.length)return null;const tot=L.reduce((s,o)=>s+o.cantidad,0);return {t:'tabla',tit:'Tornillería',cab:['Métrica','Tornillos','Tuercas','Arandelas','Sale en'],cebra:true,anchas:true,filas:L.map(o=>[o.metrica,o.cantidad,o.cantidad,o.cantidad*2,o.planos.join(', ')]),pie:['Total',tot,tot,tot*2,'']}}
+function resumenProy(pr,gs,vals){const g=progreso(pr,gs),kg=gs.reduce((a,x)=>a+pesoGrupo(x.p,pEval(x.p,vals),x.cant),0);return gs.length+' piezas distintas · '+gs.reduce((a,x)=>a+(x.cant||1),0)+' unidades · peso ≈ '+fmtKg(kg)+' · montado '+Math.round(g.pct*100)+' % del peso · '+hoyTxt()}
+
+/* ---------- qué se puede compartir de un 3D / proyecto ---------- */
+let VCTX=null;
+function opcionesProyecto(ctx){const {pr,pls,gs,v}=ctx,vals=valsDe(pr.datos.id),T=ctx.titulo||pr.datos.nombre,inf=v?v.cmd('info')||{}:{},subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],ops=[];
+ const sub=resumenProy(pr,gs,vals),fotoC=o=>v.cmd('foto',o||{}),foto=o=>{const c=fotoC(o);return c?c.toDataURL('image/jpeg',.92):null},ap=c=>c&&c.width>c.height*1.05,gsN=ns=>gs.filter(g=>ns.includes(g.p.n));
+ const pz=inf.solo!=null?inf.solo:inf.hi;
+ if(v)ops.push({id:'actual',t:'Lo que se ve ahora en pantalla',f:async()=>{
+  const r2=ctx.plano2d&&ctx.plano2d();if(r2){const c=await planoNumerado(r2);if(!c)throw new Error('No se encuentra la foto del plano');const gP=gs.filter(g=>(r2.datos.piezas||[]).some(p=>p.n===g.p.n));return {nombre:T+' - plano '+r2.datos.nombre,apaisado:ap(c),imagenes:[c],bloques:[...cabDoc(r2.datos.nombre,'Plano con las piezas numeradas · '+T),{t:'img',src:c,marco:true},tablaPiezas(pr,gP,vals)]}}
+  if(inf.sheet&&inf.solo!=null){const g=gs.find(x=>x.p.n===inf.solo);return {nombre:'Pieza '+g.p.n+' '+g.p.nombre+' - despiece 2D',bloques:[...cabDoc('Despiece 2D · '+g.p.n+' · '+g.p.nombre,T),...await fichaBloques(pr,g,vals,true)]}}
+  const c=fotoC();const d=[inf.solo!=null?'Pieza '+inf.solo+' sola':inf.sub?'Sección «'+inf.sub+'»':'Conjunto completo',inf.exp?'despiezado':'montado',inf.est?'colores del estado de montaje':'',inf.corte?'cortado':'',inf.seq?'secuencia de montaje':''].filter(Boolean).join(' · ');
+  return {nombre:T+' - 3D',apaisado:ap(c),imagenes:[c],bloques:[...cabDoc(T,d),{t:'img',src:c},tablaPiezas(pr,gsN(inf.vis||[]),vals,{tit:'Piezas que se ven'})]}}});
+ if(pz!=null){const g=gs.find(x=>x.p.n===pz);if(g)ops.push({id:'pieza',t:'Ficha de la pieza '+g.p.n+' · '+g.p.nombre,f:async()=>({nombre:'Pieza '+g.p.n+' '+g.p.nombre,bloques:[...cabDoc('Pieza '+g.p.n+' · '+g.p.nombre,T+' · '+hoyTxt()),...await fichaBloques(pr,g,vals,true)]})})}
+ if(v){ops.push({id:'vistas4',t:'Frente, lateral, planta y 3D en una hoja',f:async()=>{const c=await rejilla([['v3d','Vista 3D'],['vfr','Frente'],['vla','Lateral'],['vpl','Planta']].map(([k,t])=>({src:foto({vista:k,tam:[800,640]}),t})),2,2400);return {nombre:T+' - 4 vistas',apaisado:true,imagenes:[c],bloques:[...cabDoc(T+' · 4 vistas',sub),{t:'img',src:c}]}}});
+  ops.push({id:'montdesp',t:'Montado y despiezado',f:async()=>{const c=await rejilla([{src:foto({exp:0,vista:'v3d',tam:[800,800]}),t:'Montado'},{src:foto({exp:1,vista:'v3d',tam:[800,800]}),t:'Despiezado'}],2,2400);return {nombre:T+' - montado y despiezado',apaisado:true,imagenes:[c],bloques:[...cabDoc(T+' · montado y despiezado',sub),{t:'img',src:c}]}}});
+  if(subs.length>1)ops.push({id:'secciones',t:'Por secciones (una hoja por sección)',f:async()=>{const B=[...cabDoc(T+' · por secciones',sub)],ims=[];
+   subs.forEach((s,i)=>{const gS=gs.filter(g=>g.p.subconjunto===s),kg=gS.reduce((a,g)=>a+pesoGrupo(g.p,pEval(g.p,vals),g.cant),0),c=foto({sub:s,vista:'v3d',tam:[1000,720]});ims.push(conTitulo(c,s+' · '+gS.length+' piezas'+(kg?' · ≈ '+fmtKg(kg):'')));if(i)B.push({t:'salto'});B.push({t:'h2',x:s+' · '+gS.length+' piezas'+(kg?' · ≈ '+fmtKg(kg):'')},{t:'img',src:c,maxH:760},tablaPiezas(pr,gS,vals,{sec:false}))});
+   return {nombre:T+' - secciones',imagenes:await Promise.all(ims),bloques:B}}});
+  ops.push({id:'secuencia',t:'Secuencia de montaje paso a paso',prep:'Dibujando cada paso del montaje…',f:async()=>{const r=v.cmd('pasos')||{frames:[],lst:[]};return {nombre:T+' - secuencia de montaje',
+   bloques:[...cabDoc(T+' · secuencia de montaje',(inf.sub?'Sección «'+inf.sub+'» · ':'')+r.lst.length+' pasos, de abajo arriba · la pieza nueva de cada paso sale en rosa'),{t:'imgs',cols:2,txt:true,items:r.frames.map((c,i)=>({src:c,cap:'Paso '+(i+1)+' · '+r.lst[i].n+' '+r.lst[i].name}))}]}}});
+  ops.push({id:'estado',t:'Estado del montaje (qué está montado y qué falta)',f:async()=>{const c=foto({est:true,vista:'v3d',conjunto:true,tam:[900,900]}),g=progreso(pr,gs),por=k=>gs.filter(x=>estadoDe(pr,x.p.n)===k);
+   const B=[...cabDoc(T+' · estado del montaje',hoyTxt()),{t:'p',x:'Montado '+Math.round(g.pct*100)+' % del peso · '+g.nm+' de '+g.n+' piezas montadas'+(g.nr?' · '+g.nr+' revisadas':'')+' · Gris: pendiente · Verde: montada · Azul: revisada'},{t:'img',src:c,maxH:700}];
+   [['r','Revisadas'],['m','Montadas'],['','Pendientes']].forEach(([k,t])=>{const L=por(k);if(L.length)B.push({t:'h2',x:t+' ('+L.length+')'},tablaPiezas(pr,L,vals,{tit:t}))});return {nombre:T+' - estado del montaje',bloques:B}}})}
+ ops.push({id:'lista',t:'Lista de despiece (tabla)',f:async()=>({nombre:'Despiece '+T,excel:filasDespiece(pr,gs,vals),bloques:[...cabDoc('Lista de despiece · '+T,sub),tablaPiezas(pr,gs,vals)]})});
+ ops.push({id:'listaD',t:'Lista de despiece con dibujos',prep:'Preparando los dibujos de cada pieza…',f:async()=>({nombre:'Despiece con dibujos '+T,excel:filasDespiece(pr,gs,vals),bloques:[...cabDoc('Lista de despiece · '+T,sub),await resuelveDibujos(tablaConDibujos(pr,gs,vals),gs,vals)]})});
+ ops.push({id:'material',t:'Lista de material',f:async()=>({nombre:'Material '+T,bloques:[...cabDoc('Lista de material · '+T,sub),tablaMaterial(pr,gs,vals),{t:'p',x:'Perfiles en barras de 12 m (IPE, HEA, HEB, UPN de más de 100) o de 6 m (angulares, UPN pequeños, tubos y pletinas), con 3 mm por corte. Medidas con ≈: estimadas.',s:18}]})});
+ const tT=tablaTornillos(pr,pls,gs);if(tT)ops.push({id:'tornillos',t:'Tornillería',f:async()=>({nombre:'Tornilleria '+T,bloques:[...cabDoc('Tornillería · '+T,sub),tT]})});
+ ops.push({id:'hoja',t:'Hoja de despiece (todas las fichas)',prep:'Preparando las fichas de las piezas…',f:async()=>{const B=[...cabDoc('Despiece · '+T,sub),{t:'h2',x:'Lista de material'},tablaMaterial(pr,gs,vals)];if(tT)B.push({t:'h2',x:'Tornillería'},tT);B.push({t:'salto'},{t:'h1',x:'Piezas'});for(const g of gs)B.push(await fichaBloques(pr,g,vals,false));return {nombre:'Hoja de despiece '+T,bloques:B}}});
+ const conFoto=pls.filter(r=>r.datos.id);if(conFoto.length)ops.push({id:'planos',t:conFoto.length>1?'Los planos con los números ('+conFoto.length+')':'El plano con los números',prep:'Preparando los planos…',f:async()=>{const B=[...cabDoc('Planos · '+T,hoyTxt())],ims=[];let ap1=false;
+  for(const r of conFoto){const c0=await planoNumerado(r);if(!c0)continue;if(ims.length)B.push({t:'salto'});ap1=ap1||ap(c0);const c=c0.toDataURL('image/jpeg',.9);ims.push(c);B.push({t:'h2',x:r.datos.nombre+(r.datos.titulo?' · '+r.datos.titulo:'')},{t:'img',src:c,marco:true})}if(!ims.length)throw new Error('No se encuentran las fotos de los planos');return {nombre:'Planos '+T,apaisado:ap1,imagenes:ims,bloques:B}}});
+ if(v)ops.push({id:'informe',t:'Informe completo (todo lo anterior)',prep:'Preparando el informe completo…',f:async()=>{const g=progreso(pr,gs),B=[...cabDoc('Informe · '+T,sub)],c0=foto({conjunto:true,vista:'v3d',exp:0,est:false,tam:[900,1000]});B.push({t:'img',src:c0,maxH:900});
+  B.push({t:'salto'},{t:'h2',x:'Vistas'},{t:'img',src:await rejilla([['v3d','Vista 3D'],['vfr','Frente'],['vla','Lateral'],['vpl','Planta']].map(([k,t])=>({src:foto({conjunto:true,vista:k,exp:0,est:false,tam:[800,640]}),t})),2,2000)},{t:'h2',x:'Despiezado'},{t:'img',src:foto({conjunto:true,vista:'v3d',exp:1,est:false,tam:[1000,800]}),maxH:620});
+  if(subs.length>1)subs.forEach(s=>{const gS=gs.filter(x=>x.p.subconjunto===s);B.push({t:'salto'},{t:'h2',x:'Sección «'+s+'» · '+gS.length+' piezas'},{t:'img',src:foto({sub:s,vista:'v3d',exp:0,est:false,tam:[1000,720]}),maxH:700},tablaPiezas(pr,gS,vals,{sec:false}))});
+  B.push({t:'salto'},{t:'h2',x:'Estado del montaje · '+Math.round(g.pct*100)+' % del peso'},{t:'img',src:foto({conjunto:true,est:true,vista:'v3d',exp:0,tam:[900,900]}),maxH:620},{t:'p',x:'Gris: pendiente · Verde: montada · Azul: revisada',s:20});
+  B.push({t:'salto'},{t:'h2',x:'Lista de despiece'},tablaPiezas(pr,gs,vals),{t:'h2',x:'Lista de material'},tablaMaterial(pr,gs,vals));if(tT)B.push({t:'h2',x:'Tornillería'},tT);
+  const dud=[];pls.forEach(pl=>[...(pl.datos.dudas||[]),...(pl.datos.comprobaciones||[])].forEach(x=>dud.push(x+' ('+pl.datos.nombre+')')));if(dud.length)B.push({t:'h2',x:'Dudas y comprobaciones de la lectura'},...dud.map(x=>({t:'p',x:'• '+x,s:20})));
+  B.push({t:'salto'},{t:'h1',x:'Fichas de las piezas'});for(const x of gs)B.push(await fichaBloques(pr,x,vals,false));
+  for(const r of conFoto){const c=await planoNumerado(r);if(c)B.push({t:'salto'},{t:'h2',x:'Plano · '+r.datos.nombre},{t:'img',src:c.toDataURL('image/jpeg',.9),marco:true})}
+  return {nombre:'Informe '+T,bloques:B,texto:'*Informe · '+T+'*\n'+sub+'\n\n'+aTexto({bloques:[tablaPiezas(pr,gs,vals),{t:'h2',x:'Lista de material'},tablaMaterial(pr,gs,vals),...(tT?[{t:'h2',x:'Tornillería'},tT]:[])]}),excel:filasDespiece(pr,gs,vals)}}});
+ return ops}
+function compartirProyecto(ctx,def){compartir({opciones:opcionesProyecto(ctx),def})}
+/* una pieza: ficha, plano, 2D o 3D */
+function compartirPieza(pr,g,def){const p=g.p,vals=valsDe(pr.datos.id),pe=pEval(p,vals),T='Pieza '+p.n+' '+p.nombre,sub=(pr?pr.datos.nombre+' · ':'')+hoyTxt();
+ compartir({def,opciones:[{id:'ficha',t:'Ficha completa de la pieza',f:async()=>({nombre:T,bloques:[...cabDoc('Pieza '+p.n+' · '+p.nombre,sub),...await fichaBloques(pr,g,vals,true)]})},
+  p.box&&{id:'plano',t:'La pieza en el plano (recorte)',f:async()=>{const u=await recorte(g.pl.datos.id,p.box,1000);if(!u)throw new Error('No se encuentra la foto del plano');const c=await conTitulo(u,p.n+' · '+p.nombre+' · '+g.pl.datos.nombre);return {nombre:T+' - plano',imagenes:[c],bloques:[...cabDoc('Pieza '+p.n+' · '+p.nombre+' en el plano',g.pl.datos.nombre),{t:'img',src:u,marco:true}]}}},
+  {id:'2d',t:'Despiece 2D (dibujo acotado y vistas)',f:async()=>{const sv=svg2D(pe,p.unidades),svc=sv?await svgCanvas(sv,1400):null,hv=hojaVistas(pe);if(!svc&&!hv)throw new Error('Esta pieza no tiene forma definida');const ims=[];if(svc)ims.push(await conTitulo(svc,p.n+' · '+p.nombre+' · 2D acotado'));if(hv)ims.push(await conTitulo(hv,p.n+' · '+p.nombre+' · alzado, perfil y planta'));
+   return {nombre:T+' - 2D',imagenes:ims,bloques:[...cabDoc('Despiece 2D · '+p.n+' · '+p.nombre,sub),{t:'tabla',kv:true,excel:false,filas:datosPieza(pr,g,vals).filas},svc&&{t:'img',src:svc,cap:'2D acotado'},hv&&{t:'img',src:hv,cap:'Alzado, perfil y planta de una unidad'}]}}},
+  {id:'3d',t:'La pieza en 3D',f:async()=>{const c=pieza3D(pe,1200);if(!c)throw new Error('Esta pieza no tiene forma 3D');const w=pesoUd(pe),ct=await conTitulo(c,p.n+' · '+p.nombre+(w?' · ≈ '+fmtKg(w.kg)+'/ud':''));return {nombre:T+' - 3D',imagenes:[ct],bloques:[...cabDoc('Pieza '+p.n+' · '+p.nombre+' en 3D',sub),{t:'img',src:c,maxH:1100}]}}},
+  {id:'notas',t:'Notas y fotos de la pieza',f:()=>docNotas(pr,p.n,p.nombre)}]})}
+async function docNotas(pr,n,nombre){const L=notasDe(pr,n),B=[...cabDoc('Notas y fotos · '+n+' · '+nombre,(pr?pr.datos.nombre+' · ':'')+hoyTxt())];if(!L.length)B.push({t:'p',x:'Esta pieza no tiene notas.'});
+ for(const x of L){const u=x.f?await fotoURL(x.f).catch(()=>null):null;B.push({t:'grupo',b:[{t:'p',x:new Date(x.fecha).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+(x.t?' · '+x.t:''),s:24},u&&{t:'img',src:u,maxH:760}]})}
+ return {nombre:'Notas pieza '+n+' '+nombre,bloques:B}}
+/* una tabla suelta (material, tornillería…) */
+function compartirTabla(titulo,cab,filas,pie,nota){compartir({opciones:[{id:'t',t:titulo,f:async()=>({nombre:titulo,bloques:[...cabDoc(titulo,hoyTxt()),{t:'tabla',cab,filas,pie,cebra:true,anchas:true},nota?{t:'p',x:nota.replace(/<[^>]+>/g,''),s:18}:null]})}]})}
+/* el plano en grande: con o sin números */
+function compartirPlano(r){const pr=REG['proy:'+r.datos.proyecto],T=r.datos.nombre,vals=valsDe(r.datos.proyecto),gs=agrupaPlano(r);
+ compartir({opciones:[{id:'num',t:'El plano con los números de las piezas',f:async()=>{const c=await planoNumerado(r);if(!c)throw new Error('No se encuentra la foto del plano');return {nombre:T+' - numerado',apaisado:c.width>c.height*1.05,imagenes:[c],bloques:[...cabDoc(T,(pr?pr.datos.nombre+' · ':'')+'piezas numeradas'),{t:'img',src:c,marco:true},gs.length?tablaPiezas(pr,gs,vals):null]}}},
+  {id:'sin',t:'El plano tal cual (la foto, sin números)',f:async()=>{const c=await planoNumerado(r,false);if(!c)throw new Error('No se encuentra la foto del plano');return {nombre:T,apaisado:c.width>c.height*1.05,imagenes:[c],bloques:[...cabDoc(T,pr?pr.datos.nombre:''),{t:'img',src:c,marco:true}]}}}]})}
+
 let PRJ=null;
 /* ---------- visor 3D con su menú (igual para el proyecto y para cada plano) ---------- */
 function htmlVisor(gs){const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],sinPos=gs.filter(g=>!(g.p.montaje||[]).length);
  return `<div class="stage" id="st3"><div class="lbls"><svg class="lines"></svg></div>
-  <div class="solo"><button class="btn p" data-c="volver">← Volver al conjunto</button><button class="btn" data-c="2d">Ver despiece 2D</button><button class="btn" data-c="edit">✎ Editar pieza</button><div class="sinf"><b></b><span></span></div><div class="sest"></div></div><div class="sheet"></div><div class="pesot"></div><div class="seqcap" style="display:none"></div><div class="medlab" style="display:none"></div>
+  <div class="solo"><button class="btn p" data-c="volver">← Volver al conjunto</button><button class="btn" data-c="2d">Ver despiece 2D</button><button class="btn" data-c="edit">✎ Editar pieza</button><button class="btn" data-c="share">📤 Compartir</button><div class="sinf"><b></b><span></span></div><div class="sest"></div></div><div class="sheet"></div><div class="pesot"></div><div class="seqcap" style="display:none"></div><div class="medlab" style="display:none"></div>
   <div class="p2d" id="p2d"><div class="pls" id="pls"></div><div class="pwa" id="pwa"><div class="pwi" id="pwi"><img id="p2i" alt="Plano con las piezas numeradas"></div></div></div></div>
- <div class="vbar" id="vb"><button class="btn g" id="m3" aria-pressed="true">Modelo 3D</button><button class="btn g" id="m2" aria-pressed="false">Plano 2D</button><span class="sep"></span><button class="btn g" data-v="v3d" aria-pressed="true">Vista 3D</button><button class="btn g" data-v="vfr">Frente</button><button class="btn g" data-v="vla">Lateral</button><button class="btn g" data-v="vpl">Planta</button><button class="btn" id="exp" aria-pressed="false">Despiece</button><button class="btn g" id="rot" aria-pressed="false">Girar solo</button><button class="btn g" id="lbt" aria-pressed="true">Etiquetas</button><span class="sep"></span><button class="btn g" id="bMed" aria-pressed="false">📏 Medir</button><button class="btn g" id="bCut" aria-pressed="false">✂ Cortar</button><button class="btn g" id="bSeq" aria-pressed="false">▶ Secuencia de montaje</button><button class="btn g" id="bEst" aria-pressed="false">🏗 Estado</button></div>
+ <div class="vbar" id="vb"><button class="btn g" id="m3" aria-pressed="true">Modelo 3D</button><button class="btn g" id="m2" aria-pressed="false">Plano 2D</button><span class="sep"></span><button class="btn g" data-v="v3d" aria-pressed="true">Vista 3D</button><button class="btn g" data-v="vfr">Frente</button><button class="btn g" data-v="vla">Lateral</button><button class="btn g" data-v="vpl">Planta</button><button class="btn" id="exp" aria-pressed="false">Despiece</button><button class="btn g" id="rot" aria-pressed="false">Girar solo</button><button class="btn g" id="lbt" aria-pressed="true">Etiquetas</button><span class="sep"></span><button class="btn g" id="bMed" aria-pressed="false">📏 Medir</button><button class="btn g" id="bCut" aria-pressed="false">✂ Cortar</button><button class="btn g" id="bSeq" aria-pressed="false">▶ Secuencia de montaje</button><button class="btn g" id="bEst" aria-pressed="false">🏗 Estado</button><span class="sep"></span><button class="btn" id="bSh">📤 Compartir</button></div>
  <div class="vbar" id="cutbar" hidden><span class="muted" style="align-self:center">Cortar por:</span><select id="cutEje" aria-label="Eje del corte"><option value="y">Altura</option><option value="x">Largo (x)</option><option value="z">Fondo (z)</option></select><input type="range" id="cutV" min="0" max="1000" value="600" aria-label="Posición del corte" style="flex:1;min-width:140px"><span id="cutT" class="muted" style="align-self:center;min-width:110px"></span><button class="btn g" id="cutInv">⇅ Ver el otro lado</button></div>
  <div class="prog" id="prog"></div>
  ${subs.length>1?`<div class="vbar" id="chips"><span class="muted" style="align-self:center">Subconjunto:</span><button class="btn g" data-g="" aria-pressed="true">Todo</button>${subs.map(s=>`<button class="btn g" data-g="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>`:''}
  <p class="muted">En la lista: un toque en «Plano», «2D» o «3D» enseña esa imagen en grande; dos toques en la pieza la abren sola en el 3D, con su despiece 2D y el botón para editarla. En el 3D: toca una etiqueta para resaltarla y dos veces para verla sola. Arrastra para girar y pellizca para acercar.${gs.length>30?' Con tantas piezas, los nombres solo salen al tocar una pieza o al elegir una sección.':''}</p>
- ${subs.length>1?`<h2 class="sub" style="font-size:20px">Por secciones</h2><p class="muted">Cada sección por separado. Toca una para verla sola en el 3D de arriba: girarla, despiezarla y tocar sus piezas. Para volver a verlo todo, pulsa «Todo».</p><div class="secs" id="secs">${subs.map(s=>{const k=gs.filter(g=>g.p.subconjunto===s).length;const kg=gs.filter(g=>g.p.subconjunto===s).reduce((t,g)=>t+pesoGrupo(g.p,pEval(g.p,valsDe(PRJ.datos.id)),g.cant),0);return `<button class="sec" data-sec="${esc(s)}"><div class="im"></div><b>${esc(s)}</b><span>${k} pieza${k===1?'':'s'}${kg?' · ≈ '+fmtKg(kg):''}</span></button>`}).join('')}</div>`:''}
+ ${subs.length>1?`<h2 class="sub" style="font-size:20px">Por secciones</h2><p class="muted">Cada sección por separado. Toca una para verla sola en el 3D de arriba: girarla, despiezarla y tocar sus piezas. Para volver a verlo todo, pulsa «Todo».</p><div class="row"><button class="btn" id="bShS">📤 Compartir secciones</button></div><div class="secs" id="secs">${subs.map(s=>{const k=gs.filter(g=>g.p.subconjunto===s).length;const kg=gs.filter(g=>g.p.subconjunto===s).reduce((t,g)=>t+pesoGrupo(g.p,pEval(g.p,valsDe(PRJ.datos.id)),g.cant),0);return `<button class="sec" data-sec="${esc(s)}"><div class="im"></div><b>${esc(s)}</b><span>${k} pieza${k===1?'':'s'}${kg?' · ≈ '+fmtKg(kg):''}</span></button>`}).join('')}</div>`:''}
  ${sinPos.length?`<div class="alert w">${sinPos.length} pieza${sinPos.length===1?'':'s'} sin posición en el montaje (${sinPos.map(g=>g.p.n).join(', ')}): salen a un lado. Puedes ponerla en su ficha (posición X, Y, Z).</div>`:''}`}
 function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  tabLista(pr,pls,(g,modo)=>{if(modo==='3d'){v.cmd('solo',g.p.n);clearTimeout(scT);scT=setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),60)}else v.cmd('sel',g.p.n)},gs);
@@ -902,7 +1177,7 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  document.querySelectorAll('#chips [data-g]').forEach(b=>b.onclick=()=>{modo(true);v.cmd('sub',b.dataset.g);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  const vS=valsDe(pr.datos.id);document.querySelectorAll('#secs [data-sec]').forEach((b,i)=>{const s=b.dataset.sec;setTimeout(()=>{const im=b.querySelector('.im');if(!im)return;const u=imagenSeccion(gs.filter(g=>g.p.subconjunto===s),vS);if(u)im.style.backgroundImage=`url("${u}")`;else im.textContent='Sin posición en el 3D'},60+i*20);
   b.onclick=()=>{modo(true);v.cmd('sub',s);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===s));st.scrollIntoView({block:'center',behavior:'smooth'})}});
- const pintaProg=()=>{const g=progreso(pr,gs),e=$('#prog');if(!e)return;e.innerHTML=`<div class="pbar"><i style="width:${(g.pct*100).toFixed(1)}%"></i><i class="r" style="width:${(g.pctR*100).toFixed(1)}%"></i></div><span>Montado <b>${Math.round(g.pct*100)} %</b> del peso · ${g.nm} de ${g.n} piezas montadas${g.nr?' · '+g.nr+' revisadas':''}</span>`};pintaProg();
+ const pintaProg=()=>{const g=progreso(pr,gs),e=$('#prog');if(!e)return;e.innerHTML=`<div class="pbar"><i style="width:${(g.pct*100).toFixed(1)}%"></i><i class="r" style="width:${(g.pctR*100).toFixed(1)}%"></i></div><span>Montado <b>${Math.round(g.pct*100)} %</b> del peso · ${g.nm} de ${g.n} piezas montadas${g.nr?' · '+g.nr+' revisadas':''}</span><button class="btn g" id="bShE" style="min-height:34px;padding:4px 10px">📤 Compartir estado</button>`};pintaProg();
  const pintaChips=()=>document.querySelectorAll('#cont [data-est-n]').forEach(x=>{const e=estadoDe(pr,+x.dataset.estN);x.className='est e'+(e||'p');x.textContent=ESTADOS.find(z=>z[0]===e)[1]});
  const onEst=()=>{v.cmd('refresca');pintaProg();pintaChips()};document.addEventListener('estado',onEst);LIMPIA.push(()=>document.removeEventListener('estado',onEst));
  $('#bMed').onclick=e=>{modo(true);e.currentTarget.setAttribute('aria-pressed',!!v.cmd('medir'))};
@@ -922,13 +1197,16 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
   const u=await fotoURL(r.datos.id).catch(()=>null);$('#p2i').src=u||'';ajusta();const pi=$('#pwi');pi.querySelectorAll('.mk').forEach(e=>e.remove());
   (r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box,m=document.createElement('button');m.className='mk';m.dataset.n=p.n;m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';
    m.onclick=()=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)};pi.appendChild(m)})}
- const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect());return v}
+ const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect());
+ VCTX={pr,pls,gs,v,plano2d:()=>p2d.classList.contains('on')?actual:null,titulo:VISTA.v==='plano'&&pls.length===1?pls[0].datos.nombre:pr.datos.nombre};const ctx=VCTX;LIMPIA.push(()=>{if(VCTX===ctx)VCTX=null});
+ const shV=def=>compartirProyecto(ctx,def);$('#bSh').onclick=()=>shV('actual');st.addEventListener('compartir',()=>shV('pieza'));if($('#bShS'))$('#bShS').onclick=()=>shV('secciones');$('#prog').addEventListener('click',e=>{if(e.target.closest('#bShE'))shV('estado')});
+ return v}
 /* piezas de un solo plano, agrupadas por número */
 function agrupaPlano(r){const m=new Map();(r.datos.piezas||[]).forEach(p=>{if(!m.has(p.n))m.set(p.n,{p,pl:r,planos:[r.datos.nombre],cant:0});const g=m.get(p.n);g.cant=Math.max(g.cant,p.cantidad)});return [...m.values()].sort((a,b)=>a.p.n-b.p.n)}
 
 function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir({v:'inicio'});PRJ=pr;cab(pr.datos.nombre,true);
  const pls=planosDe(pr.datos.id),vr=pr.datos.variantes,gs=agrupa(pr.datos.id),sinLeer=pls.filter(r=>!r.datos.leido);
- $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn p" id="add">📷 Añadir plano</button>${pls.length?'<button class="btn" id="impV">📋 Importar modelos de Claude</button>':''}<button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
+ $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<div class="row"><button class="btn p" id="add">📷 Añadir plano</button>${pls.length?'<button class="btn" id="impV">📋 Importar modelos de Claude</button><button class="btn" id="shPr">📤 Compartir</button>':''}<button class="btn g" id="ren">Renombrar</button><button class="btn r" id="del">Borrar</button></div></div>
  <div id="iaRes"></div>
  ${vr&&vr.filas.length>1?`<div class="f" style="max-width:460px"><label>Tamaño / variante (de la tabla del plano)</label><select id="vsel">${vr.filas.map((f,i)=>`<option value="${i}"${(pr.datos.varSel||0)===i?' selected':''}>${esc(f.nombre)}</option>`).join('')}</select></div>`:''}
  <h2 class="sub" style="font-size:20px">Planos del proyecto (${pls.length})</h2>
@@ -938,7 +1216,7 @@ function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir(
  ${gs.length&&HAS3()?`<h2 class="sub" style="font-size:20px">Todo el proyecto junto</h2><p class="muted">Aquí se juntan las piezas de todos los planos. Si cada plano es una vista o una parte distinta, ábrelo arriba para ver su propio 3D.</p>`+htmlVisor(gs)+'<h2 class="sub" style="font-size:20px">Lista de despiece del proyecto</h2><div id="cont"></div>':''}`;
  const add=()=>{const f=$('#fileIn');f.value='';f.onchange=()=>anadePlanos(pr,[...f.files]);f.click()};$('#add').onclick=add;if($('#add2'))$('#add2').onclick=add;
  if($('#leerTodo'))$('#leerTodo').onclick=()=>leerVarios(sinLeer);
- if($('#impV'))$('#impV').onclick=()=>importarVarios(pr);
+ if($('#impV'))$('#impV').onclick=()=>importarVarios(pr);if($('#shPr'))$('#shPr').onclick=()=>compartirProyecto(VCTX&&VCTX.pr===pr?VCTX:{pr,pls,gs,v:null},gs.length?'informe':'planos');
  if($('#vsel'))$('#vsel').onchange=async e=>{pr.datos.varSel=+e.target.value;await guarda(pr);pinta()};
  $('#ren').onclick=async()=>{const n=prompt('Nuevo nombre',pr.datos.nombre);if(!n||!n.trim())return;pr.datos.nombre=n.trim();await guarda(pr);pinta()};
  $('#del').onclick=async()=>{if(await borraProyecto(pr))history.back()};
@@ -950,7 +1228,7 @@ function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir(
 let ZOOM=1,MOVER=null,SEL=null,VIS=null;
 function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history.back();const d=r.datos,pr=REG['proy:'+d.proyecto];PRJ=pr;cab(d.nombre,true);const gs=agrupaPlano(r),ps=d.piezas||[];
  $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<span class="muted">${esc(pr?pr.datos.nombre:'')}</span></div>
- <div class="row" style="margin:8px 0"><button class="btn p" id="leer">🤖 ${d.leido?'Volver a leer':'Leer plano'} con IA</button>${ps.length?'<button class="btn" id="rev">🔁 Revisar el 3D con IA</button>':''}<button class="btn" id="imp">📋 Importar modelo de Claude</button><button class="btn" id="addp">➕ Pieza a mano</button><button class="btn g" id="renp">Renombrar</button><button class="btn r" id="delp">Borrar plano</button></div>
+ <div class="row" style="margin:8px 0"><button class="btn p" id="leer">🤖 ${d.leido?'Volver a leer':'Leer plano'} con IA</button>${ps.length?'<button class="btn" id="rev">🔁 Revisar el 3D con IA</button>':''}<button class="btn" id="imp">📋 Importar modelo de Claude</button><button class="btn" id="addp">➕ Pieza a mano</button><button class="btn" id="shPl">📤 Compartir</button><button class="btn g" id="renp">Renombrar</button><button class="btn r" id="delp">Borrar plano</button></div>
  <div id="iaRes"></div>
  ${d.leido?`<div class="alert i">${esc(d.titulo||'Plano leído')} · unidades: <b>${d.unidades==='in'?'pulgadas':esc(d.unidades||'mm')}</b> · ${ps.length} piezas${d.modelo?' · leído con '+esc(d.modelo):''}</div>`:''}
  ${gs.length&&HAS3()?htmlVisor(gs):`<div class="hero"><div class="big">🤖 ${d.leido?'Este plano no tiene piezas':'Este plano aún no está leído'}</div><p>Pulsa <b>${d.leido?'Volver a leer':'Leer plano'} con IA</b> y la app sacará sus piezas, su modelo 3D y su despiece.</p></div>`}
@@ -958,12 +1236,12 @@ function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history
  ${(d.comprobaciones||[]).length?`<div class="alert i"><b>Comprobaciones de la lectura</b>:<ul style="margin:4px 0 0 18px;padding:0">${d.comprobaciones.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
  ${gs.length?'<h2 class="sub" style="font-size:20px">Lista de despiece de este plano</h2><div id="cont"></div>':''}
  <h2 class="sub" style="font-size:20px">Plano en grande</h2><p class="muted">Acerca con + y −. Para mover un número: abre la pieza (dos toques → ✎ Editar pieza) y pulsa «📍 Colocar en el plano».</p>
- <div class="vbar"><button class="btn g" id="zm">−</button><button class="btn g" id="zf">Ajustar</button><button class="btn g" id="zp">+</button><span class="muted" id="movTxt"></span></div>
+ <div class="vbar"><button class="btn g" id="zm">−</button><button class="btn g" id="zf">Ajustar</button><button class="btn g" id="zp">+</button><button class="btn" id="zSh">📤 Compartir plano</button><span class="muted" id="movTxt"></span></div>
  <div class="viewer" id="vw"><div class="canvas" id="cv"><img id="pimg" alt="Plano"></div></div><div id="dpl"></div>`;
  $('#leer').onclick=()=>leer(r,false);if($('#rev'))$('#rev').onclick=()=>revisarPlano(r,false);$('#imp').onclick=()=>importarClaude(r);$('#addp').onclick=()=>editaPieza(r,null);
  $('#renp').onclick=async()=>{const n=prompt('Nombre del plano',d.nombre);if(!n||!n.trim())return;d.nombre=n.trim();await guarda(r);pinta()};
  $('#delp').onclick=async()=>{if(!confirm('¿Borrar este plano y sus piezas?\n\nNo se puede deshacer.'))return;r.borrado=true;await guarda(r);history.back()};
- $('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
+ $('#zSh').onclick=()=>compartirPlano(r);$('#shPl').onclick=()=>compartirProyecto(VCTX&&VCTX.pr===pr?VCTX:{pr,pls:[r],gs,v:null,titulo:d.nombre},gs.length?'informe':'planos');$('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
  fotoURL(d.id).then(u=>{if(u){$('#pimg').src=u;$('#pimg').onload=()=>{zoom(ZOOM);marcas(r)}}else $('#vw').innerHTML='<div class="empty">No se encuentra la foto de este plano en este dispositivo ni en Supabase.</div>'});
  $('#cv').onclick=async e=>{if(!MOVER)return;const rc=$('#cv').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*1000,y=(e.clientY-rc.top)/rc.height*1000;const p=ps.find(q=>q.id===MOVER);if(p){const b=p.box||[y-40,x-40,y+40,x+40],h=(b[2]-b[0])/2,w=(b[3]-b[1])/2;p.box=[y-h,x-w,y+h,x+w].map(v=>Math.round(Math.max(0,Math.min(1000,v))));await guarda(r)}MOVER=null;$('#vw').classList.remove('moving');$('#movTxt').textContent='';pinta()};
  VIS=gs.length&&HAS3()?montaVisor(pr,[r],gs):null;
@@ -1005,7 +1283,7 @@ function itemHTML(p,pe,extra){const u=p.unidades,dt=dimsTxt(pe.forma,u,pe.est),d
  <span data-ver="2d"><span class="im" id="s_${esc(p.id)}"></span><div class="cap">2D</div></span>
  <span data-ver="3d"><span class="im d3" id="t_${esc(p.id)}"></span><div class="cap">3D</div></span>
  <span class="tx"><b>${esc(p.nombre)}${p.marca?' <span class="muted">('+esc(p.marca)+')</span>':''}</b><span class="md">${esc(p.perfil||'')}${p.perfil&&p.medidas?' · ':''}${esc(p.medidas||'')}</span>
- <div class="mm">${(()=>{const e=estadoDe(PRJ,p.n),E=ESTADOS.find(x=>x[0]===e),nn=notasDe(PRJ,p.n).length;return `<span class="est e${e||'p'}" data-est-n="${p.n}" role="button" tabindex="0" title="Cambiar estado de montaje">${E[1]}</span>${nn?' <span class="muted">📝 '+nn+'</span>':''} `})()}Cant. ${p.cantidad}${(()=>{const w=pesoUd(pe);return w?' · <b>≈ '+fmtKg(w.kg)+'/ud</b>'+(p.cantidad>1?' ('+fmtKg(w.kg*p.cantidad)+')':''):''})()}${p.subconjunto?' · '+esc(p.subconjunto):''}${dt?' · '+esc(dt):''}${dm?' · '+esc(dm):''}${(pe.est||[]).length?' · <b>≈ estimada</b>':''}${(p.montaje||[]).length?'':' · sin posición 3D'}</div>${extra||''}</span></button>`}
+ <div class="mm">${(()=>{const e=estadoDe(PRJ,p.n),E=ESTADOS.find(x=>x[0]===e),nn=notasDe(PRJ,p.n).length;return `<span class="est e${e||'p'}" data-est-n="${p.n}" role="button" tabindex="0" title="Cambiar estado de montaje">${E[1]}</span>${nn?' <span class="muted">📝 '+nn+'</span>':''}<span class="shb" data-sh="${p.n}" role="button" tabindex="0" title="Compartir esta pieza" aria-label="Compartir esta pieza">📤</span> `})()}Cant. ${p.cantidad}${(()=>{const w=pesoUd(pe);return w?' · <b>≈ '+fmtKg(w.kg)+'/ud</b>'+(p.cantidad>1?' ('+fmtKg(w.kg*p.cantidad)+')':''):''})()}${p.subconjunto?' · '+esc(p.subconjunto):''}${dt?' · '+esc(dt):''}${dm?' · '+esc(dm):''}${(pe.est||[]).length?' · <b>≈ estimada</b>':''}${(p.montaje||[]).length?'':' · sin posición 3D'}</div>${extra||''}</span></button>`}
 async function rellenaItem(p,pe,planoId){const s=document.getElementById('s_'+p.id),t=document.getElementById('t_'+p.id),c=document.getElementById('c_'+p.id);
  const sv=svg2D(pe,p.unidades);if(s){if(sv)s.innerHTML=sv;else{const h=hojaVistas(pe);s.innerHTML=h?`<img src="${h}" alt="Vistas 2D" style="width:100%;height:100%;object-fit:contain">`:'sin dibujo'}}
  if(t){const u=thumb3D(pe);if(u)t.style.backgroundImage=`url("${u}")`;else t.textContent='sin 3D'}
@@ -1124,7 +1402,7 @@ function tabLista(pr,pls,onItem,gs0){const c=$('#cont'),gs=gs0||agrupa(pr.datos.
  const est=gs.filter(g=>(g.p.est||[]).length),sinPos=gs.filter(g=>!(g.p.montaje||[]).length),dud=[];pls.forEach(pl=>[...(pl.datos.dudas||[]),...(pl.datos.comprobaciones||[])].forEach(x=>dud.push([pl.datos.nombre,x])));
  const subs=[...new Set(gs.map(g=>g.p.subconjunto||''))];
  const pesoT=gs.reduce((s,g)=>s+pesoGrupo(g.p,pEval(g.p,vals),g.cant),0);
- c.innerHTML=`<div class="row"><button class="btn" id="bMat">📦 Lista de material</button><button class="btn" id="bTor">🔩 Tornillería</button><button class="btn" id="bPdf">📄 Hoja de despiece (PDF)</button></div><div class="row"><button class="btn p" id="cp">Copiar para Excel</button><button class="btn" id="csv">Descargar CSV</button><span class="muted">${gs.length} piezas distintas · ${gs.reduce((s,g)=>s+g.cant,0)} unidades · <b>peso ≈ ${fmtKg(pesoT)}</b>${(()=>{const sp=gs.filter(g=>!pesoUd(pEval(g.p,vals))).length;return sp?' <span class="muted">(sin peso: '+sp+' pieza'+(sp===1?'':'s')+'; pon su peso en la ficha)</span>':''})()}${vr?' · variante: '+esc(vr.filas[Math.min(pr.datos.varSel||0,vr.filas.length-1)].nombre):''}</span></div>
+ c.innerHTML=`<div class="row"><button class="btn" id="bMat">📦 Lista de material</button><button class="btn" id="bTor">🔩 Tornillería</button><button class="btn" id="bPdf">📄 Hoja de despiece (PDF)</button></div><div class="row"><button class="btn p" id="cp">Copiar para Excel</button><button class="btn" id="csv">Descargar CSV</button><button class="btn" id="bShL">📤 Compartir lista</button><span class="muted">${gs.length} piezas distintas · ${gs.reduce((s,g)=>s+g.cant,0)} unidades · <b>peso ≈ ${fmtKg(pesoT)}</b>${(()=>{const sp=gs.filter(g=>!pesoUd(pEval(g.p,vals))).length;return sp?' <span class="muted">(sin peso: '+sp+' pieza'+(sp===1?'':'s')+'; pon su peso en la ficha)</span>':''})()}${vr?' · variante: '+esc(vr.filas[Math.min(pr.datos.varSel||0,vr.filas.length-1)].nombre):''}</span></div>
  <p class="muted">Una pieza que sale en varios planos lleva el mismo número y se cuenta una vez (la mayor cantidad indicada). Un toque en «Plano», «2D» o «3D» enseña esa imagen en grande; un toque en el texto resalta la pieza; dos toques la abren sola en el 3D.</p>
  ${subs.map(s=>`${subs.length>1?`<h2 class="sub">${esc(s||'Sin subconjunto')}</h2>`:''}<div class="dp">${gs.filter(g=>(g.p.subconjunto||'')===s).map(g=>itemHTML(g.p,pEval(g.p,vals),`<div class="mm">En: ${esc([...new Set(g.planos)].join(', '))}</div>`)).join('')}</div>`).join('')}
  <div class="card"><div class="big">Qué sale del plano y qué no</div>
@@ -1134,11 +1412,12 @@ function tabLista(pr,pls,onItem,gs0){const c=$('#cont'),gs=gs0||agrupa(pr.datos.
  <p class="muted">Cuantos más planos del proyecto leas (detalles, vistas, tablas), más medidas se completan y menos quedan estimadas.</p></div>`;
  gs.forEach(g=>rellenaItem(g.p,pEval(g.p,vals),g.pl.datos.id));
  let ult={id:null,t:0},tmT=0;
- c.querySelectorAll('.it').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-est-n]'))return;const g=gs.find(x=>x.p.id===b.dataset.id),ahora=performance.now(),ver=e.target.closest('[data-ver]');clearTimeout(tmT);
+ c.querySelectorAll('.it').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-est-n]'))return;if(e.target.closest('[data-sh]')){e.stopPropagation();compartirPieza(pr,gs.find(x=>x.p.id===b.dataset.id),'ficha');return}const g=gs.find(x=>x.p.id===b.dataset.id),ahora=performance.now(),ver=e.target.closest('[data-ver]');clearTimeout(tmT);
   if(ult.id===b.dataset.id&&ahora-ult.t<420){ult={id:null,t:0};if(onItem)onItem(g,'3d');else editaPieza(g.pl,g.p);return}
   ult={id:b.dataset.id,t:ahora};tmT=setTimeout(()=>{if(ver)verImagen(pr,g,ver.dataset.ver,onItem);else if(onItem)onItem(g,'sel');else editaPieza(g.pl,g.p)},420)});
+ c.querySelectorAll('[data-sh]').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();x.click()}});
  c.querySelectorAll('[data-est-n]').forEach(x=>{const cambia=async e=>{e.stopPropagation();e.preventDefault();const n=+x.dataset.estN,i=ESTADOS.findIndex(z=>z[0]===estadoDe(pr,n)),nx=ESTADOS[(i+1)%3][0];await ponEstado(pr,n,nx);document.dispatchEvent(new CustomEvent('estado'))};x.onclick=cambia;x.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')cambia(e)}});
- $('#bMat').onclick=()=>verMaterial(pr,gs);$('#bTor').onclick=()=>verTornillos(pr,pls,gs);$('#bPdf').onclick=()=>hojaPDF(pr,pls,gs,pls.length===1?pls[0].datos.nombre:pr.datos.nombre);
+ $('#bMat').onclick=()=>verMaterial(pr,gs);$('#bTor').onclick=()=>verTornillos(pr,pls,gs);const ctxL=()=>VCTX&&VCTX.pr===pr?VCTX:{pr,pls,gs,v:null,titulo:pls.length===1&&VISTA.v==='plano'?pls[0].datos.nombre:pr.datos.nombre};$('#bPdf').onclick=()=>compartirProyecto(ctxL(),'hoja');$('#bShL').onclick=()=>compartirProyecto(ctxL(),'lista');
  const filas=()=>[['Nº','Nombre','Marca','Cantidad','Perfil / material','Medidas (plano)','Unidades','Forma','Cotas','Cotas en mm','Estimadas','Subconjunto','Posición 3D (x, y, z)','Planos','Notas','Peso ud ≈ (kg)','Peso total ≈ (kg)','Estado'],...gs.map(g=>{const p=g.p,pe=pEval(p,vals),m=pe.montaje[0];return [p.n,p.nombre,p.marca,g.cant,p.perfil,p.medidas,p.unidades==='in'?'pulgadas':p.unidades,(FORMAS[pe.forma.tipo]||{}).t||'',dimsTxt(pe.forma,p.unidades,[]),p.unidades==='mm'?dimsTxt(pe.forma,'mm',[]):dimsMM(pe.forma,p.unidades,[]),(pe.est||[]).map(k=>dn(pe.forma.tipo,k)).join(', '),p.subconjunto,m?[m.x,m.y,m.z].map(v=>fmt(v)).join(', '):'',[...new Set(g.planos)].join(', '),p.notas,(()=>{const w=pesoUd(pe);return w?w.kg.toFixed(2).replace('.',','):''})(),(()=>{const w=pesoUd(pe);return w?(w.kg*g.cant).toFixed(2).replace('.',','):''})(),ESTADOS.find(x=>x[0]===estadoDe(pr,p.n))[1]]})];
  $('#cp').onclick=async()=>{const t=filas().map(f=>f.map(v=>String(v==null?'':v).replace(/[\t\n]/g,' ')).join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Lista copiada: pégala en Excel')}catch(e){toast('No se pudo copiar',3000)}};
  $('#csv').onclick=()=>{const t='﻿'+filas().map(f=>f.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='Despiece '+pr.datos.nombre.replace(/[^\p{L}\p{N} ._-]/gu,'')+'.csv';document.body.appendChild(a);a.click();a.remove()}}
