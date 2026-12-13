@@ -50,6 +50,8 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .seqcap{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(10,37,64,.9);color:#fff;border:1px solid #ff5c8a;border-radius:8px;padding:6px 12px;font:600 14px system-ui;z-index:5;max-width:90%;text-align:center;pointer-events:none}
 .medlab{position:absolute;transform:translate(-50%,-130%);background:#fff;color:#1a1a18;border:2px solid #ff2d6b;border-radius:8px;padding:5px 10px;font:14px system-ui;z-index:5;pointer-events:none;text-align:center;white-space:nowrap}
 .nota{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--ln);padding:8px 0}.nf img{width:110px;height:84px;object-fit:cover;border-radius:6px}
+#viT .btn[aria-pressed=true]{background:var(--rs);border-color:var(--rs);color:#fff}
+.vibox{height:min(62vh,560px);background:#f4f6f9;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:auto;flex-wrap:wrap;gap:8px;margin-top:8px}.vibox img{max-width:100%;max-height:100%;object-fit:contain}.visv{width:100%;max-width:640px}.visv svg{width:100%;height:auto}
 .secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:6px 0 12px}
 .sec{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:6px;text-align:left;color:inherit;cursor:pointer;font:inherit}
 .sec .im{aspect-ratio:1/1;background:#e8eef5 center/contain no-repeat;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--gr);font-size:13px}
@@ -125,7 +127,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261213-planos10</span>
+ <span class="build" id="build">build-20261213-planos11</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -135,7 +137,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261213-planos10';
+const BUILD='build-20261213-planos11';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -677,7 +679,7 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
  window.__m3={P,tap,cam,ren,cmd:(c,a)=>api.cmd(c,a)};
  const api={stop(){run=false;if(seq)clearInterval(seq.t);ro.disconnect();ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()},
   cmd(c,a){if(c==='vista'){if(solo&&a==='vpl')return;go(a)}else if(c==='exp'){salSolo();exGoal=exGoal?0:1;go(cv);return exGoal}else if(c==='rot'){ctl.autoRotate=!ctl.autoRotate;return ctl.autoRotate}
-   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}}};
+   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='solo'){const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''))}verSolo(P[i])}else if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}}};
  return api}
 /* alzado, perfil y planta de una pieza con sus medidas exteriores */
 function hojaVistas(p){const R=rend3();if(!R)return null;const T=THREE;const fm=new T.MeshBasicMaterial({color:0xe3eaf2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});const g0=malla3D(p,fm);if(!g0)return null;
@@ -831,6 +833,18 @@ function notasPieza(pr,n,nombre,alCambiar){const m=document.createElement('div')
   m.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{if(!confirm('¿Borrar esta nota?'))return;pr.datos.notas[n]=notasDe(pr,n).filter(x=>x.id!==b.dataset.b);if(!pr.datos.notas[n].length)delete pr.datos.notas[n];await guarda(pr);if(alCambiar)alCambiar();pintaN()})};
  m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-x'))m.remove()});pintaN()}
 
+/* ================= VER UNA IMAGEN DE LA PIEZA EN GRANDE (Plano / 2D / 3D) ================= */
+function verImagen(pr,g,tipo,onItem){const p=g.p,pe=pEval(p,valsDe(pr.datos.id)),m=document.createElement('div');m.className='modal';let v3=null;
+ m.innerHTML=`<div class="sheetm" role="dialog" aria-modal="true" aria-label="Imagen de la pieza"><div class="row" style="justify-content:space-between"><h2>${p.n} · ${esc(p.nombre)}</h2><button class="btn g" data-x>Cerrar</button></div>
+ <div class="row" id="viT"><button class="btn g" data-t="plano">Plano</button><button class="btn g" data-t="2d">2D</button><button class="btn g" data-t="3d">3D</button>${onItem?'<button class="btn p" id="vi3">🔎 Ver en el 3D del conjunto</button>':''}</div>
+ <div class="vibox" id="viB"></div><p class="muted" id="viP"></p></div>`;document.body.appendChild(m);
+ const cerrar=()=>{if(v3)v3.stop();m.remove()};m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-x'))cerrar()});
+ const pinta=async t=>{if(v3){v3.stop();v3=null}m.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));const B=m.querySelector('#viB'),Pp=m.querySelector('#viP');Pp.textContent='';
+  if(t==='plano'){if(!p.box){B.innerHTML='<div class="empty">Esta pieza no tiene marcada su posición en la foto del plano.</div>';Pp.textContent='Puedes marcarla en «✎ Editar pieza» → «📍 Colocar en el plano».';return}B.innerHTML='<div class="empty">Cargando…</div>';const u=await recorte(g.pl.datos.id,p.box,900);B.innerHTML=u?`<img src="${u}" alt="La pieza en el plano">`:'<div class="empty">No se encuentra la foto del plano.</div>';Pp.textContent='Recorte de «'+g.pl.datos.nombre+'».'}
+  else if(t==='2d'){const sv=svg2D(pe,p.unidades),h=hojaVistas(pe);B.innerHTML=(sv?'<div class="visv">'+sv+'</div>':'')+(h?`<img src="${h}" alt="Alzado, perfil y planta">`:'')||'<div class="empty">Esta pieza no tiene forma definida.</div>';Pp.textContent=dimsTxt(pe.forma,p.unidades,pe.est)}
+  else{B.innerHTML='<canvas id="viC" style="width:100%;height:100%"></canvas>';v3=visor3D(B.querySelector('#viC'));if(v3)v3.pon(pe);else B.innerHTML='<div class="empty">Este dispositivo no puede mostrar 3D.</div>';const w=pesoUd(pe);Pp.textContent='Gírala con el dedo.'+(w?' Peso ≈ '+fmtKg(w.kg)+' por unidad.':'')}};
+ m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>pinta(b.dataset.t));const b3=m.querySelector('#vi3');if(b3)b3.onclick=()=>{cerrar();onItem(g,'3d')};pinta(tipo)}
+
 /* ================= HOJA DE DESPIECE PARA IMPRIMIR O GUARDAR EN PDF ================= */
 async function hojaPDF(pr,pls,gs,titulo){const w=window.open('','_blank');if(!w){toast('El navegador ha bloqueado la ventana: permite las ventanas emergentes para esta app',5000);return}
  w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Preparando…</title></head><body style="font-family:system-ui;padding:20px">Preparando la hoja de despiece…</body></html>');
@@ -874,11 +888,11 @@ function htmlVisor(gs){const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(
  <div class="vbar" id="cutbar" hidden><span class="muted" style="align-self:center">Cortar por:</span><select id="cutEje" aria-label="Eje del corte"><option value="y">Altura</option><option value="x">Largo (x)</option><option value="z">Fondo (z)</option></select><input type="range" id="cutV" min="0" max="1000" value="600" aria-label="Posición del corte" style="flex:1;min-width:140px"><span id="cutT" class="muted" style="align-self:center;min-width:110px"></span><button class="btn g" id="cutInv">⇅ Ver el otro lado</button></div>
  <div class="prog" id="prog"></div>
  ${subs.length>1?`<div class="vbar" id="chips"><span class="muted" style="align-self:center">Subconjunto:</span><button class="btn g" data-g="" aria-pressed="true">Todo</button>${subs.map(s=>`<button class="btn g" data-g="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>`:''}
- <p class="muted">Toca una pieza (en la lista, en las etiquetas o en el plano) para resaltarla; tócala dos veces para verla sola, con su despiece 2D y el botón para editarla. Arrastra para girar y pellizca para acercar.${gs.length>30?' Con tantas piezas, los nombres solo salen al tocar una pieza o al elegir una sección.':''}</p>
+ <p class="muted">En la lista: un toque en «Plano», «2D» o «3D» enseña esa imagen en grande; dos toques en la pieza la abren sola en el 3D, con su despiece 2D y el botón para editarla. En el 3D: toca una etiqueta para resaltarla y dos veces para verla sola. Arrastra para girar y pellizca para acercar.${gs.length>30?' Con tantas piezas, los nombres solo salen al tocar una pieza o al elegir una sección.':''}</p>
  ${subs.length>1?`<h2 class="sub" style="font-size:20px">Por secciones</h2><p class="muted">Cada sección por separado. Toca una para verla sola en el 3D de arriba: girarla, despiezarla y tocar sus piezas. Para volver a verlo todo, pulsa «Todo».</p><div class="secs" id="secs">${subs.map(s=>{const k=gs.filter(g=>g.p.subconjunto===s).length;const kg=gs.filter(g=>g.p.subconjunto===s).reduce((t,g)=>t+pesoGrupo(g.p,pEval(g.p,valsDe(PRJ.datos.id)),g.cant),0);return `<button class="sec" data-sec="${esc(s)}"><div class="im"></div><b>${esc(s)}</b><span>${k} pieza${k===1?'':'s'}${kg?' · ≈ '+fmtKg(kg):''}</span></button>`}).join('')}</div>`:''}
  ${sinPos.length?`<div class="alert w">${sinPos.length} pieza${sinPos.length===1?'':'s'} sin posición en el montaje (${sinPos.map(g=>g.p.n).join(', ')}): salen a un lado. Puedes ponerla en su ficha (posición X, Y, Z).</div>`:''}`}
 function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
- tabLista(pr,pls,g=>{v.cmd('tap',g.p.n);clearTimeout(scT);scT=setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),470)},gs);
+ tabLista(pr,pls,(g,modo)=>{if(modo==='3d'){v.cmd('solo',g.p.n);clearTimeout(scT);scT=setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),60)}else v.cmd('sel',g.p.n)},gs);
  const marca=n=>{document.querySelectorAll('#cont .it').forEach(e=>e.classList.toggle('sel',n!=null&&+e.dataset.n===n));document.querySelectorAll('#pwi .mk').forEach(e=>e.classList.toggle('on',n!=null&&+e.dataset.n===n))};
  v=visorConjunto(st,pr,gs,marca,n=>{const g=gs.find(x=>x.p.n===n);if(g)editaPieza(g.pl,g.p)});LIMPIA.push(()=>v.stop());
  st.addEventListener('vista',e=>document.querySelectorAll('#vb [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===e.detail)));
@@ -987,9 +1001,9 @@ function listaPlano(r){const el=$('#dpl');if(!el)return;const ps=[...(r.datos.pi
  el.querySelectorAll('.it').forEach(b=>{b.onclick=()=>{const p=ps.find(q=>q.id===b.dataset.id);if(SEL===p.id){editaPieza(r,p);return}selecciona(r,p.id,false);centraEn(p)}})}
 function itemHTML(p,pe,extra){const u=p.unidades,dt=dimsTxt(pe.forma,u,pe.est),dm=dimsMM(pe.forma,u,pe.est);
  return `<button class="it${SEL===p.id?' sel':''}" data-id="${esc(p.id)}" data-n="${p.n}"><span class="n">${p.n}</span>
- <span><span class="im" id="c_${esc(p.id)}">plano</span><div class="cap">Plano</div></span>
- <span><span class="im" id="s_${esc(p.id)}"></span><div class="cap">2D</div></span>
- <span><span class="im d3" id="t_${esc(p.id)}"></span><div class="cap">3D</div></span>
+ <span data-ver="plano"><span class="im" id="c_${esc(p.id)}">plano</span><div class="cap">Plano</div></span>
+ <span data-ver="2d"><span class="im" id="s_${esc(p.id)}"></span><div class="cap">2D</div></span>
+ <span data-ver="3d"><span class="im d3" id="t_${esc(p.id)}"></span><div class="cap">3D</div></span>
  <span class="tx"><b>${esc(p.nombre)}${p.marca?' <span class="muted">('+esc(p.marca)+')</span>':''}</b><span class="md">${esc(p.perfil||'')}${p.perfil&&p.medidas?' · ':''}${esc(p.medidas||'')}</span>
  <div class="mm">${(()=>{const e=estadoDe(PRJ,p.n),E=ESTADOS.find(x=>x[0]===e),nn=notasDe(PRJ,p.n).length;return `<span class="est e${e||'p'}" data-est-n="${p.n}" role="button" tabindex="0" title="Cambiar estado de montaje">${E[1]}</span>${nn?' <span class="muted">📝 '+nn+'</span>':''} `})()}Cant. ${p.cantidad}${(()=>{const w=pesoUd(pe);return w?' · <b>≈ '+fmtKg(w.kg)+'/ud</b>'+(p.cantidad>1?' ('+fmtKg(w.kg*p.cantidad)+')':''):''})()}${p.subconjunto?' · '+esc(p.subconjunto):''}${dt?' · '+esc(dt):''}${dm?' · '+esc(dm):''}${(pe.est||[]).length?' · <b>≈ estimada</b>':''}${(p.montaje||[]).length?'':' · sin posición 3D'}</div>${extra||''}</span></button>`}
 async function rellenaItem(p,pe,planoId){const s=document.getElementById('s_'+p.id),t=document.getElementById('t_'+p.id),c=document.getElementById('c_'+p.id);
@@ -1111,7 +1125,7 @@ function tabLista(pr,pls,onItem,gs0){const c=$('#cont'),gs=gs0||agrupa(pr.datos.
  const subs=[...new Set(gs.map(g=>g.p.subconjunto||''))];
  const pesoT=gs.reduce((s,g)=>s+pesoGrupo(g.p,pEval(g.p,vals),g.cant),0);
  c.innerHTML=`<div class="row"><button class="btn" id="bMat">📦 Lista de material</button><button class="btn" id="bTor">🔩 Tornillería</button><button class="btn" id="bPdf">📄 Hoja de despiece (PDF)</button></div><div class="row"><button class="btn p" id="cp">Copiar para Excel</button><button class="btn" id="csv">Descargar CSV</button><span class="muted">${gs.length} piezas distintas · ${gs.reduce((s,g)=>s+g.cant,0)} unidades · <b>peso ≈ ${fmtKg(pesoT)}</b>${(()=>{const sp=gs.filter(g=>!pesoUd(pEval(g.p,vals))).length;return sp?' <span class="muted">(sin peso: '+sp+' pieza'+(sp===1?'':'s')+'; pon su peso en la ficha)</span>':''})()}${vr?' · variante: '+esc(vr.filas[Math.min(pr.datos.varSel||0,vr.filas.length-1)].nombre):''}</span></div>
- <p class="muted">Una pieza que sale en varios planos lleva el mismo número y se cuenta una vez (la mayor cantidad indicada). ${onItem?'Toca una pieza para resaltarla en el 3D; dos veces para verla sola y editarla.':'Toca una pieza para ver su ficha.'}</p>
+ <p class="muted">Una pieza que sale en varios planos lleva el mismo número y se cuenta una vez (la mayor cantidad indicada). Un toque en «Plano», «2D» o «3D» enseña esa imagen en grande; un toque en el texto resalta la pieza; dos toques la abren sola en el 3D.</p>
  ${subs.map(s=>`${subs.length>1?`<h2 class="sub">${esc(s||'Sin subconjunto')}</h2>`:''}<div class="dp">${gs.filter(g=>(g.p.subconjunto||'')===s).map(g=>itemHTML(g.p,pEval(g.p,vals),`<div class="mm">En: ${esc([...new Set(g.planos)].join(', '))}</div>`)).join('')}</div>`).join('')}
  <div class="card"><div class="big">Qué sale del plano y qué no</div>
  ${est.length?`<p><b>Medidas estimadas (≈)</b>, deducidas del dibujo porque el plano no las acota: ${est.map(g=>`${g.p.n} ${esc(g.p.nombre)} (${(g.p.est||[]).map(k=>dn((g.p.forma||{}).tipo,k)).join(', ')})`).join(' · ')}.</p>`:'<p>Todas las medidas de las piezas salen del plano.</p>'}
@@ -1119,7 +1133,10 @@ function tabLista(pr,pls,onItem,gs0){const c=$('#cont'),gs=gs0||agrupa(pr.datos.
  ${dud.length?`<p><b>Dudas y comprobaciones de la lectura:</b></p><ul style="margin:0;padding-left:20px">${dud.map(([pn,x])=>`<li>${esc(x)} <span class="muted">(${esc(pn)})</span></li>`).join('')}</ul>`:'<p>La lectura no ha dejado dudas.</p>'}
  <p class="muted">Cuantos más planos del proyecto leas (detalles, vistas, tablas), más medidas se completan y menos quedan estimadas.</p></div>`;
  gs.forEach(g=>rellenaItem(g.p,pEval(g.p,vals),g.pl.datos.id));
- c.querySelectorAll('.it').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-est-n]'))return;const g=gs.find(x=>x.p.id===b.dataset.id);if(onItem)onItem(g);else editaPieza(g.pl,g.p)});
+ let ult={id:null,t:0},tmT=0;
+ c.querySelectorAll('.it').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-est-n]'))return;const g=gs.find(x=>x.p.id===b.dataset.id),ahora=performance.now(),ver=e.target.closest('[data-ver]');clearTimeout(tmT);
+  if(ult.id===b.dataset.id&&ahora-ult.t<420){ult={id:null,t:0};if(onItem)onItem(g,'3d');else editaPieza(g.pl,g.p);return}
+  ult={id:b.dataset.id,t:ahora};tmT=setTimeout(()=>{if(ver)verImagen(pr,g,ver.dataset.ver,onItem);else if(onItem)onItem(g,'sel');else editaPieza(g.pl,g.p)},420)});
  c.querySelectorAll('[data-est-n]').forEach(x=>{const cambia=async e=>{e.stopPropagation();e.preventDefault();const n=+x.dataset.estN,i=ESTADOS.findIndex(z=>z[0]===estadoDe(pr,n)),nx=ESTADOS[(i+1)%3][0];await ponEstado(pr,n,nx);document.dispatchEvent(new CustomEvent('estado'))};x.onclick=cambia;x.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')cambia(e)}});
  $('#bMat').onclick=()=>verMaterial(pr,gs);$('#bTor').onclick=()=>verTornillos(pr,pls,gs);$('#bPdf').onclick=()=>hojaPDF(pr,pls,gs,pls.length===1?pls[0].datos.nombre:pr.datos.nombre);
  const filas=()=>[['Nº','Nombre','Marca','Cantidad','Perfil / material','Medidas (plano)','Unidades','Forma','Cotas','Cotas en mm','Estimadas','Subconjunto','Posición 3D (x, y, z)','Planos','Notas','Peso ud ≈ (kg)','Peso total ≈ (kg)','Estado'],...gs.map(g=>{const p=g.p,pe=pEval(p,vals),m=pe.montaje[0];return [p.n,p.nombre,p.marca,g.cant,p.perfil,p.medidas,p.unidades==='in'?'pulgadas':p.unidades,(FORMAS[pe.forma.tipo]||{}).t||'',dimsTxt(pe.forma,p.unidades,[]),p.unidades==='mm'?dimsTxt(pe.forma,'mm',[]):dimsMM(pe.forma,p.unidades,[]),(pe.est||[]).map(k=>dn(pe.forma.tipo,k)).join(', '),p.subconjunto,m?[m.x,m.y,m.z].map(v=>fmt(v)).join(', '):'',[...new Set(g.planos)].join(', '),p.notas,(()=>{const w=pesoUd(pe);return w?w.kg.toFixed(2).replace('.',','):''})(),(()=>{const w=pesoUd(pe);return w?(w.kg*g.cant).toFixed(2).replace('.',','):''})(),ESTADOS.find(x=>x[0]===estadoDe(pr,p.n))[1]]})];
