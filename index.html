@@ -131,7 +131,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261213-planos14</span>
+ <span class="build" id="build">build-20261213-planos15</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -141,7 +141,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261213-planos14';
+const BUILD='build-20261213-planos15';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -746,11 +746,18 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
    if(o.emat){o.emat.color.setHex(tec?0:real?0x10161d:0x0a1a2a);o.eop=tec?1:real?.5:secc?.55:0}});
   mats();pk='';return estilo}
  estiloV(ESTILO);
+ /* geometría de cada pieza montada (sin despiece) para exportar: triángulos en mm, Z hacia arriba */
+ function malla(f){f=f||{};const out=[],v=new T.Vector3();P.forEach(o=>{if(o.sinForma)return;if(f.vis&&!o.g.visible)return;if(f.n!=null&&o.n!==f.n)return;
+  const p0=o.g.position.clone();o.g.position.copy(o.base);o.g.updateMatrixWorld(true);const ch=o.g.children,mon=o.p.montaje||[];
+  ch.forEach((ob,i)=>{const tr=[];ob.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;const pa=m.geometry.attributes.position,ix=m.geometry.index,nn=ix?ix.count:pa.count;
+    for(let j=0;j<nn;j++){v.fromBufferAttribute(pa,ix?ix.getX(j):j).applyMatrix4(m.matrixWorld);tr.push(v.x*1000,-v.z*1000,v.y*1000)}});
+   if(tr.length)out.push({n:o.n,nombre:o.name,tipo:o.p.forma.tipo,eje:(mon[i]&&mon[i].eje)||'',kg:o.kg/Math.max(1,ch.length),tris:new Float32Array(tr)})});
+  o.g.position.copy(p0);o.g.updateMatrixWorld(true)});return out}
  go('v3d',true);loop();
  window.__m3={P,tap,cam,ren,cmd:(c,a)=>api.cmd(c,a)};
  const api={stop(){run=false;if(seq)clearInterval(seq.t);ro.disconnect();ren.dispose();if(ren.forceContextLoss)ren.forceContextLoss()},
   cmd(c,a){if(c==='vista'){if(solo&&a==='vpl')return;go(a)}else if(c==='exp'){salSolo();exGoal=exGoal?0:1;go(cv);return exGoal}else if(c==='rot'){ctl.autoRotate=!ctl.autoRotate;return ctl.autoRotate}
-   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='solo'){const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''))}verSolo(P[i])}else if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[cutPlane]})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[]})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}else if(c==='foto')return foto(a);else if(c==='estilo')return estiloV(a);else if(c==='pasos')return pasos();else if(c==='info')return {solo:solo?solo.n:null,hi:hi?hi.n:null,sub,est:estMode,exp:!!exGoal,corte:cutOn,seq:!!seq,sheet:sheet.classList.contains('on'),vis:P.filter(o=>o.g.visible).map(o=>o.n)}}};
+   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='solo'){const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''))}verSolo(P[i])}else if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[cutPlane]})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[]})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}else if(c==='foto')return foto(a);else if(c==='estilo')return estiloV(a);else if(c==='malla')return malla(a);else if(c==='pasos')return pasos();else if(c==='info')return {solo:solo?solo.n:null,hi:hi?hi.n:null,sub,est:estMode,exp:!!exGoal,corte:cutOn,seq:!!seq,sheet:sheet.classList.contains('on'),vis:P.filter(o=>o.g.visible).map(o=>o.n)}}};
  return api}
 /* alzado, perfil y planta de una pieza con sus medidas exteriores */
 function hojaVistas(p){const R=rend3();if(!R)return null;const T=THREE;const fm=new T.MeshBasicMaterial({color:0xe3eaf2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});const g0=malla3D(p,fm);if(!g0)return null;
@@ -1082,12 +1089,17 @@ function compartir(o){const ops=(o.opciones||[]).filter(Boolean);if(!ops.length)
   const cambia=()=>{K.querySelectorAll('[data-k]').forEach(c=>sel.on[c.dataset.k]=c.checked);if(sel.casKey)pon(sel.casKey,sel.on);Object.keys(docs).forEach(k=>{if(k.startsWith(sel.id+'|')){delete docs[k];delete pags[k]}});clearTimeout(tCas);tok++;espera('Preparando el informe…');tCas=setTimeout(prepara,700)};
   K.querySelectorAll('[data-k]').forEach(c=>c.onchange=cambia);K.querySelectorAll('[data-todo]').forEach(b=>b.onclick=()=>{K.querySelectorAll('[data-k]').forEach(c=>c.checked=b.dataset.todo==='1');cambia()})}
  async function paginas(d){const k=clave();if(!pags[k])pags[k]=maqueta(d);return pags[k]}
- function botones(d){const tx=aTexto(d),xl=aFilasExcel(d),hay={img:1,pdf:1,txt:!!tx,xls:!!xl};if(!hay[fm])fm='pdf';
+ function botones(d){if(d.archivos){if(!d.archivos.some(f=>f[0]===fm))fm=lee('pl_sh_fmt3','ifc');q('#shF').innerHTML=d.archivos.map(f=>`<button class="btn g" data-f="${f[0]}" aria-pressed="${f[0]===fm}" title="${esc(f[2])}">${f[1]}</button>`).join('');
+   q('#shF').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fm=b.dataset.f;pon('pl_sh_fmt3',fm);prepara()});return}
+  const tx=aTexto(d),xl=aFilasExcel(d),hay={img:1,pdf:1,txt:!!tx,xls:!!xl};if(!hay[fm])fm=lee('pl_sh_fmt','pdf');if(!hay[fm])fm='pdf';
   q('#shF').innerHTML=FORMATOS.filter(f=>hay[f[0]]).map(f=>`<button class="btn g" data-f="${f[0]}" aria-pressed="${f[0]===fm}">${f[1]}</button>`).join('');
   q('#shF').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fm=b.dataset.f;pon('pl_sh_fmt',fm);prepara()})}
  async function prepara(){const t=++tok;espera(sel.prep||'Preparando…');let d;try{d=await doc()}catch(e){delete docs[clave()];if(!(e&&e.aviso))console.error(e);if(t===tok){V.innerHTML='<div class="empty">'+(e&&e.aviso?'':'No se ha podido preparar: ')+esc(e&&e.message||e)+'</div>'}return}if(t!==tok)return;botones(d);
   const nom=nomArch(d.nombre);res={fm,nom,files:[],text:'',tabla:null};
-  try{if(fm==='txt'){res.text=aTexto(d);V.innerHTML='<textarea id="shT" aria-label="Texto para compartir" spellcheck="false"></textarea>';q('#shT').value=res.text;q('#shT').oninput=e=>res.text=e.target.value;I.textContent='Puedes cambiar el texto antes de mandarlo. '+res.text.length+' letras.'}
+  try{if(d.archivos){const fd=d.archivos.find(f=>f[0]===fm)||d.archivos[0];espera('Preparando el archivo '+fd[1].replace(/^\S+\s/,'')+'…');await new Promise(r=>setTimeout(r,30));const f=await d.hacer(fd[0]);if(t!==tok)return;res.files=[f];res.fm3=true;
+    V.innerHTML=(d.prev?`<figure><img src="${url(await aBlob(await (async()=>{const i=await cargaImg(d.prev),c=document.createElement('canvas'),[w,h]=tamI(i);c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(i,0,0);return c})(),'image/jpeg',.85))}" alt="Vista del modelo"></figure>`:'')+`<p><b>${esc(f.name)}</b> · ${kb(f.size)}<br>${esc(d.resumen||'')}<br>Se abre con: ${esc(fd[2])}.</p>`;
+    I.textContent='Es un archivo para otros programas: con «Compartir» o «Descargar» lo mandas por WhatsApp (como documento), correo o lo guardas.'}
+   else if(fm==='txt'){res.text=aTexto(d);V.innerHTML='<textarea id="shT" aria-label="Texto para compartir" spellcheck="false"></textarea>';q('#shT').value=res.text;q('#shT').oninput=e=>res.text=e.target.value;I.textContent='Puedes cambiar el texto antes de mandarlo. '+res.text.length+' letras.'}
    else if(fm==='xls'){const T=aFilasExcel(d);res.tabla=T;res.files=[new File([aCSV(T)],nom+'.csv',{type:'text/csv'})];V.innerHTML='<div style="overflow:auto"><table class="tb">'+T.slice(0,60).map((f,i)=>'<tr>'+f.map(v=>(i===0?'<th>':'<td>')+esc(v)+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')+'</table></div>'+(T.length>60?'<p class="muted">… y '+(T.length-60)+' filas más.</p>':'');I.textContent='Archivo «'+nom+'.csv» · se abre con Excel · '+(T.length-1)+' filas'}
    else if(fm==='img'){let bl=[];if(d.imagenes&&d.imagenes.length){for(const s of d.imagenes){const b=await aJPG(s);if(b)bl.push(b)}}else{espera('Preparando las hojas…');bl=(await paginas(d)).b}if(t!==tok)return;
     res.files=bl.map((b,i)=>new File([b],nom+(bl.length>1?' - '+(i+1):'')+'.jpg',{type:'image/jpeg'}));V.innerHTML=res.files.map((f,i)=>`<figure><img src="${url(f)}" alt="Imagen ${i+1}">${res.files.length>1?'<figcaption>Imagen '+(i+1)+' de '+res.files.length+'</figcaption>':''}</figure>`).join('');
@@ -1095,11 +1107,11 @@ function compartir(o){const ops=(o.opciones||[]).filter(Boolean);if(!ops.length)
    else{espera('Preparando el PDF…');const P=await paginas(d);if(t!==tok)return;const b=await hacerPDF(P.b,!!d.apaisado,P.w,P.h);if(t!==tok)return;res.files=[new File([b],nom+'.pdf',{type:'application/pdf'})];
     const pv=P.b.map(x=>url(x));res.prev=pv;V.innerHTML=pv.map((u,i)=>`<figure class="pg"><img src="${u}" alt="Página ${i+1}"><figcaption>Página ${i+1} de ${pv.length}</figcaption></figure>`).join('');I.textContent='PDF «'+nom+'.pdf» · '+P.b.length+' página'+(P.b.length===1?'':'s')+' · '+kb(b.size)}}
   catch(e){console.error(e);V.innerHTML='<div class="empty">No se ha podido preparar: '+esc(e&&e.message||e)+'</div>';return}
-  q('#shA').querySelectorAll('button').forEach(b=>b.disabled=false);q('#shW').hidden=fm!=='txt';q('#shC').hidden=fm==='pdf';q('#shS').textContent=fm==='txt'?'📤 Compartir texto (WhatsApp, correo…)':'📤 Compartir (WhatsApp, correo…)'}
+  q('#shA').querySelectorAll('button').forEach(b=>b.disabled=false);q('#shW').hidden=fm!=='txt';q('#shC').hidden=fm==='pdf'||!!res.fm3;q('#shP').hidden=!!res.fm3;q('#shS').textContent=fm==='txt'?'📤 Compartir texto (WhatsApp, correo…)':'📤 Compartir (WhatsApp, correo…)'}
  const baja=()=>{if(res.fm==='txt'){const f=new File([res.text],res.nom+'.txt',{type:'text/plain'});descarga([f])}else descarga(res.files)};
  function descarga(fs){fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=url(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*350));toast(fs.length>1?'Descargando '+fs.length+' archivos':'Descargado: '+fs[0].name,3500)}
  q('#shS').onclick=async()=>{if(!res)return;try{if(res.fm==='txt'){if(navigator.share){await navigator.share({title:res.nom,text:res.text});return}await navigator.clipboard.writeText(res.text);toast('Texto copiado: pégalo en WhatsApp o donde quieras',4000);return}
-   if(navigator.canShare&&navigator.canShare({files:res.files})){await navigator.share({files:res.files,title:res.nom});return}descarga(res.files);toast('Este navegador no deja compartir archivos directamente: lo he descargado para que lo mandes tú',6000)}
+   if(navigator.canShare&&navigator.canShare({files:res.files})){await navigator.share({files:res.files,title:res.nom});return}descarga(res.files);toast(res.fm3?'El móvil no deja compartir este tipo de archivo directamente: lo he descargado. En WhatsApp, adjúntalo como «Documento».':'Este navegador no deja compartir archivos directamente: lo he descargado para que lo mandes tú',7000)}
   catch(e){if(e&&e.name==='AbortError')return;console.error(e);try{descarga(res.fm==='txt'?[new File([res.text],res.nom+'.txt',{type:'text/plain'})]:res.files);toast('No se ha podido abrir el menú de compartir: lo he descargado',5000)}catch(_){}}};
  q('#shW').onclick=()=>{if(res)window.open('https://wa.me/?text='+encodeURIComponent(res.text),'_blank')};
  q('#shD').onclick=()=>{if(res)baja()};
@@ -1161,6 +1173,8 @@ function opcionesProyecto(ctx){const {pr,pls,gs,v}=ctx,vals=valsDe(pr.datos.id),
   ops.push({id:'estado',t:'Estado del montaje (qué está montado y qué falta)',f:async()=>{const c=foto({est:true,vista:'v3d',conjunto:true,tam:[900,900]}),g=progreso(pr,gs),por=k=>gs.filter(x=>estadoDe(pr,x.p.n)===k);
    const B=[...cabDoc(T+' · estado del montaje',hoyTxt()),{t:'p',x:'Montado '+Math.round(g.pct*100)+' % del peso · '+g.nm+' de '+g.n+' piezas montadas'+(g.nr?' · '+g.nr+' revisadas':'')+' · Gris: pendiente · Verde: montada · Azul: revisada'},{t:'img',src:c,maxH:700}];
    [['r','Revisadas'],['m','Montadas'],['','Pendientes']].forEach(([k,t])=>{const L=por(k);if(L.length)B.push({t:'h2',x:t+' ('+L.length+')'},tablaPiezas(pr,L,vals,{tit:t}))});return {nombre:T+' - estado del montaje',bloques:B}}})}
+ if(v){ops.push({id:'modelo3d',t:'Modelo 3D para otros programas (IFC, DXF, STL, GLB)',prep:'Preparando el modelo 3D…',f:async()=>docModelo3D(v,pr,gs,T,{},foto({conjunto:true,vista:'v3d',exp:0,est:false,tam:[900,700]}))});
+  if(inf.sub||inf.solo!=null)ops.push({id:'modelo3dV',t:'Modelo 3D de lo que se ve (IFC, DXF, STL, GLB)',prep:'Preparando el modelo 3D…',f:async()=>docModelo3D(v,pr,gs,T+(inf.solo!=null?' - pieza '+inf.solo:inf.sub?' - '+inf.sub:''),inf.solo!=null?{n:inf.solo}:{vis:true},foto({exp:0,est:false,tam:[900,700]}))})}
  ops.push({id:'lista',t:'Lista de despiece (tabla)',f:async()=>({nombre:'Despiece '+T,excel:filasDespiece(pr,gs,vals),bloques:[...cabDoc('Lista de despiece · '+T,sub),tablaPiezas(pr,gs,vals)]})});
  ops.push({id:'listaD',t:'Lista de despiece con dibujos',prep:'Preparando los dibujos de cada pieza…',f:async()=>({nombre:'Despiece con dibujos '+T,excel:filasDespiece(pr,gs,vals),bloques:[...cabDoc('Lista de despiece · '+T,sub),await resuelveDibujos(tablaConDibujos(pr,gs,vals),gs,vals)]})});
  ops.push({id:'material',t:'Lista de material',f:async()=>({nombre:'Material '+T,bloques:[...cabDoc('Lista de material · '+T,sub),tablaMaterial(pr,gs,vals),{t:'p',x:'Perfiles en barras de 12 m (IPE, HEA, HEB, UPN de más de 100) o de 6 m (angulares, UPN pequeños, tubos y pletinas), con 3 mm por corte. Medidas con ≈: estimadas.',s:18}]})});
@@ -1198,7 +1212,8 @@ function compartirPieza(pr,g,def){const p=g.p,vals=valsDe(pr.datos.id),pe=pEval(
   {id:'2d',t:'Despiece 2D (dibujo acotado y vistas)',f:async()=>{const sv=svg2D(pe,p.unidades),svc=sv?await svgCanvas(sv,1400):null,hv=hojaVistas(pe);if(!svc&&!hv)throw new Error('Esta pieza no tiene forma definida');const ims=[];if(svc)ims.push(await conTitulo(svc,p.n+' · '+p.nombre+' · 2D acotado'));if(hv)ims.push(await conTitulo(hv,p.n+' · '+p.nombre+' · alzado, perfil y planta'));
    return {nombre:T+' - 2D',imagenes:ims,bloques:[...cabDoc('Despiece 2D · '+p.n+' · '+p.nombre,sub),{t:'tabla',kv:true,excel:false,filas:datosPieza(pr,g,vals).filas},svc&&{t:'img',src:svc,cap:'2D acotado'},hv&&{t:'img',src:hv,cap:'Alzado, perfil y planta de una unidad'}]}}},
   {id:'3d',t:'La pieza en 3D',f:async()=>{const c=pieza3D(pe,1200);if(!c)throw new Error('Esta pieza no tiene forma 3D');const w=pesoUd(pe),ct=await conTitulo(c,p.n+' · '+p.nombre+(w?' · ≈ '+fmtKg(w.kg)+'/ud':''));return {nombre:T+' - 3D',imagenes:[ct],bloques:[...cabDoc('Pieza '+p.n+' · '+p.nombre+' en 3D',sub),{t:'img',src:c,maxH:1100}]}}},
-  {id:'notas',t:'Notas y fotos de la pieza',f:()=>docNotas(pr,p.n,p.nombre)}]})}
+  {id:'notas',t:'Notas y fotos de la pieza',f:()=>docNotas(pr,p.n,p.nombre)},
+  VCTX&&VCTX.v&&VCTX.pr===pr&&{id:'modelo',t:'La pieza en 3D para otros programas (IFC, DXF, STL, GLB)',f:async()=>docModelo3D(VCTX.v,pr,VCTX.gs,T,{n:p.n},pieza3D(pe,700))}]})}
 async function docNotas(pr,n,nombre){const L=notasDe(pr,n),B=[...cabDoc('Notas y fotos · '+n+' · '+nombre,(pr?pr.datos.nombre+' · ':'')+hoyTxt())];if(!L.length)B.push({t:'p',x:'Esta pieza no tiene notas.'});
  for(const x of L){const u=x.f?await fotoURL(x.f).catch(()=>null):null;B.push({t:'grupo',b:[{t:'p',x:new Date(x.fecha).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+(x.t?' · '+x.t:''),s:24},u&&{t:'img',src:u,maxH:760}]})}
  return {nombre:'Notas pieza '+n+' '+nombre,bloques:B}}
@@ -1208,6 +1223,75 @@ function compartirTabla(titulo,cab,filas,pie,nota){compartir({sinEstilo:true,opc
 function compartirPlano(r){const pr=REG['proy:'+r.datos.proyecto],T=r.datos.nombre,vals=valsDe(r.datos.proyecto),gs=agrupaPlano(r);
  compartir({sinEstilo:true,opciones:[{id:'num',t:'El plano con los números de las piezas',f:async()=>{const c=await planoNumerado(r);if(!c)throw new Error('No se encuentra la foto del plano');return {nombre:T+' - numerado',apaisado:c.width>c.height*1.05,imagenes:[c],bloques:[...cabDoc(T,(pr?pr.datos.nombre+' · ':'')+'piezas numeradas'),{t:'img',src:c,marco:true},gs.length?tablaPiezas(pr,gs,vals):null]}}},
   {id:'sin',t:'El plano tal cual (la foto, sin números)',f:async()=>{const c=await planoNumerado(r,false);if(!c)throw new Error('No se encuentra la foto del plano');return {nombre:T,apaisado:c.width>c.height*1.05,imagenes:[c],bloques:[...cabDoc(T,pr?pr.datos.nombre:''),{t:'img',src:c,marco:true}]}}}]})}
+
+/* ================= EXPORTAR EL MODELO 3D A OTROS PROGRAMAS: IFC, DXF, STL y GLB ================= */
+/* cada elemento llega como {n,nombre,marca,tipo,eje,sub,perfil,medidas,kg,estado,tris:Float32Array} con triángulos en mm y Z hacia arriba */
+const FMT3=[['ifc','🏗 IFC','Tekla, Revit, Allplan, Advance Steel y visores BIM'],['dxf','📐 DXF','AutoCAD y otros programas de CAD'],['stl','🖨 STL','impresora 3D'],['glb','🧊 GLB','visores 3D (también en el móvil)']];
+const colTipo=t=>(PALR[t]||PALR.otra)[0];
+const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+function ifcTxt(s){let o='';for(const ch of String(s==null?'':s)){const c=ch.codePointAt(0);if(ch==="'")o+="''";else if(ch==='\\')o+='\\\\';else if(c>=32&&c<127)o+=ch;else if(c<65536)o+='\\X2\\'+c.toString(16).toUpperCase().padStart(4,'0')+'\\X0\\';else o+='\\X4\\'+c.toString(16).toUpperCase().padStart(8,'0')+'\\X0\\'}return "'"+o+"'"}
+function ifcGuid(){const C='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$',b=crypto.getRandomValues(new Uint8Array(22));return C[b[0]%4]+[...b.slice(1)].map(x=>C[x%64]).join('')}
+const fN=v=>{const s=(Math.round(v*10)/10).toString();return s.includes('.')||s.includes('e')?s:s+'.'};
+function claseIfc(e){const t=e.tipo;if(t==='barandilla')return 'IFCRAILING';if(t==='escalera'||t==='escala')return 'IFCSTAIR';if(['chapa','rejilla','disco','brida'].includes(t))return 'IFCPLATE';
+ if(['viga_I','perfil_L','perfil_U','tubo_rect','barra_rect','barra_redonda'].includes(t))return e.eje==='y'?'IFCCOLUMN':'IFCBEAM';if(t==='tubo_redondo')return 'IFCMEMBER';return 'IFCBUILDINGELEMENTPROXY'}
+/* une vértices repetidos para que el archivo pese menos */
+function indexa(tris){const m=new Map(),pts=[],ix=[];for(let i=0;i<tris.length;i+=3){const k=Math.round(tris[i]*10)+','+Math.round(tris[i+1]*10)+','+Math.round(tris[i+2]*10);let j=m.get(k);if(j===undefined){j=pts.length/3;m.set(k,j);pts.push(tris[i],tris[i+1],tris[i+2])}ix.push(j)}return {pts,ix}}
+function aIFC(L,titulo){let id=0;const out=[],E=s=>{out.push('#'+(++id)+'='+s+';');return '#'+id};
+ const u1=E("IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.)"),u2=E("IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)"),u3=E("IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)"),u4=E("IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)"),u5=E("IFCSIUNIT(*,.MASSUNIT.,.KILO.,.GRAM.)");
+ const ua=E(`IFCUNITASSIGNMENT((${u1},${u2},${u3},${u4},${u5}))`),o=E("IFCCARTESIANPOINT((0.,0.,0.))"),dz=E("IFCDIRECTION((0.,0.,1.))"),dx=E("IFCDIRECTION((1.,0.,0.))"),ax=E(`IFCAXIS2PLACEMENT3D(${o},${dz},${dx})`);
+ const ctx=E(`IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,${ax},$)`),body=E(`IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*,${ctx},$,.MODEL_VIEW.,$)`);
+ const prj=E(`IFCPROJECT('${ifcGuid()}',$,${ifcTxt(titulo)},${ifcTxt('Hecho con Planos · Despiece')},$,$,$,(${ctx}),${ua})`);
+ const pS=E(`IFCLOCALPLACEMENT($,${ax})`),site=E(`IFCSITE('${ifcGuid()}',$,'Emplazamiento',$,$,${pS},$,$,.ELEMENT.,$,$,$,$,$)`),pB=E(`IFCLOCALPLACEMENT(${pS},${ax})`),bld=E(`IFCBUILDING('${ifcGuid()}',$,${ifcTxt(titulo)},$,$,${pB},$,$,.ELEMENT.,$,$,$)`);
+ const pP=E(`IFCLOCALPLACEMENT(${pB},${ax})`),sto=E(`IFCBUILDINGSTOREY('${ifcGuid()}',$,'Conjunto',$,$,${pP},$,$,.ELEMENT.,0.)`);
+ E(`IFCRELAGGREGATES('${ifcGuid()}',$,$,$,${prj},(${site}))`);E(`IFCRELAGGREGATES('${ifcGuid()}',$,$,$,${site},(${bld}))`);E(`IFCRELAGGREGATES('${ifcGuid()}',$,$,$,${bld},(${sto}))`);
+ const estilos={},els=[],grupos={};
+ L.forEach(e=>{const {pts,ix}=indexa(e.tris);if(!ix.length)return;const pl=E(`IFCLOCALPLACEMENT(${pP},${ax})`);
+  const pc=[];for(let i=0;i<pts.length;i+=3)pc.push('('+fN(pts[i])+','+fN(pts[i+1])+','+fN(pts[i+2])+')');const ci=[];for(let i=0;i<ix.length;i+=3)ci.push('('+(ix[i]+1)+','+(ix[i+1]+1)+','+(ix[i+2]+1)+')');
+  const pl3=E(`IFCCARTESIANPOINTLIST3D((${pc.join(',')}))`),fs=E(`IFCTRIANGULATEDFACESET(${pl3},$,$,(${ci.join(',')}),$)`);
+  const c=colTipo(e.tipo);if(!estilos[c]){const [r,g,b]=rgb(c),cl=E(`IFCCOLOURRGB($,${fN3(r)},${fN3(g)},${fN3(b)})`),sh=E(`IFCSURFACESTYLESHADING(${cl},$)`);estilos[c]=E(`IFCSURFACESTYLE($,.BOTH.,(${sh}))`)}E(`IFCSTYLEDITEM(${fs},(${estilos[c]}),$)`);
+  const rep=E(`IFCSHAPEREPRESENTATION(${body},'Body','Tessellation',(${fs}))`),pds=E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${rep}))`);
+  const el=E(`${claseIfc(e)}('${ifcGuid()}',$,${ifcTxt(e.n+' · '+e.nombre)},${ifcTxt([e.perfil,e.medidas].filter(Boolean).join(' · '))},${ifcTxt((FORMAS[e.tipo]||{}).t||e.tipo)},${pl},${pds},${ifcTxt(e.marca||String(e.n))},.NOTDEFINED.)`);els.push(el);
+  const pv=[['Numero',String(e.n)],['Marca',e.marca||''],['Nombre',e.nombre],['Perfil',e.perfil||''],['Medidas',e.medidas||''],['Seccion',e.sub||''],['Estado',e.estado||''],['Cantidad',String(e.cant||1)]].filter(x=>x[1]!=='').map(([k,v])=>E(`IFCPROPERTYSINGLEVALUE(${ifcTxt(k)},$,IFCLABEL(${ifcTxt(v)}),$)`));
+  const ps=E(`IFCPROPERTYSET('${ifcGuid()}',$,'Planos_Despiece',$,(${pv.join(',')}))`);E(`IFCRELDEFINESBYPROPERTIES('${ifcGuid()}',$,$,$,(${el}),${ps})`);
+  if(e.kg){const q=E(`IFCQUANTITYWEIGHT('Peso aproximado',$,$,${fN(e.kg)},$)`),eq=E(`IFCELEMENTQUANTITY('${ifcGuid()}',$,'Pesos',$,$,(${q}))`);E(`IFCRELDEFINESBYPROPERTIES('${ifcGuid()}',$,$,$,(${el}),${eq})`)}
+  const s=e.sub||'Sin sección';(grupos[s]=grupos[s]||[]).push(el)});
+ if(els.length)E(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${ifcGuid()}',$,$,$,(${els.join(',')}),${sto})`);
+ Object.entries(grupos).forEach(([s,a])=>{const g=E(`IFCGROUP('${ifcGuid()}',$,${ifcTxt(s)},$,$)`);E(`IFCRELASSIGNSTOGROUP('${ifcGuid()}',$,$,$,(${a.join(',')}),$,${g})`)});
+ const fecha=new Date().toISOString().slice(0,19);
+ return 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'ViewDefinition [ReferenceView_V1.2]\'),\'2;1\');\nFILE_NAME('+ifcTxt(nomArch(titulo)+'.ifc')+",'"+fecha+"',(''),(''),'Planos Despiece','Planos Despiece','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+out.join('\n')+'\nENDSEC;\nEND-ISO-10303-21;\n'}
+const fN3=v=>{const s=(Math.round(v*1000)/1000).toString();return s.includes('.')?s:s+'.'};
+/* DXF (R12, el que abre cualquier programa): caras 3D por capas = secciones, y el número de cada pieza */
+function aDXF(L){const capa=s=>(String(s||'SIN_SECCION').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'SIN_SECCION').slice(0,31);
+ const capas=[...new Set(L.map(e=>capa(e.sub)))],aci=[5,2,3,1,6,4,30,140,8,170,210,40,150,60],o=[],f=v=>(Math.round(v*10)/10).toString();
+ o.push('0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','9','$INSBASE','10','0.0','20','0.0','30','0.0','0','ENDSEC');
+ o.push('0','SECTION','2','TABLES','0','TABLE','2','LAYER','70',String(capas.length+1));capas.concat(['NUMEROS']).forEach((c,i)=>o.push('0','LAYER','2',c,'70','0','62',String(c==='NUMEROS'?7:aci[i%aci.length]),'6','CONTINUOUS'));o.push('0','ENDTAB','0','ENDSEC');
+ o.push('0','SECTION','2','ENTITIES');
+ L.forEach(e=>{const c=capa(e.sub),t=e.tris;let mn=[1e18,1e18,1e18],mxx=[-1e18,-1e18,-1e18];
+  for(let i=0;i<t.length;i+=9){o.push('0','3DFACE','8',c);for(let k=0;k<4;k++){const j=i+Math.min(k,2)*3;o.push(String(10+k),f(t[j]),String(20+k),f(t[j+1]),String(30+k),f(t[j+2]))}}
+  for(let i=0;i<t.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],t[i+k]);mxx[k]=Math.max(mxx[k],t[i+k])}
+  if(t.length){const h=Math.max(60,Math.min(400,(mxx[2]-mn[2]+mxx[0]-mn[0])*.05));o.push('0','TEXT','8','NUMEROS','10',f((mn[0]+mxx[0])/2),'20',f((mn[1]+mxx[1])/2),'30',f(mxx[2]+h*.5),'40',f(h),'1',String(e.n))}});
+ o.push('0','ENDSEC','0','EOF');return o.join('\n')+'\n'}
+/* STL binario (mm) */
+function aSTL(L){const n=L.reduce((a,e)=>a+e.tris.length/9,0),b=new ArrayBuffer(84+n*50),dv=new DataView(b);const h='Planos Despiece - modelo en mm';for(let i=0;i<80;i++)dv.setUint8(i,i<h.length?h.charCodeAt(i):32);dv.setUint32(80,n,true);let p=84;
+ L.forEach(e=>{const t=e.tris;for(let i=0;i<t.length;i+=9){const ax=t[i+3]-t[i],ay=t[i+4]-t[i+1],az=t[i+5]-t[i+2],bx=t[i+6]-t[i],by=t[i+7]-t[i+1],bz=t[i+8]-t[i+2];let nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const l=Math.hypot(nx,ny,nz)||1;
+  [nx/l,ny/l,nz/l].forEach(v=>{dv.setFloat32(p,v,true);p+=4});for(let k=0;k<9;k++){dv.setFloat32(p,t[i+k],true);p+=4}dv.setUint16(p,0,true);p+=2}});return b}
+/* GLB (glTF 2.0): una pieza = un nodo con su nombre y su color; en metros y con Y hacia arriba */
+function aGLB(L){const mats=[],mi={},nodes=[],meshes=[],acc=[],views=[],bins=[];let off=0;const lin=c=>Math.pow(c,2.2);
+ L.forEach(e=>{const t=e.tris;if(!t.length)return;const c=colTipo(e.tipo);if(!(c in mi)){mi[c]=mats.length;const [r,g,b]=rgb(c),pr=PALR[e.tipo]||PALR.otra;mats.push({name:(FORMAS[e.tipo]||{}).t||e.tipo,pbrMetallicRoughness:{baseColorFactor:[lin(r),lin(g),lin(b),1],metallicFactor:Math.min(pr[1],.6),roughnessFactor:pr[2]},doubleSided:true})}
+  const v=new Float32Array(t.length),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<t.length;i+=3){v[i]=t[i]/1000;v[i+1]=t[i+2]/1000;v[i+2]=-t[i+1]/1000;for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],v[i+k]);mx[k]=Math.max(mx[k],v[i+k])}}
+  views.push({buffer:0,byteOffset:off,byteLength:v.byteLength,target:34962});bins.push(v);off+=v.byteLength;acc.push({bufferView:views.length-1,componentType:5126,count:v.length/3,type:'VEC3',min:mn,max:mx});
+  meshes.push({name:e.n+' · '+e.nombre,primitives:[{attributes:{POSITION:acc.length-1},material:mi[c]}]});nodes.push({name:e.n+' · '+e.nombre+(e.marca?' ('+e.marca+')':''),mesh:meshes.length-1,extras:{numero:e.n,seccion:e.sub||'',perfil:e.perfil||'',medidas:e.medidas||'',peso_kg:e.kg?Math.round(e.kg):null}})});
+ const js={asset:{version:'2.0',generator:'Planos · Despiece'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials:mats,accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
+ const enc=new TextEncoder();let jb=enc.encode(JSON.stringify(js));const jp=(4-jb.length%4)%4,jl=jb.length+jp,bl=off,tot=12+8+jl+8+bl,b=new ArrayBuffer(tot),dv=new DataView(b),u8=new Uint8Array(b);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,tot,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);u8.set(jb,20);for(let i=0;i<jp;i++)u8[20+jb.length+i]=32;
+ let p=20+jl;dv.setUint32(p,bl,true);dv.setUint32(p+4,0x004E4942,true);p+=8;bins.forEach(x=>{u8.set(new Uint8Array(x.buffer,x.byteOffset,x.byteLength),p);p+=x.byteLength});return b}
+function archivo3D(fmt,L,titulo){const n=nomArch(titulo);if(fmt==='ifc')return new File([aIFC(L,titulo)],n+'.ifc',{type:'application/x-step'});if(fmt==='dxf')return new File([aDXF(L)],n+'.dxf',{type:'application/dxf'});
+ if(fmt==='stl')return new File([aSTL(L)],n+'.stl',{type:'model/stl'});return new File([aGLB(L)],n+'.glb',{type:'model/gltf-binary'})}
+/* datos de cada elemento a partir del visor */
+function elementos3D(v,pr,gs,filtro){const vals=valsDe(pr.datos.id),L=v.cmd('malla',filtro||{})||[];return L.map(x=>{const g=gs.find(q=>q.p.n===x.n),p=g?g.p:{},pe=g?pEval(p,vals):null,w=pe?pesoUd(pe):null,e=ESTADOS.find(s=>s[0]===estadoDe(pr,x.n));
+ return Object.assign(x,{nombre:p.nombre||x.nombre,marca:p.marca||'',perfil:p.perfil||'',medidas:p.medidas||(pe?dimsTxt(pe.forma,p.unidades,pe.est):''),sub:p.subconjunto||'',estado:e?e[1]:'',cant:g?(g.cant||p.cantidad||1):1,kg:w?w.kg:(x.kg||0)})})}
+function docModelo3D(v,pr,gs,T,filtro,prev){const L=elementos3D(v,pr,gs,filtro),nt=L.reduce((a,e)=>a+e.tris.length/9,0);if(!L.length)throw Object.assign(new Error('No hay piezas con forma 3D para exportar.'),{aviso:true});
+ return {nombre:T+' - modelo 3D',prev,archivos:FMT3,hacer:fmt=>archivo3D(fmt,L,T),resumen:L.length+' elementos · '+Math.round(nt).toLocaleString('es-ES')+' triángulos · medidas en mm',bloques:[{t:'p',x:T}]}}
 
 let PRJ=null;
 /* ---------- visor 3D con su menú (igual para el proyecto y para cada plano) ---------- */
