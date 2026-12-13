@@ -54,6 +54,9 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .shm .shv{max-height:56vh;overflow:auto;background:#e9edf2;border-radius:10px;padding:10px;margin:8px 0}.shm .shv figure{margin:0 0 12px;text-align:center}.shm .shv img{display:block;max-width:100%;margin:0 auto;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}.shm .shv figcaption{font-size:13px;color:var(--gr);margin-top:4px}.shm .shv textarea{width:100%;min-height:40vh;font:15px system-ui;box-sizing:border-box;padding:8px}.shm .shv .empty{background:#fff}
 .shm .cas{border:1px solid var(--ln);border-radius:10px;padding:6px 10px 8px;margin:6px 0}.shm .cas legend{font-weight:700;padding:0 4px}.shm .casl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 12px}.shm .casl label{display:flex;gap:8px;align-items:center;min-height:34px;cursor:pointer}.shm .casl input{width:20px;height:20px}
 .estl{display:inline-flex;align-items:center;gap:6px;font-weight:600}.estl select,#shE{min-height:40px;border:1px solid var(--ln);border-radius:10px;padding:4px 8px;font:inherit;background:#fff}
+.mkf{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--rs);color:#fff;font-size:12px;font-weight:700;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer;z-index:3;line-height:1}.mkf.on{background:var(--az);z-index:4}
+.mkl{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}.mkl line{stroke:var(--rs);stroke-width:1.2}.mkl line.on{stroke:var(--az);stroke-width:2.4}.mkl circle{fill:var(--rs);stroke:#fff;stroke-width:1}.mkl circle.on{fill:var(--az);r:4}
+.numb{display:flex;justify-content:flex-end;padding:4px 8px 0}.numsel{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.numsel select{min-height:36px;border:1px solid var(--ln);border-radius:10px;padding:2px 6px;font:inherit;background:#fff}
 .shb{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--ln);border-radius:12px;background:#fff;cursor:pointer;font-size:13px;line-height:20px}.shb:hover{border-color:var(--rs)}
 .vibox{height:min(62vh,560px);background:#f4f6f9;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:auto;flex-wrap:wrap;gap:8px;margin-top:8px}.vibox img{max-width:100%;max-height:100%;object-fit:contain}.visv{width:100%;max-width:640px}.visv svg{width:100%;height:auto}
 .secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:6px 0 12px}
@@ -131,7 +134,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261213-planos15</span>
+ <span class="build" id="build">build-20261213-planos16</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -141,7 +144,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261213-planos15';
+const BUILD='build-20261213-planos16';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -985,10 +988,14 @@ async function conTitulo(src,t){const i=await cargaImg(src);if(!i)return null;co
  x.font=FB(Math.round(bh*.5));x.fillStyle='#000';x.textBaseline='middle';x.fillText(t,Math.round(bh*.3),bh/2);x.drawImage(i,0,bh);return c}
 /* plano (foto) con los números de las piezas encima */
 async function planoNumerado(r,conNum){const im=await fotoImg(r.datos.id).catch(()=>null);if(!im)return null;let [w,h]=tamI(im);const k=Math.min(1,2600/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);if(conNum===false)return c;
- const R=Math.max(13,Math.round(Math.max(w,h)*.011));x.textAlign='center';x.textBaseline='middle';
- (r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box,X=(x1+x2)/2000*w,Y=(y1+y2)/2000*h,t=String(p.n);x.font=FB(Math.round(R*1.05));const tw=Math.max(R*2,x.measureText(t).width+R);
-  rrect(x,X-tw/2,Y-R,tw,R*2,R);x.fillStyle='#e0457b';x.fill();x.lineWidth=Math.max(2,R*.16);x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.fillText(t,X,Y+1)});return c}
+ const modo=conNum===false?'ocultos':NUMODO(),ps=conBox(r),ar=w/h,V=w>=h?900:900*ar,M=modo==='fuera'?margOpt(ps,V*1.3,V/ar*1.3,ar,1,false):null,s=M?w/M.iw:1;
+ const ml=M?M.l*s:0,mt=M?M.t*s:0,c=document.createElement('canvas');c.width=Math.round(w+(M?(M.l+M.r)*s:0));c.height=Math.round(h+(M?(M.t+M.b)*s:0));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,ml,mt,w,h);if(modo==='ocultos'||!ps.length)return c;
+ const etq=(t,X,Y,R)=>{x.font=FB(Math.round(R*1.05));const tw=Math.max(R*2,x.measureText(t).width+R);rrect(x,X-tw/2,Y-R,tw,R*2,R);x.fillStyle='#e0457b';x.fill();x.lineWidth=Math.max(2,R*.14);x.strokeStyle='#fff';x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y+1)};
+ if(modo==='encima'){const R=Math.max(13,Math.round(Math.max(w,h)*.011));ps.forEach(p=>{const [y1,x1,y2,x2]=p.box;etq(String(p.n),(x1+x2)/2000*w,(y1+y2)/2000*h,R)});return c}
+ /* fuera del dibujo, con flecha: se reparte igual que en la app (a escala de la foto) */
+ const iw=w/s,ih=h/s,pts=ps.map(p=>Object.assign({},p,{x:(p.box[1]+p.box[3])/2000*iw,y:(p.box[0]+p.box[2])/2000*ih})),L=colocaNum(pts,iw,ih,M),R=M.LH/2*s;
+ x.strokeStyle='#e0457b';x.lineWidth=Math.max(1.5,1.3*s);L.forEach(o=>{x.beginPath();x.moveTo(ml+o.ax*s,mt+o.ay*s);x.lineTo(ml+o.p.x*s,mt+o.p.y*s);x.stroke()});
+ L.forEach(o=>{x.beginPath();x.arc(ml+o.p.x*s,mt+o.p.y*s,3.2*s,0,7);x.fillStyle='#e0457b';x.fill();x.lineWidth=1*s;x.strokeStyle='#fff';x.stroke()});L.forEach(o=>etq(String(o.p.n),ml+o.cx*s,mt+o.cy*s,R));return c}
 
 /* ---------- maquetación en hojas A4 (150 ppp): letras en negro y en negrita para imprimir en blanco y negro ---------- */
 function partirLineas(x,t,w){const out=[];String(t==null?'':t).split('\n').forEach(par=>{let l='';par.split(/\s+/).filter(s=>s!=='').forEach(pa=>{let p=pa;
@@ -1298,7 +1305,7 @@ let PRJ=null;
 function htmlVisor(gs){const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],sinPos=gs.filter(g=>!(g.p.montaje||[]).length);
  return `<div class="stage" id="st3"><div class="lbls"><svg class="lines"></svg></div>
   <div class="solo"><button class="btn p" data-c="volver">← Volver al conjunto</button><button class="btn" data-c="2d">Ver despiece 2D</button><button class="btn" data-c="edit">✎ Editar pieza</button><button class="btn" data-c="share">📤 Compartir</button><div class="sinf"><b></b><span></span></div><div class="sest"></div></div><div class="sheet"></div><div class="pesot"></div><div class="seqcap" style="display:none"></div><div class="medlab" style="display:none"></div>
-  <div class="p2d" id="p2d"><div class="pls" id="pls"></div><div class="pwa" id="pwa"><div class="pwi" id="pwi"><img id="p2i" alt="Plano con las piezas numeradas"></div></div></div></div>
+  <div class="p2d" id="p2d"><div class="pls" id="pls"></div><div class="numb">${NUMSEL()}</div><div class="pwa" id="pwa"><div class="pwi" id="pwi"><img id="p2i" alt="Plano con las piezas numeradas"></div></div></div></div>
  <div class="vbar" id="vb"><button class="btn g" id="m3" aria-pressed="true">Modelo 3D</button><button class="btn g" id="m2" aria-pressed="false">Plano 2D</button><span class="sep"></span><button class="btn g" data-v="v3d" aria-pressed="true">Vista 3D</button><button class="btn g" data-v="vfr">Frente</button><button class="btn g" data-v="vla">Lateral</button><button class="btn g" data-v="vpl">Planta</button><button class="btn" id="exp" aria-pressed="false">Despiece</button><button class="btn g" id="rot" aria-pressed="false">Girar solo</button><button class="btn g" id="lbt" aria-pressed="true">Etiquetas</button><span class="sep"></span><button class="btn g" id="bMed" aria-pressed="false">📏 Medir</button><button class="btn g" id="bCut" aria-pressed="false">✂ Cortar</button><button class="btn g" id="bSeq" aria-pressed="false">▶ Secuencia de montaje</button><button class="btn g" id="bEst" aria-pressed="false">🏗 Estado</button><span class="sep"></span><label class="estl">🎨 <select id="bEsti" class="selEst" aria-label="Estilo del 3D">${ESTILOS.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('')}</select></label><button class="btn" id="bSh">📤 Compartir</button></div>
  <div class="vbar" id="cutbar" hidden><span class="muted" style="align-self:center">Cortar por:</span><select id="cutEje" aria-label="Eje del corte"><option value="y">Altura</option><option value="x">Largo (x)</option><option value="z">Fondo (z)</option></select><input type="range" id="cutV" min="0" max="1000" value="600" aria-label="Posición del corte" style="flex:1;min-width:140px"><span id="cutT" class="muted" style="align-self:center;min-width:110px"></span><button class="btn g" id="cutInv">⇅ Ver el otro lado</button></div>
  <div class="prog" id="prog"></div>
@@ -1308,7 +1315,7 @@ function htmlVisor(gs){const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(
  ${sinPos.length?`<div class="alert w">${sinPos.length} pieza${sinPos.length===1?'':'s'} sin posición en el montaje (${sinPos.map(g=>g.p.n).join(', ')}): salen a un lado. Puedes ponerla en su ficha (posición X, Y, Z).</div>`:''}`}
 function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  tabLista(pr,pls,(g,modo)=>{if(modo==='3d'){v.cmd('solo',g.p.n);clearTimeout(scT);scT=setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),60)}else v.cmd('sel',g.p.n)},gs);
- const marca=n=>{document.querySelectorAll('#cont .it').forEach(e=>e.classList.toggle('sel',n!=null&&+e.dataset.n===n));document.querySelectorAll('#pwi .mk').forEach(e=>e.classList.toggle('on',n!=null&&+e.dataset.n===n))};
+ const marca=n=>{document.querySelectorAll('#cont .it').forEach(e=>e.classList.toggle('sel',n!=null&&+e.dataset.n===n));selP2=n;document.querySelectorAll('#pwi [data-n]').forEach(e=>e.classList.toggle('on',n!=null&&+e.dataset.n===n))};
  v=visorConjunto(st,pr,gs,marca,n=>{const g=gs.find(x=>x.p.n===n);if(g)editaPieza(g.pl,g.p)});LIMPIA.push(()=>v.stop());
  st.addEventListener('vista',e=>document.querySelectorAll('#vb [data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===e.detail)));
  document.querySelectorAll('#vb [data-v]').forEach(b=>b.onclick=()=>{modo(true);v.cmd('vista',b.dataset.v)});
@@ -1332,12 +1339,14 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  $('#m3').onclick=()=>modo(true);$('#m2').onclick=()=>modo(false);
  $('#pls').innerHTML=pls.length>1?pls.map(r=>`<button class="btn g" data-p2="${esc(r.datos.id)}">${esc(r.datos.nombre)}</button>`).join(''):'';
  $('#pls').onclick=e=>{const b=e.target.closest('[data-p2]');if(b)verPlano(REG['plano:'+b.dataset.p2])};
- function ajusta(){const r=actual&&actual.datos,a=$('#pwa');if(!r||!a)return;const w=a.clientWidth,h=a.clientHeight;if(!w||!h)return;const ar=(r.w||1)/(r.h||1),W=Math.min(w,h*ar);const i=$('#pwi');i.style.width=W+'px';i.style.height=W/ar+'px'}
+ function ajusta(){const r=actual&&actual.datos,a=$('#pwa');if(!r||!a)return;const w=a.clientWidth-12,h=a.clientHeight-12;if(w<20||h<20)return;const ar=(r.w||1)/(r.h||1),ps=conBox(actual);
+  const M=margOpt(ps,w,h,ar),W=Math.max(40,M.iw);
+  const i=$('#pwi');i._M=M;i.style.padding=`${M.t}px ${M.r}px ${M.b}px ${M.l}px`;i.style.width=W+M.l+M.r+'px';i.style.height=W/ar+M.t+M.b+'px';requestAnimationFrame(pintaP2)}
+ let selP2=null;function pintaP2(){if(!actual)return;pintaNum($('#pwi'),$('#p2i'),actual,p=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)},null,selP2)}
+ {NUMHOOKS.add(ajusta);LIMPIA.push(()=>NUMHOOKS.delete(ajusta))}
  async function verPlano(r){if(!r)return;actual=r;document.querySelectorAll('[data-p2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2===r.datos.id));
-  const u=await fotoURL(r.datos.id).catch(()=>null);$('#p2i').src=u||'';ajusta();const pi=$('#pwi');pi.querySelectorAll('.mk').forEach(e=>e.remove());
-  (r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box,m=document.createElement('button');m.className='mk';m.dataset.n=p.n;m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';
-   m.onclick=()=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)};pi.appendChild(m)})}
- document.querySelectorAll('select.selEst').forEach(s=>s.value=ESTILO);const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect());
+  const u=await fotoURL(r.datos.id).catch(()=>null);const im=$('#p2i');im.onload=ajusta;im.src=u||'';ajusta()}
+ document.querySelectorAll('select.selEst').forEach(s=>s.value=ESTILO);document.querySelectorAll('select.selNum').forEach(x=>x.value=NUMODO());const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect());
  VCTX={pr,pls,gs,v,plano2d:()=>p2d.classList.contains('on')?actual:null,titulo:VISTA.v==='plano'&&pls.length===1?pls[0].datos.nombre:pr.datos.nombre};const ctx=VCTX;LIMPIA.push(()=>{if(VCTX===ctx)VCTX=null});
  const vSm=valsDe(pr.datos.id);
  /* al cambiar de estilo se rehacen también las miniaturas 3D de la lista y de las secciones */
@@ -1381,14 +1390,14 @@ function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history
  ${(d.comprobaciones||[]).length?`<div class="alert i"><b>Comprobaciones de la lectura</b>:<ul style="margin:4px 0 0 18px;padding:0">${d.comprobaciones.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>`:''}
  ${gs.length?'<h2 class="sub" style="font-size:20px">Lista de despiece de este plano</h2><div id="cont"></div>':''}
  <h2 class="sub" style="font-size:20px">Plano en grande</h2><p class="muted">Acerca con + y −. Para mover un número: abre la pieza (dos toques → ✎ Editar pieza) y pulsa «📍 Colocar en el plano».</p>
- <div class="vbar"><button class="btn g" id="zm">−</button><button class="btn g" id="zf">Ajustar</button><button class="btn g" id="zp">+</button><button class="btn" id="zSh">📤 Compartir plano</button><span class="muted" id="movTxt"></span></div>
+ <div class="vbar"><button class="btn g" id="zm">−</button><button class="btn g" id="zf">Ajustar</button><button class="btn g" id="zp">+</button>${NUMSEL()}<button class="btn" id="zSh">📤 Compartir plano</button><span class="muted" id="movTxt"></span></div>
  <div class="viewer" id="vw"><div class="canvas" id="cv"><img id="pimg" alt="Plano"></div></div><div id="dpl"></div>`;
  $('#leer').onclick=()=>leer(r,false);if($('#rev'))$('#rev').onclick=()=>revisarPlano(r,false);$('#imp').onclick=()=>importarClaude(r);$('#addp').onclick=()=>editaPieza(r,null);
  $('#renp').onclick=async()=>{const n=prompt('Nombre del plano',d.nombre);if(!n||!n.trim())return;d.nombre=n.trim();await guarda(r);pinta()};
  $('#delp').onclick=async()=>{if(!confirm('¿Borrar este plano y sus piezas?\n\nNo se puede deshacer.'))return;r.borrado=true;await guarda(r);history.back()};
- $('#zSh').onclick=()=>compartirPlano(r);$('#shPl').onclick=()=>compartirProyecto(VCTX&&VCTX.pr===pr?VCTX:{pr,pls:[r],gs,v:null,titulo:d.nombre},gs.length?'informe':'planos');$('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
+ $('#zSh').onclick=()=>compartirPlano(r);{const h=()=>zoom(ZOOM);NUMHOOKS.add(h);LIMPIA.push(()=>NUMHOOKS.delete(h))}document.querySelectorAll('select.selNum').forEach(x=>x.value=NUMODO());$('#shPl').onclick=()=>compartirProyecto(VCTX&&VCTX.pr===pr?VCTX:{pr,pls:[r],gs,v:null,titulo:d.nombre},gs.length?'informe':'planos');$('#zm').onclick=()=>zoom(ZOOM/1.4);$('#zp').onclick=()=>zoom(ZOOM*1.4);$('#zf').onclick=()=>zoom(1);
  fotoURL(d.id).then(u=>{if(u){$('#pimg').src=u;$('#pimg').onload=()=>{zoom(ZOOM);marcas(r)}}else $('#vw').innerHTML='<div class="empty">No se encuentra la foto de este plano en este dispositivo ni en Supabase.</div>'});
- $('#cv').onclick=async e=>{if(!MOVER)return;const rc=$('#cv').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*1000,y=(e.clientY-rc.top)/rc.height*1000;const p=ps.find(q=>q.id===MOVER);if(p){const b=p.box||[y-40,x-40,y+40,x+40],h=(b[2]-b[0])/2,w=(b[3]-b[1])/2;p.box=[y-h,x-w,y+h,x+w].map(v=>Math.round(Math.max(0,Math.min(1000,v))));await guarda(r)}MOVER=null;$('#vw').classList.remove('moving');$('#movTxt').textContent='';pinta()};
+ $('#cv').onclick=async e=>{if(!MOVER)return;const rc=$('#pimg').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*1000,y=(e.clientY-rc.top)/rc.height*1000;const p=ps.find(q=>q.id===MOVER);if(p){const b=p.box||[y-40,x-40,y+40,x+40],h=(b[2]-b[0])/2,w=(b[3]-b[1])/2;p.box=[y-h,x-w,y+h,x+w].map(v=>Math.round(Math.max(0,Math.min(1000,v))));await guarda(r)}MOVER=null;$('#vw').classList.remove('moving');$('#movTxt').textContent='';pinta()};
  VIS=gs.length&&HAS3()?montaVisor(pr,[r],gs):null;
  if(MOVER){$('#vw').classList.add('moving');$('#movTxt').textContent='Toca en el plano en grande donde está la pieza';setTimeout(()=>$('#vw').scrollIntoView({block:'center',behavior:'smooth'}),300)}}
 /* lee seguidos varios planos (los que estén sin leer) */
@@ -1411,12 +1420,48 @@ async function anadePlanos(pr,files){if(!files.length)return;{const lista=[];for
  await leerVarios(nuevos)}
 async function reduce(file){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const M=2400,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));return {blob,w,h}}finally{URL.revokeObjectURL(u)}}
 
-function zoom(z){ZOOM=Math.max(1,Math.min(5,z));const cv=$('#cv'),vw=$('#vw');if(!cv)return;const img=$('#pimg'),ar=img.naturalWidth?img.naturalHeight/img.naturalWidth:1.4;const fitW=Math.min(vw.clientWidth,(vw.clientHeight-4)/ar);cv.style.width=Math.max(fitW*ZOOM,50)+'px'}
-function marcas(r){const cv=$('#cv');if(!cv)return;cv.querySelectorAll('.mk,.bx').forEach(e=>e.remove());(r.datos.piezas||[]).forEach(p=>{if(!p.box)return;const [y1,x1,y2,x2]=p.box;
- if(SEL===p.id){const b=document.createElement('div');b.className='bx';Object.assign(b.style,{left:x1/10+'%',top:y1/10+'%',width:(x2-x1)/10+'%',height:(y2-y1)/10+'%'});cv.appendChild(b)}
- const m=document.createElement('button');m.className='mk'+(SEL===p.id?' on':'');m.textContent=p.n;m.title=p.nombre;m.style.left=(x1+x2)/20+'%';m.style.top=(y1+y2)/20+'%';m.onclick=e=>{if(MOVER)return;e.stopPropagation();selecciona(r,p.id,true);if(VIS){VIS.cmd('sel',p.n);const st=$('#st3');if(st)st.scrollIntoView({block:'center',behavior:'smooth'});const it=document.querySelector(`#cont .it[data-n="${p.n}"]`);if(it)it.classList.add('sel')}};cv.appendChild(m)})}
+function zoom(z){ZOOM=Math.max(1,Math.min(5,z));const cv=$('#cv'),vw=$('#vw');if(!cv)return;const img=$('#pimg'),ar=img.naturalWidth?img.naturalHeight/img.naturalWidth:1.4,r=VISTA.v==='plano'&&REG['plano:'+VISTA.pl],ps=r?conBox(r):[];
+ const aw=vw.clientWidth-2,ah=vw.clientHeight-6,M=margOpt(ps,aw,ah,1/ar),fw=Math.max(60,M.iw);cv._M=M;
+ cv.style.padding=`${M.t}px ${M.r}px ${M.b}px ${M.l}px`;cv.style.width=Math.max(fw*ZOOM,50)+M.l+M.r+'px';if(r&&img.naturalWidth)requestAnimationFrame(()=>marcas(r))}
+/* ================= NÚMEROS DEL PLANO: fuera del dibujo con su flecha (o encima, u ocultos) ================= */
+const NUMODO=()=>{const m=lee('pl_num','fuera');return ['fuera','encima','ocultos'].includes(m)?m:'fuera'};
+const etW=n=>16+String(n).length*7.5;
+const NUMSEL=()=>`<label class="numsel">Números: <select class="selNum" aria-label="Cómo se ven los números del plano"><option value="fuera">Fuera, con flecha</option><option value="encima">Encima del plano</option><option value="ocultos">Ocultos</option></select></label>`;
+const NUMHOOKS=new Set();
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('select.selNum');if(!s)return;pon('pl_num',s.value);document.querySelectorAll('select.selNum').forEach(x=>x.value=s.value);NUMHOOKS.forEach(f=>{try{f()}catch(_){}})});
+/* elige cuántas filas (arriba/abajo) y columnas (izquierda/derecha) de números poner para que el plano quede lo más grande posible y quepan todos */
+function margOpt(ps,aw,ah,ar,s,export_){s=s||1;const LH=22*s,G=3*s,lead=16*s,LW=Math.max(24,...ps.map(p=>etW(p.n)))*s,n=ps.length,cero={l:0,r:0,t:0,b:0,cols:0,rows:0,LH,LW,G,lead,s,iw:Math.min(aw,ah*ar)};
+ if(NUMODO()!=='fuera'||!n)return cero;let best=null;
+ for(let cols=0;cols<=4;cols++)for(let rows=0;rows<=5;rows++){if(!cols&&!rows)continue;const mv=cols?cols*(LW+G)+lead:(rows?Math.min(LW/2,6*s):0),mh=rows?rows*(LH+G)+lead:LH/2+2*s;
+  let iw=export_?aw:Math.min(aw-2*mv,(ah-2*mh)*ar);if(iw<30*s)continue;const ih=iw/ar,cap=2*cols*Math.floor((ih+2*mh)/(LH+G))+2*rows*Math.floor(iw/(LW+G));if(cap<n)continue;
+  const sc=export_?-((iw+2*mv)*(ih+2*mh)):iw-(mv+mh)*.01;if(!best||sc>best.sc)best={sc,l:Math.round(mv),r:Math.round(mv),t:Math.round(mh),b:Math.round(mh),cols,rows,LH,LW,G,lead,s,iw}}
+ return best||Object.assign(cero,{l:Math.round(4*(LW+G)+lead),r:Math.round(4*(LW+G)+lead),t:Math.round(5*(LH+G)+lead),b:Math.round(5*(LH+G)+lead),cols:4,rows:5,iw:Math.max(30,Math.min(aw-8*(LW+G)-2*lead,(ah-10*(LH+G)-2*lead)*ar))})}
+/* reparte las etiquetas por los cuatro lados, cada una en el lado más cercano a su pieza y ordenadas para que las flechas no se crucen */
+function colocaNum(pts,iw,ih,M){const cap={l:M.cols*Math.floor((ih+M.t+M.b)/(M.LH+M.G)),t:M.rows*Math.floor(iw/(M.LW+M.G))};cap.r=cap.l;cap.b=cap.t;
+ const d=(p,s)=>s==='l'?p.x:s==='r'?iw-p.x:s==='t'?p.y:ih-p.y,ok=['l','r','t','b'].filter(s=>cap[s]>0),G={l:[],r:[],t:[],b:[]};
+ pts.map(p=>({p,c:ok.slice().sort((a,b)=>d(p,a)-d(p,b))})).sort((a,b)=>d(a.p,a.c[0])-d(b.p,b.c[0])).forEach(o=>{const s=o.c.find(s=>G[s].length<cap[s])||o.c[0];G[s].push(o.p)});
+ const rep=(L,k,lo,hi,st)=>{L.sort((a,b)=>a[k]-b[k]);const y=L.map(p=>p[k]);for(let i=0;i<y.length;i++)y[i]=Math.max(y[i],lo,i?y[i-1]+st:lo);for(let i=y.length-1;i>=0;i--)y[i]=Math.min(y[i],hi,i<y.length-1?y[i+1]-st:hi);
+  if(y.length&&y[0]<lo-.5){const s2=y.length>1?(hi-lo)/(y.length-1):0;for(let i=0;i<y.length;i++)y[i]=lo+i*s2}return y};
+ const out=[];['l','r'].forEach(s=>{const L=G[s];if(!L.length)return;const y=rep(L,'y',-M.t+M.LH/2,ih+M.b-M.LH/2,(M.LH+M.G)/M.cols);L.forEach((p,i)=>{const c=i%M.cols,w=etW(p.n)*M.s,cx=s==='l'?-M.lead-c*(M.LW+M.G)-M.LW/2:iw+M.lead+c*(M.LW+M.G)+M.LW/2;out.push({p,cx,cy:y[i],ax:s==='l'?cx+w/2:cx-w/2,ay:y[i]})})});
+ ['t','b'].forEach(s=>{const L=G[s];if(!L.length)return;const x=rep(L,'x',M.LW/2,iw-M.LW/2,(M.LW+M.G)/M.rows);L.forEach((p,i)=>{const c=i%M.rows,cy=s==='t'?-M.lead-c*(M.LH+M.G)-M.LH/2:ih+M.lead+c*(M.LH+M.G)+M.LH/2;out.push({p,cx:x[i],cy,ax:x[i],ay:s==='t'?cy+M.LH/2:cy-M.LH/2})})});
+ return out}
+const conBox=r=>(r.datos.piezas||[]).filter(p=>p.box&&p.box.length===4);
+/* pinta los números en un contenedor que tiene la foto (con sus márgenes ya puestos como relleno) */
+function pintaNum(host,img,r,onTap,selId,selN){host.querySelectorAll('.mk,.mkf,.mkl,.bx').forEach(e=>e.remove());const modo=NUMODO(),ps=conBox(r);if(!ps.length)return;
+ const iw=img.clientWidth,ih=img.clientHeight,ox=img.offsetLeft,oy=img.offsetTop;if(!iw||!ih)return;
+ const esSel=p=>(selId&&p.id===selId)||(selN!=null&&p.n===selN);
+ ps.forEach(p=>{if(!esSel(p))return;const [y1,x1,y2,x2]=p.box,b=document.createElement('div');b.className='bx';Object.assign(b.style,{left:ox+x1/1000*iw+'px',top:oy+y1/1000*ih+'px',width:(x2-x1)/1000*iw+'px',height:(y2-y1)/1000*ih+'px'});host.appendChild(b)});
+ if(modo==='ocultos')return;
+ const boton=(p,cls,x,y)=>{const m=document.createElement('button');m.className=cls+(esSel(p)?' on':'');m.dataset.n=p.n;m.textContent=p.n;m.title=p.nombre;m.style.left=x+'px';m.style.top=y+'px';m.onclick=e=>{e.stopPropagation();onTap(p,e)};host.appendChild(m)};
+ if(modo==='encima'){ps.forEach(p=>{const [y1,x1,y2,x2]=p.box;boton(p,'mk',ox+(x1+x2)/2000*iw,oy+(y1+y2)/2000*ih)});return}
+ const pts=ps.map(p=>Object.assign({},p,{_p:p,x:(p.box[1]+p.box[3])/2000*iw,y:(p.box[0]+p.box[2])/2000*ih})),M=host._M||margOpt(ps,iw,ih,iw/ih,1,true),L=colocaNum(pts,iw,ih,M);
+ const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','mkl');
+ L.forEach(o=>{const p=o.p._p,on=esSel(p),ln=document.createElementNS(NS,'line');[['x1',ox+o.ax],['y1',oy+o.ay],['x2',ox+o.p.x],['y2',oy+o.p.y]].forEach(([k,v])=>ln.setAttribute(k,v.toFixed(1)));ln.dataset.n=p.n;if(on)ln.classList.add('on');sv.appendChild(ln);
+  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',(ox+o.p.x).toFixed(1));c.setAttribute('cy',(oy+o.p.y).toFixed(1));c.setAttribute('r','3');c.dataset.n=p.n;if(on)c.classList.add('on');sv.appendChild(c)});
+ host.appendChild(sv);L.forEach(o=>boton(o.p._p,'mkf',ox+o.cx,oy+o.cy))}
+function marcas(r){const cv=$('#cv'),img=$('#pimg');if(!cv||!img)return;pintaNum(cv,img,r,p=>{if(MOVER)return;selecciona(r,p.id,true);if(VIS){VIS.cmd('sel',p.n);const st=$('#st3');if(st)st.scrollIntoView({block:'center',behavior:'smooth'});const it=document.querySelector(`#cont .it[data-n="${p.n}"]`);if(it)it.classList.add('sel')}},SEL)}
 function selecciona(r,id,desdePlano){SEL=SEL===id&&desdePlano?null:id;marcas(r);document.querySelectorAll('#dpl .it').forEach(e=>e.classList.toggle('sel',e.dataset.id===SEL));if(desdePlano&&SEL){const e=document.querySelector(`#dpl .it[data-id="${SEL}"]`);if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})}}
-function centraEn(p){const vw=$('#vw'),cv=$('#cv');if(!p.box||!vw)return;const [y1,x1,y2,x2]=p.box;vw.scrollTo({left:(x1+x2)/2000*cv.clientWidth-vw.clientWidth/2,top:(y1+y2)/2000*cv.clientHeight-vw.clientHeight/2,behavior:'smooth'})}
+function centraEn(p){const vw=$('#vw'),img=$('#pimg');if(!p.box||!vw||!img)return;const [y1,x1,y2,x2]=p.box;vw.scrollTo({left:img.offsetLeft+(x1+x2)/2000*img.clientWidth-vw.clientWidth/2,top:img.offsetTop+(y1+y2)/2000*img.clientHeight-vw.clientHeight/2,behavior:'smooth'})}
 function listaPlano(r){const el=$('#dpl');if(!el)return;const ps=[...(r.datos.piezas||[])].sort((a,b)=>a.n-b.n),vals=valsDe(r.datos.proyecto);
  if(!ps.length){el.innerHTML='<div class="empty">'+(r.datos.leido?'No hay piezas.':'Pulsa <b>Leer plano con IA</b> para sacar el despiece, o añade piezas a mano.')+'</div>';return}
  el.innerHTML=ps.map(p=>itemHTML(p,pEval(p,vals),null)).join('');
