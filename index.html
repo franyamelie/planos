@@ -134,7 +134,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261213-planos16</span>
+ <span class="build" id="build">build-20261214-planos17</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -144,7 +144,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261213-planos16';
+const BUILD='build-20261214-planos17';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -558,7 +558,7 @@ function imagenSeccion(gs,vals){if(!HAS3())return null;const e=escena3(gs.map(G=
 
 /* ================= NUMERACIÓN COMÚN Y DATOS QUE SE SUMAN ENTRE PLANOS ================= */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9.]+/g,' ').trim();
-const clave=p=>{const f=p.forma||{},d=f.dims||{},r=v=>typeof v==='number'?Math.round(v*(UNI[p.unidades]||1)/10):String(v||'');return norm(p.nombre)+'|'+norm(p.medidas)+'|'+(f.tipo||'')+'|'+r(d.largo)+'|'+r(d.d)+'|'+r(d.h)};
+const clave=p=>{const f=p.forma||{},d=f.dims||{},r=v=>typeof v==='number'?Math.round(v*(UNI[p.unidades]||1)/10):String(v||''),mc=String(p.marca||'').trim()/* marca del plano (no los globos 1,2,3…): cada marca su número */;return (mc&&!/^\d{1,4}$/.test(mc)?'#'+norm(mc)+'|':'')+norm(p.nombre)+'|'+norm(p.medidas)+'|'+(f.tipo||'')+'|'+r(d.largo)+'|'+r(d.d)+'|'+r(d.h)};
 function piezasProyecto(pid){const out=[];planosDe(pid).forEach(pl=>(pl.datos.piezas||[]).forEach(p=>out.push({p,pl})));return out}
 function asignaNumeros(pid,nuevas,planoId,reservados){const ex=piezasProyecto(pid).filter(x=>x.pl.datos.id!==planoId);const porClave={},existen=new Set();let max=0;
  ex.forEach(({p})=>{existen.add(p.n);porClave[clave(p)]=porClave[clave(p)]||p.n;max=Math.max(max,p.n||0)});
