@@ -56,7 +56,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .estl{display:inline-flex;align-items:center;gap:6px;font-weight:600}.estl select,#shE{min-height:40px;border:1px solid var(--ln);border-radius:10px;padding:4px 8px;font:inherit;background:#fff}
 .mkf{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--rs);color:#fff;font-size:12px;font-weight:700;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer;z-index:3;line-height:1}.mkf.on{background:var(--az);z-index:4}
 .mkl{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}.mkl line{stroke:var(--rs);stroke-width:1.2}.mkl line.on{stroke:var(--az);stroke-width:2.4}.mkl circle{fill:var(--rs);stroke:#fff;stroke-width:1}.mkl circle.on{fill:var(--az);r:4}
-.numb{display:flex;justify-content:flex-end;padding:4px 8px 0}.numsel{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.numsel select{min-height:36px;border:1px solid var(--ln);border-radius:10px;padding:2px 6px;font:inherit;background:#fff}
+.numb{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 8px 0}.zb2{display:inline-flex;align-items:center;gap:6px}.zb2 .btn{min-height:36px;min-width:44px;font-weight:700}.pwi .p2w{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;cursor:grab;background:#fff}.pwi .p2w.mov{cursor:grabbing}.pwi .p2w img{position:absolute;left:0;top:0;width:auto;height:auto;max-width:none;object-fit:fill;user-select:none;-webkit-user-drag:none}.numsel{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}.numsel select{min-height:36px;border:1px solid var(--ln);border-radius:10px;padding:2px 6px;font:inherit;background:#fff}
 .shb{display:inline-block;margin-left:4px;padding:0 7px;border:1px solid var(--ln);border-radius:12px;background:#fff;cursor:pointer;font-size:13px;line-height:20px}.shb:hover{border-color:var(--rs)}
 .vibox{height:min(62vh,560px);background:#f4f6f9;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:auto;flex-wrap:wrap;gap:8px;margin-top:8px}.vibox img{max-width:100%;max-height:100%;object-fit:contain}.visv{width:100%;max-width:640px}.visv svg{width:100%;height:auto}
 .secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:6px 0 12px}
@@ -134,7 +134,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261214-planos17</span>
+ <span class="build" id="build">build-20261215-planos18</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -144,7 +144,7 @@ h2.sub{font-size:17px;margin:16px 0 6px;color:var(--az)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261214-planos17';
+const BUILD='build-20261215-planos18';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1305,7 +1305,7 @@ let PRJ=null;
 function htmlVisor(gs){const subs=[...new Set(gs.map(g=>g.p.subconjunto).filter(Boolean))],sinPos=gs.filter(g=>!(g.p.montaje||[]).length);
  return `<div class="stage" id="st3"><div class="lbls"><svg class="lines"></svg></div>
   <div class="solo"><button class="btn p" data-c="volver">← Volver al conjunto</button><button class="btn" data-c="2d">Ver despiece 2D</button><button class="btn" data-c="edit">✎ Editar pieza</button><button class="btn" data-c="share">📤 Compartir</button><div class="sinf"><b></b><span></span></div><div class="sest"></div></div><div class="sheet"></div><div class="pesot"></div><div class="seqcap" style="display:none"></div><div class="medlab" style="display:none"></div>
-  <div class="p2d" id="p2d"><div class="pls" id="pls"></div><div class="numb">${NUMSEL()}</div><div class="pwa" id="pwa"><div class="pwi" id="pwi"><img id="p2i" alt="Plano con las piezas numeradas"></div></div></div></div>
+  <div class="p2d" id="p2d"><div class="pls" id="pls"></div><div class="numb"><div class="zb2"><button class="btn g" id="p2m" title="Alejar">−</button><button class="btn g" id="p2a" title="Ver el plano entero">Ajustar</button><button class="btn g" id="p2p" title="Acercar">+</button><span class="muted" id="p2z"></span></div>${NUMSEL()}</div><div class="pwa" id="pwa"><div class="pwi" id="pwi"><div class="p2w" id="p2w"><img id="p2i" alt="Plano con las piezas numeradas" draggable="false"></div></div></div></div></div>
  <div class="vbar" id="vb"><button class="btn g" id="m3" aria-pressed="true">Modelo 3D</button><button class="btn g" id="m2" aria-pressed="false">Plano 2D</button><span class="sep"></span><button class="btn g" data-v="v3d" aria-pressed="true">Vista 3D</button><button class="btn g" data-v="vfr">Frente</button><button class="btn g" data-v="vla">Lateral</button><button class="btn g" data-v="vpl">Planta</button><button class="btn" id="exp" aria-pressed="false">Despiece</button><button class="btn g" id="rot" aria-pressed="false">Girar solo</button><button class="btn g" id="lbt" aria-pressed="true">Etiquetas</button><span class="sep"></span><button class="btn g" id="bMed" aria-pressed="false">📏 Medir</button><button class="btn g" id="bCut" aria-pressed="false">✂ Cortar</button><button class="btn g" id="bSeq" aria-pressed="false">▶ Secuencia de montaje</button><button class="btn g" id="bEst" aria-pressed="false">🏗 Estado</button><span class="sep"></span><label class="estl">🎨 <select id="bEsti" class="selEst" aria-label="Estilo del 3D">${ESTILOS.map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('')}</select></label><button class="btn" id="bSh">📤 Compartir</button></div>
  <div class="vbar" id="cutbar" hidden><span class="muted" style="align-self:center">Cortar por:</span><select id="cutEje" aria-label="Eje del corte"><option value="y">Altura</option><option value="x">Largo (x)</option><option value="z">Fondo (z)</option></select><input type="range" id="cutV" min="0" max="1000" value="600" aria-label="Posición del corte" style="flex:1;min-width:140px"><span id="cutT" class="muted" style="align-self:center;min-width:110px"></span><button class="btn g" id="cutInv">⇅ Ver el otro lado</button></div>
  <div class="prog" id="prog"></div>
@@ -1339,12 +1339,33 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  $('#m3').onclick=()=>modo(true);$('#m2').onclick=()=>modo(false);
  $('#pls').innerHTML=pls.length>1?pls.map(r=>`<button class="btn g" data-p2="${esc(r.datos.id)}">${esc(r.datos.nombre)}</button>`).join(''):'';
  $('#pls').onclick=e=>{const b=e.target.closest('[data-p2]');if(b)verPlano(REG['plano:'+b.dataset.p2])};
- function ajusta(){const r=actual&&actual.datos,a=$('#pwa');if(!r||!a)return;const w=a.clientWidth-12,h=a.clientHeight-12;if(w<20||h<20)return;const ar=(r.w||1)/(r.h||1),ps=conBox(actual);
+ /* zoom del plano 2D: se ve una ventana de la foto y solo se numeran las piezas que caen dentro, así al acercar los números se separan */
+ let Z={k:1,x:0,y:0};const ZMAX=8;
+ function zLim(){const v=1/Z.k;Z.x=Math.min(Math.max(Z.x,0),1-v);Z.y=Math.min(Math.max(Z.y,0),1-v)}
+ function ventana(rr){if(!rr)return rr;const v=1/Z.k;if(Z.k<=1.001)return rr;const d=rr.datos,ps=(d.piezas||[]).map(p=>{if(!p.box||p.box.length!==4)return p;const b=p.box,y1=(b[0]/1000-Z.y)/v*1000,x1=(b[1]/1000-Z.x)/v*1000,y2=(b[2]/1000-Z.y)/v*1000,x2=(b[3]/1000-Z.x)/v*1000,cx=(x1+x2)/2,cy=(y1+y2)/2;
+  if(cx<0||cx>1000||cy<0||cy>1000)return Object.assign({},p,{box:null});const c=t=>Math.round(Math.max(0,Math.min(1000,t)));return Object.assign({},p,{box:[c(y1),c(x1),c(y2),c(x2)]})});
+  return Object.assign({},rr,{datos:Object.assign({},d,{w:(d.w||1)*v,h:(d.h||1)*v,piezas:ps})})}
+ function colocaImg(){const f=$('#p2w'),im=$('#p2i');if(!f||!im)return;const fw=f.clientWidth,fh=f.clientHeight,W=fw*Z.k,H=fh*Z.k;Object.assign(im.style,{width:W+'px',height:H+'px',left:-Z.x*W+'px',top:-Z.y*H+'px'});const t=$('#p2z');if(t)t.textContent=Z.k>1.001?Math.round(Z.k*100)+' %':''}
+ function zoomA(k,fx,fy){const v0=1/Z.k,ux=Z.x+(fx==null?.5:fx)*v0,uy=Z.y+(fy==null?.5:fy)*v0;Z.k=Math.min(ZMAX,Math.max(1,k));const v=1/Z.k;Z.x=ux-(fx==null?.5:fx)*v;Z.y=uy-(fy==null?.5:fy)*v;zLim();ajusta()}
+ function ajusta(){const r=actual&&actual.datos,a=$('#pwa');if(!r||!a)return;const w=a.clientWidth-12,h=a.clientHeight-12;if(w<20||h<20)return;const vr=ventana(actual),ar=(r.w||1)/(r.h||1),ps=conBox(vr);
   const M=margOpt(ps,w,h,ar),W=Math.max(40,M.iw);
-  const i=$('#pwi');i._M=M;i.style.padding=`${M.t}px ${M.r}px ${M.b}px ${M.l}px`;i.style.width=W+M.l+M.r+'px';i.style.height=W/ar+M.t+M.b+'px';requestAnimationFrame(pintaP2)}
- let selP2=null;function pintaP2(){if(!actual)return;pintaNum($('#pwi'),$('#p2i'),actual,p=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)},null,selP2)}
+  const i=$('#pwi');i._M=M;i.style.padding=`${M.t}px ${M.r}px ${M.b}px ${M.l}px`;i.style.width=W+M.l+M.r+'px';i.style.height=W/ar+M.t+M.b+'px';colocaImg();requestAnimationFrame(pintaP2)}
+ let selP2=null;function pintaP2(){if(!actual)return;pintaNum($('#pwi'),$('#p2w'),ventana(actual),p=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)},null,selP2)}
  {NUMHOOKS.add(ajusta);LIMPIA.push(()=>NUMHOOKS.delete(ajusta))}
- async function verPlano(r){if(!r)return;actual=r;document.querySelectorAll('[data-p2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2===r.datos.id));
+ $('#p2p').onclick=()=>zoomA(Z.k*1.5);$('#p2m').onclick=()=>zoomA(Z.k/1.5);$('#p2a').onclick=()=>{Z={k:1,x:0,y:0};ajusta()};
+ {const f=$('#p2w'),pt=new Map();let g=null,qt=0;const fr=e=>{const b=f.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
+  const quitaNum=()=>$('#pwi').querySelectorAll('.mk,.mkf,.mkl,.bx,svg').forEach(e=>e.remove());
+  f.addEventListener('wheel',e=>{e.preventDefault();const [fx,fy]=fr(e);zoomA(Z.k*(e.deltaY<0?1.25:1/1.25),fx,fy)},{passive:false});
+  f.addEventListener('dblclick',e=>{const [fx,fy]=fr(e);zoomA(Z.k*2,fx,fy)});
+  f.addEventListener('pointerdown',e=>{if(e.target.closest('.mk,.mkf'))return;f.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);g={x:Z.x,y:Z.y,k:Z.k,p:[...pt.values()].map(a=>a.slice()),movido:false};f.classList.add('mov')});
+  f.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId)||!g)return;pt.set(e.pointerId,[e.clientX,e.clientY]);const b=f.getBoundingClientRect(),P=[...pt.values()];
+   if(P.length>=2&&g.p.length>=2){const d0=Math.hypot(g.p[0][0]-g.p[1][0],g.p[0][1]-g.p[1][1]),d1=Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1]),mx=((P[0][0]+P[1][0])/2-b.left)/b.width,my=((P[0][1]+P[1][1])/2-b.top)/b.height,v0=1/g.k,ux=g.x+mx*v0,uy=g.y+my*v0;
+    Z.k=Math.min(ZMAX,Math.max(1,g.k*d1/Math.max(d0,1)));const v=1/Z.k;Z.x=ux-mx*v;Z.y=uy-my*v}
+   else{const dx=(P[0][0]-g.p[0][0])/b.width,dy=(P[0][1]-g.p[0][1])/b.height;if(Math.abs(dx)+Math.abs(dy)<.004&&!g.movido)return;Z.x=g.x-dx/Z.k;Z.y=g.y-dy/Z.k}
+   g.movido=true;zLim();quitaNum();if(!qt)qt=requestAnimationFrame(()=>{qt=0;colocaImg()})});
+  const fin=e=>{if(!pt.has(e.pointerId))return;pt.delete(e.pointerId);if(pt.size){g={x:Z.x,y:Z.y,k:Z.k,p:[...pt.values()].map(a=>a.slice()),movido:g&&g.movido};return}f.classList.remove('mov');const m=g&&g.movido;g=null;if(m)ajusta()};
+  f.addEventListener('pointerup',fin);f.addEventListener('pointercancel',fin)}
+ async function verPlano(r){if(!r)return;if(r!==actual)Z={k:1,x:0,y:0};actual=r;document.querySelectorAll('[data-p2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p2===r.datos.id));
   const u=await fotoURL(r.datos.id).catch(()=>null);const im=$('#p2i');im.onload=ajusta;im.src=u||'';ajusta()}
  document.querySelectorAll('select.selEst').forEach(s=>s.value=ESTILO);document.querySelectorAll('select.selNum').forEach(x=>x.value=NUMODO());const ro2=new ResizeObserver(ajusta);ro2.observe($('#pwa'));LIMPIA.push(()=>ro2.disconnect());
  VCTX={pr,pls,gs,v,plano2d:()=>p2d.classList.contains('on')?actual:null,titulo:VISTA.v==='plano'&&pls.length===1?pls[0].datos.nombre:pr.datos.nombre};const ctx=VCTX;LIMPIA.push(()=>{if(VCTX===ctx)VCTX=null});
@@ -1354,7 +1375,10 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
   document.querySelectorAll('#secs [data-sec]').forEach((b,i)=>setTimeout(()=>{const im=b.querySelector('.im');if(!im)return;const u=imagenSeccion(gs.filter(g=>g.p.subconjunto===b.dataset.sec),vSm);if(u)im.style.backgroundImage=`url("${u}")`},60+i*20))};
  REFRESCA=refresca;LIMPIA.push(()=>{if(REFRESCA===refresca)REFRESCA=null});
  const shV=def=>compartirProyecto(ctx,def);$('#bSh').onclick=()=>shV('actual');st.addEventListener('compartir',()=>shV('pieza'));if($('#bShS'))$('#bShS').onclick=()=>shV('secciones');$('#prog').addEventListener('click',e=>{if(e.target.closest('#bShE'))shV('estado')});
+ /* un plano que es una foto de una vista 3D (isométrica, perspectiva) se abre en «Plano 2D»: lo que interesa es ver la foto */
+ if(VISTA.v==='plano'&&pls.length===1&&esFoto3D(pls[0]))modo(false);
  return v}
+function esFoto3D(r){const d=(r&&r.datos)||{};return d.abrir==='2d'||/\b(vista|foto)\s*3\s*d\b|isom[eé]tric|perspectiva|axonom/i.test(d.nombre||'')}
 /* piezas de un solo plano, agrupadas por número */
 function agrupaPlano(r){const m=new Map();(r.datos.piezas||[]).forEach(p=>{if(!m.has(p.n))m.set(p.n,{p,pl:r,planos:[r.datos.nombre],cant:0});const g=m.get(p.n);g.cant=Math.max(g.cant,p.cantidad)});return [...m.values()].sort((a,b)=>a.p.n-b.p.n)}
 
