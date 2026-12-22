@@ -174,7 +174,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261222-planos24</span>
+ <span class="build" id="build">build-20261222-planos25</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -184,7 +184,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261222-planos24';
+const BUILD='build-20261222-planos25';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -657,7 +657,7 @@ function orienta(obj,tipo,eje,giro,dir){const T=THREE,v=a=>new T.Vector3(a==='x'
 const ESTILOS=[['cad','AutoCAD 3D','Sombreado con aristas negras, colores vivos por tipo de pieza y fondo gris, como el estilo «Sombreado con aristas» de AutoCAD'],['foto','Fotorrealista','Acabados reales (galvanizado, pintura amarilla, tramex), sombras suaves, oclusión ambiental y bordes nítidos; al dejar de mover se afina la imagen'],['real','Realista','Acero, colores por tipo de pieza, sombras y contorno'],['tec','Técnico','Fondo blanco y contorno negro, como un plano (el mejor para imprimir)'],['sec','Por secciones','Cada sección de un color, con contorno'],['clasico','Clásico','Todo azul, como estaba antes']];
 let ESTILO=lee('pl_estilo','cad');if(!lee('pl_cad1',0)){ESTILO='cad';pon('pl_estilo','cad');pon('pl_cad1',1)}if(!ESTILOS.some(e=>e[0]===ESTILO))ESTILO='cad';
 const PALC={viga_I:0x1f6fd6,perfil_L:0x1f6fd6,perfil_U:0x1f6fd6,tubo_rect:0x1f6fd6,barra_rect:0x1f6fd6,barra_redonda:0x1a9e95,tubo_redondo:0x14b3c8,codo:0x14b3c8,cono:0x22b24c,tolva:0x22b24c,voluta:0x22b24c,chapa:0x22b24c,
- barandilla:0x28c43f,escalera:0x28c43f,escala:0x28c43f,rejilla:0x8e979f,tornillo:0xe0a91b,tuerca:0xe0a91b,brida:0x1a9e95,disco:0x1a9e95,rueda_dentada:0x1a9e95,otra:0x9aa5b1,malla:0x1f6fd6};
+ barandilla:0xf5c400,escalera:0xf5c400,escala:0xf5c400,rejilla:0x8e979f,tornillo:0xe0a91b,tuerca:0xe0a91b,brida:0x1a9e95,disco:0x1a9e95,rueda_dentada:0x1a9e95,otra:0x9aa5b1,malla:0x1f6fd6};
 const PALR={viga_I:[0x7b838c,.75,.35],perfil_L:[0x7b838c,.75,.35],perfil_U:[0x7b838c,.75,.35],tubo_rect:[0x7b838c,.75,.35],barra_rect:[0x7b838c,.75,.35],barra_redonda:[0x9aa1a8,.8,.3],
  tubo_redondo:[0x58799c,.3,.45],chapa:[0x58799c,.3,.45],cono:[0x58799c,.3,.45],tolva:[0x58799c,.3,.45],voluta:[0x4f8a5b,.3,.42],codo:[0x58799c,.3,.45],disco:[0x9aa1a8,.85,.3],brida:[0x9aa1a8,.85,.3],rueda_dentada:[0xa7adb3,.9,.28],
  barandilla:[0xf2b81f,.15,.45],escalera:[0xf2b81f,.15,.45],escala:[0xf2b81f,.15,.45],rejilla:[0xc9ced3,.85,.32],tornillo:[0xc9a43a,.9,.3],tuerca:[0xc9a43a,.9,.3],otra:[0x7b838c,.6,.4],malla:[0x7b838c,.6,.4]};
@@ -683,8 +683,8 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
  gs.forEach(G=>{const p=pEval(G.p,vals),k=(UNI[p.unidades]||1)/1000,g=new T.Group();sc.add(g);
   const mat=new T.MeshStandardMaterial({color:COLOR[p.forma.tipo]||0x9aa5b1,metalness:.45,roughness:.42,side:T.DoubleSide,transparent:true,opacity:1});
   let hay=false;(p.montaje.length?p.montaje:[null]).forEach(m=>{const ob=malla3D(p,mat);if(!ob)return;hay=true;ob.scale.setScalar(k);orienta(ob,p.forma.tipo,m&&m.eje,m&&m.giro,m&&m.dir);if(m)ob.position.set(m.x*k,m.y*k,m.z*k);g.add(ob)});
-  P.push({kg:pesoGrupo(G.p,p,G.cant),n:G.p.n,name:G.p.nombre,p,g,mat,k,c0:COLOR[p.forma.tipo]||0x9aa5b1,sinPos:!p.montaje.length,sinForma:!hay,sub:p.subconjunto||''})});  let GH=null,ghBox=null;if(GHOST.length){GH=new T.Group();sc.add(GH);const gm=new T.MeshStandardMaterial({color:0xb4bec8,metalness:.1,roughness:.85,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide});
-   GHOST.forEach(p0=>{const p=pEval(p0,vals),k=(UNI[p.unidades]||1)/1000;(p.montaje||[]).forEach(m=>{const ob=malla3D(p,gm);if(!ob)return;ob.scale.setScalar(k);orienta(ob,p.forma.tipo,m.eje,m.giro,m.dir);ob.position.set(m.x*k,m.y*k,m.z*k);GH.add(ob)})});
+  P.push({kg:pesoGrupo(G.p,p,G.cant),n:G.p.n,name:G.p.nombre,p,g,mat,k,c0:COLOR[p.forma.tipo]||0x9aa5b1,sinPos:!p.montaje.length,sinForma:!hay,sub:p.subconjunto||''})});  let GH=null,ghBox=null;const GHM=[],GHE=new T.LineBasicMaterial({color:0});if(GHOST.length){GH=new T.Group();sc.add(GH);
+   GHOST.forEach(p0=>{const p=pEval(p0,vals),k=(UNI[p.unidades]||1)/1000;const gm=new T.MeshStandardMaterial({color:0xb4bec8,metalness:.1,roughness:.85,transparent:true,opacity:.22,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});gm.userData.tipo=p.forma.tipo;GHM.push(gm);(p.montaje||[]).forEach(m=>{const ob=malla3D(p,gm);if(!ob)return;ob.traverse(q=>{if(q.isMesh){const e=new T.LineSegments(new T.EdgesGeometry(q.geometry,28),GHE);e.raycast=()=>{};e.userData.ghe=1;e.visible=false;q.add(e)}});ob.scale.setScalar(k);orienta(ob,p.forma.tipo,m.eje,m.giro,m.dir);ob.position.set(m.x*k,m.y*k,m.z*k);GH.add(ob)})});
    GH.updateMatrixWorld(true);ghBox=new T.Box3().setFromObject(GH);if(ghBox.isEmpty())ghBox=null}
  const bb=new T.Box3();P.forEach(o=>{if(!o.sinPos&&!o.sinForma)bb.expandByObject(o.g)});if(bb.isEmpty())P.forEach(o=>{if(!o.sinForma)bb.expandByObject(o.g)});if(bb.isEmpty())bb.set(new T.Vector3(-.1,0,-.1),new T.Vector3(.1,.2,.1));
  const R=Math.max(bb.getSize(new T.Vector3()).length()/2,.02);let px=bb.max.x+R*.35;
@@ -808,6 +808,9 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
   P.forEach(o=>{let c,me=.45,ro=.42;if(cad){c=PALC[o.p.forma.tipo]||PALC.otra;me=0;ro=.62}else if(real){const pal=foto?PALF:PALR,p=pal[o.p.forma.tipo]||pal.otra;c=lin(p[0]);me=p[1];ro=p[2]}else if(tec){c=0xeceef1;me=0;ro=1}else if(secc){c=SECP[subsL.indexOf(o.sub)%SECP.length];me=.2;ro=.55}else c=COLOR[o.p.forma.tipo]||0x9aa5b1;
    o.c0=c;o.mat.metalness=me;o.mat.roughness=ro;o.mat.envMapIntensity=foto?1.1:.7;o.g.traverse(m=>{if(m.isMesh){m.castShadow=real;m.receiveShadow=foto}});
    if(o.emat){o.emat.color.setHex(tec||cad?0:real?0x10161d:0x0a1a2a);o.eop=cad&&o.p.forma.tipo==='rejilla'?.3:tec||cad?1:foto?.34:real?.5:secc?.55:0}});
+  /* equipos de referencia: en AutoCAD 3D macizos con su color y aristas; en los demás estilos, transparentes */
+  GHM.forEach(m=>{if(cad){const tp=m.userData.tipo;m.color.setHex(['viga_I','perfil_L','perfil_U','barandilla','escalera','escala','rejilla','tornillo','tuerca'].includes(tp)?(PALC[tp]||PALC.otra):['tubo_redondo','codo'].includes(tp)?PALC.tubo_redondo:0x22b24c);m.transparent=false;m.opacity=1;m.depthWrite=true;m.metalness=0;m.roughness=.62}else{m.color.setHex(0xb4bec8);m.transparent=true;m.opacity=.22;m.depthWrite=false;m.metalness=.1;m.roughness=.85}m.needsUpdate=true});
+  if(GH)GH.traverse(q=>{if(q.userData.ghe)q.visible=cad});
   mats();pk='';return estilo}
  estiloV(ESTILO);
  /* geometría de cada pieza montada (sin despiece) para exportar: triángulos en mm, Z hacia arriba */
