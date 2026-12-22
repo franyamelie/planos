@@ -174,7 +174,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261223-planos27</span>
+ <span class="build" id="build">build-20261223-planos28</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -184,7 +184,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261223-planos27';
+const BUILD='build-20261223-planos28';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2185,15 +2185,19 @@ async function aplicaLectura(r,raw,modelo,conservar,silencio){const d=r.datos,pr
 function importarPaquete(){const f=document.createElement('input');f.type='file';f.accept='.json,.planos,application/json,text/plain,application/octet-stream';
  f.onchange=async()=>{const x=f.files[0];if(!x)return;let pq;try{busy('Abriendo el paquete…');pq=JSON.parse(await x.text());if(pq.formato!=='planos-claude'||!Array.isArray(pq.planos)||!pq.planos.length)throw 0}catch(e){busy();toast('Este archivo no es un paquete de Claude para la app de planos',5000);return}busy();
   const nom=String(pq.proyecto||x.name.replace(/\.(json|planos)$/i,'')||'Proyecto').trim().slice(0,80);let pr=proyectos().find(r=>r.datos.nombre.trim().toLowerCase()===nom.toLowerCase());
-  if(pr&&!await preguntaSiNo('Ya tienes un proyecto «'+pr.datos.nombre+'». ¿Añado estos planos a ese proyecto o creo uno nuevo?','Añadir a ese proyecto','Crear uno nuevo'))pr=null;
+  if(pr&&!await preguntaSiNo('Ya tienes un proyecto «'+pr.datos.nombre+'». ¿Lo actualizo con este paquete (los planos con el mismo nombre se sustituyen por los nuevos) o creo uno nuevo?','Actualizar ese proyecto','Crear uno nuevo'))pr=null;
   if(!pr){const id=uid();pr={id:'proy:'+id,datos:{id,nombre:nom,creado:new Date().toISOString()},borrado:false};await guarda(pr)}
-  let n=planosDe(pr.datos.id).length,ok=0,conModelo=0;const fallos=[];
+  let n=planosDe(pr.datos.id).length,ok=0,conModelo=0,act=0;const fallos=[];
+  /* planos que ya existen con el mismo nombre: se vacían primero para que la numeración nueva no choque con la vieja */
+  const clave=t=>String(t||'').trim().toLowerCase(),viejos=new Map();planosDe(pr.datos.id).forEach(r=>viejos.set(clave(r.datos.nombre),r));
+  for(const p of pq.planos){const r=viejos.get(clave(String(p.nombre||'').slice(0,120)));if(r){r.datos.piezas=[];r.datos.tornilleria=[];r.datos.dudas=[];r.datos.comprobaciones=[];r.datos.camara=null;r.datos.leido=false;await guarda(r)}}
   for(const [i,p] of pq.planos.entries()){busy('Importando plano '+(i+1)+' de '+pq.planos.length+'\n'+(p.nombre||''));
-   try{const b=await (await fetch(p.foto)).blob();const {blob,w,h}=await reduce(b);const id=uid();await idbPut('img',{id,blob,subida:false});
-    const r={id:'plano:'+id,datos:{id,proyecto:pr.datos.id,nombre:String(p.nombre||('Plano '+(n+1))).slice(0,120),creado:new Date().toISOString(),orden:++n,w,h,piezas:[],leido:false},borrado:false};await guarda(r);ok++;
+   try{const b=await (await fetch(p.foto)).blob();const {blob,w,h}=await reduce(b);const nm=String(p.nombre||('Plano '+(n+1))).slice(0,120),old=viejos.get(clave(nm));let r;
+    if(old){r=old;await idbPut('img',{id:r.datos.id,blob,subida:false});delete _imgMem[r.datos.id];delete _imgEl[r.datos.id];r.datos.w=w;r.datos.h=h;await guarda(r);act++}
+    else{const id=uid();await idbPut('img',{id,blob,subida:false});r={id:'plano:'+id,datos:{id,proyecto:pr.datos.id,nombre:nm,creado:new Date().toISOString(),orden:++n,w,h,piezas:[],leido:false},borrado:false};await guarda(r)}ok++;
     if(p.modelo&&Array.isArray(p.modelo.piezas)&&p.modelo.piezas.length){await aplicaLectura(r,p.modelo,'Claude',false,true);conModelo++}}
    catch(e){fallos.push(p.nombre||('plano '+(i+1)))}}
-  busy();ir({v:'proyecto',p:pr.datos.id});const b=$('#iaRes');if(b)b.innerHTML=`<div class="alert ${fallos.length?'w':'i'}"><b>Paquete importado:</b> ${ok} plano${ok===1?'':'s'}, ${conModelo} con la interpretación de Claude.${ok>conModelo?' <span class="muted">Los que no traen interpretación (hojas sin piezas) se quedan sin leer.</span>':''}${fallos.length?'<br>No se pudieron importar: '+fallos.map(esc).join(', '):''}</div>`};f.click()}
+  busy();ir({v:'proyecto',p:pr.datos.id});const b=$('#iaRes');if(b)b.innerHTML=`<div class="alert ${fallos.length?'w':'i'}"><b>Paquete importado:</b> ${ok} plano${ok===1?'':'s'}${act?' ('+act+' sustituido'+(act===1?'':'s')+' por la versión nueva)':''}, ${conModelo} con la interpretación de Claude.${ok>conModelo?' <span class="muted">Los que no traen interpretación (hojas sin piezas) se quedan sin leer.</span>':''}${fallos.length?'<br>No se pudieron importar: '+fallos.map(esc).join(', '):''}</div>`};f.click()}
 /* importar de golpe los modelos de Claude de un proyecto: cada archivo va al plano con el mismo nombre de foto */
 const nombreClave=s=>String(s||'').replace(/\.(json|txt)$/i,'').split(' - ')[0].trim().toLowerCase();
 function importarVarios(pr){const f=document.createElement('input');f.type='file';f.multiple=true;f.accept='.json,.txt,application/json,text/plain';
