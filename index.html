@@ -174,7 +174,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261223-planos28</span>
+ <span class="build" id="build">build-20261223-planos29</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -184,7 +184,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261223-planos28';
+const BUILD='build-20261223-planos29';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1481,7 +1481,7 @@ function pesoUd(pe){if(+pe.kg>0)return {kg:+pe.kg,como:'peso indicado'};const f=
  else if(t==='tuerca'&&n(d.d)){const dd=D(d.d);v=(.866*(1.6*dd)**2-PI/4*dd*dd)*.8*dd}
  else return null;
  return v>0?{kg:v*KGM3,como}:null}
-const pesoGrupo=(p,pe,cant)=>{const u=pesoUd(pe);return u?u.kg*(cant||p.cantidad||1):0};
+const pesoGrupo=(p,pe,cant)=>{if(esRef(p))return 0;const u=pesoUd(pe);return u?u.kg*(cant||p.cantidad||1):0};
 
 /* ================= LISTA DE MATERIAL ================= */
 const LINEAL=['tubo_rect','tubo_redondo','barra_rect','barra_redonda','viga_I','perfil_L','perfil_U'];
@@ -1997,7 +1997,10 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  function ajusta(){const r=actual&&actual.datos,a=$('#pwa');if(!r||!a)return;const w=a.clientWidth-12,h=a.clientHeight-12;if(w<20||h<20)return;const vr=ventana(actual),ar=(r.w||1)/(r.h||1),ps=conBox(vr);
   const M=margOpt(ps,w,h,ar),W=Math.max(40,M.iw);
   const i=$('#pwi');i._M=M;i.style.padding=`${M.t}px ${M.r}px ${M.b}px ${M.l}px`;i.style.width=W+M.l+M.r+'px';i.style.height=W/ar+M.t+M.b+'px';colocaImg();requestAnimationFrame(pintaP2)}
- let selP2=null;function pintaP2(){if(!actual)return;pintaNum($('#pwi'),$('#p2w'),ventana(actual),p=>{const antes=document.querySelector('.solo.on');v.cmd('tap',p.n);if(!antes&&document.querySelector('.solo.on'))modo(true)},null,selP2)}
+ let selP2=null;function pintaP2(){if(!actual)return;pintaNum($('#pwi'),$('#p2w'),ventana(actual),p=>abre3D(p.n),null,selP2)}
+ function abre3D(n){if(!gs.some(g=>g.p.n===n)){toast('Esa pieza no tiene 3D en este plano',3000);return}modo(true);v.cmd('solo',n);marca(n);setTimeout(()=>st.scrollIntoView({block:'center',behavior:'smooth'}),80)}
+ /* tocar el dibujo de una pieza en la foto (no solo su número) también la abre en 3D */
+ {let d0=null;const w=$('#p2w');if(w){w.addEventListener('pointerdown',e=>{d0=[e.clientX,e.clientY]});w.addEventListener('click',e=>{if(e.target.closest('button'))return;if(d0&&Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>8)return;const im=$('#p2i');if(!im||!actual)return;const rc=im.getBoundingClientRect();if(!rc.width)return;const fx=(e.clientX-rc.left)/rc.width*1000,fy=(e.clientY-rc.top)/rc.height*1000;let best=null,ba=1e12;(actual.datos.piezas||[]).forEach(p=>{const b=p.box;if(!b||b.length!==4)return;if(fy>=b[0]&&fy<=b[2]&&fx>=b[1]&&fx<=b[3]){const a=(b[2]-b[0])*(b[3]-b[1]);if(a<ba){ba=a;best=p}}});if(best)abre3D(best.n)})}}
  {NUMHOOKS.add(ajusta);LIMPIA.push(()=>NUMHOOKS.delete(ajusta))}
  $('#p2p').onclick=()=>zoomA(Z.k*1.5);$('#p2m').onclick=()=>zoomA(Z.k/1.5);$('#p2a').onclick=()=>{Z={k:1,x:0,y:0};ajusta()};
  {const f=$('#p2w'),pt=new Map();let g=null,qt=0;const fr=e=>{const b=f.getBoundingClientRect();return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
@@ -2051,7 +2054,7 @@ function pProyecto(){const pr=REG['proy:'+VISTA.p];if(!pr||pr.borrado)return ir(
 
 /* ---------- pantalla de un plano: su propio 3D con su menú ---------- */
 let ZOOM=1,MOVER=null,SEL=null,VIS=null;
-function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history.back();const d=r.datos,pr=REG['proy:'+d.proyecto];PRJ=pr;cab(d.nombre,true);GHOST=refsDe(d.piezas||[]);let gs=agrupaPlano(r);const ps=(d.piezas||[]).filter(p=>!esRef(p));if(!gs.length&&GHOST.some(p=>(p.montaje||[]).length)){gs=agrupaPlano(r,true);GHOST=[]}
+function pPlano(){const r=REG['plano:'+VISTA.pl];if(!r||r.borrado)return history.back();const d=r.datos,pr=REG['proy:'+d.proyecto];PRJ=pr;cab(d.nombre,true);GHOST=refsDe(d.piezas||[]);let gs=agrupaPlano(r,true);const ps=(d.piezas||[]).filter(p=>!esRef(p));GHOST=[];
  $('#app').innerHTML=`<div class="row" style="justify-content:space-between">${chipEstado()}<span class="muted">${esc(pr?pr.datos.nombre:'')}</span></div>
  <div class="row" style="margin:8px 0"><button class="btn p" id="leer">🤖 ${d.leido?'Volver a leer':'Leer plano'} con IA</button>${ps.length?'<button class="btn" id="rev">🔁 Revisar el 3D con IA</button>':''}<button class="btn" id="imp">📋 Importar modelo de Claude</button><button class="btn" id="addp">➕ Pieza a mano</button><button class="btn" id="busL">🔍 Buscar</button><button class="btn" id="gloL">🔤 Glosario</button><button class="btn" id="shPl">📤 Compartir</button><button class="btn g" id="renp">Renombrar</button><button class="btn r" id="delp">Borrar plano</button></div>
  <div id="iaRes"></div>
