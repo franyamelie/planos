@@ -174,7 +174,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <header class="top">
  <button id="hBack" aria-label="Volver" hidden>←</button>
  <h1 id="hTitle">Planos · Despiece</h1>
- <span class="build" id="build">build-20261222-planos25</span>
+ <span class="build" id="build">build-20261222-planos26</span>
  <button id="hCfg" aria-label="Ajustes">⚙</button>
 </header>
 <main id="app"><div class="empty">Cargando…</div></main>
@@ -184,7 +184,7 @@ button.hcard{cursor:pointer;min-height:44px}button.hcard:hover{border-color:var(
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 'use strict';
-const BUILD='build-20261222-planos25';
+const BUILD='build-20261222-planos26';
 const TABLA='planos_registros',BUCKET='planos';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -949,7 +949,7 @@ function visorConjunto(st,pr,gs,onSel,onEdit){const T=THREE,vals=valsDe(pr.datos
   cmd(c,a){if(grupo&&['vista','exp','sub','solo','sel','sec','tap'].includes(c)&&!(c==='vista'&&a==='keep')){grupo=null;grbar.style.display='none';P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(c==='vista'||c==='exp'){mats()}}
    if(c==='orto')return ponOrto(a==null?!ORTO:!!a);if(c==='cotas'){cotOn=a==null?!cotOn:!!a;cotK='';return cotOn}if(c==='izado'){izOn=a==null?!izOn:!!a;izK='';return izOn}if(c==='cubo'){vcOn=a==null?!vcOn:!!a;return vcOn}if(c==='analiza')return analiza();if(c==='grupo'){verGrupo(a);return !!grupo}if(c==='cdg'){const r=cdg();return r?{c:r.c.toArray(),kg:r.kg,b:[r.b.min.toArray(),r.b.max.toArray()]}:null}if(c==='cuboxy'){const v=new T.Vector3(...a);VC.cam.position.copy(cam.position.clone().sub(ctl.target).normalize().multiplyScalar(6));VC.cam.up.copy(cam.up);VC.cam.lookAt(0,0,0);VC.cam.updateMatrixWorld(true);v.project(VC.cam);const r=ren.domElement.getBoundingClientRect(),S=VCS;return [r.left+W-S-8+(v.x+1)/2*S,r.top+H-S-8+(1-v.y)/2*S]}if(c==='izinfo')return izp.style.display==='none'?'':izp.textContent;if(c==='cotinfo')return cotLab.map(e=>e.textContent);
    if(c==='vista'){if(solo&&a==='vpl')return;go(a)}else if(c==='exp'){salSolo();exGoal=exGoal?0:1;go(cv);return exGoal}else if(c==='rot'){ctl.autoRotate=!ctl.autoRotate;return ctl.autoRotate}
-   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='solo'){const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''))}verSolo(P[i])}else if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[cutPlane]})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[]})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}else if(c==='foto')return foto(a);else if(c==='estilo')return estiloV(a);else if(c==='malla')return malla(a);else if(c==='pasos')return pasos();else if(c==='info')return {cubo:vcOn&&!vcTapado,anim:!!goal,orto:ORTO,cotas:cotOn,izado:izOn,grupo:grupo?grupo.ns:null,fov:cam.fov,solo:solo?solo.n:null,hi:hi?hi.n:null,sub,est:estMode,exp:!!exGoal,corte:cutOn,seq:!!seq,sheet:sheet.classList.contains('on'),vis:P.filter(o=>o.g.visible).map(o=>o.n)}}};
+   else if(c==='lbl'){showL=!showL;return showL}else if(c==='sub'){salSolo();sub=a;P.forEach(o=>o.g.visible=!sub||o.sub===sub);if(hi&&!hi.g.visible){hi=null;mats()}go(cv)}else if(c==='solo'){const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''))}verSolo(P[i])}else if(c==='redibuja'){size();hqSig='';hqHecho=false;return true}if(c==='refresca'){mats();if(solo)pintaSoloEst(solo)}else if(c==='estado'){estMode=!estMode;mats();return estMode}else if(c==='medir'){medir=!medir;if(!medir)limpiaMed();else{mlab.innerHTML='Toca dos puntos del modelo para medir';mlab.style.left='50%';mlab.style.top='24px';mlab.style.display=''}return medir}else if(c==='sec'){return secuencia()}else if(c==='corte'){const ax=a.eje,v=tot.min[ax]+(tot.max[ax]-tot.min[ax])*a.f,nr=new T.Vector3(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).multiplyScalar(a.inv?1:-1);cutPlane.set(nr,a.inv?-v:v);if(!cutOn){cutOn=true;P.forEach(o=>{o.mat.clippingPlanes=[cutPlane];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[cutPlane]})}return v*1000}else if(c==='sinCorte'){cutOn=false;P.forEach(o=>{o.mat.clippingPlanes=[];o.mat.needsUpdate=true;if(o.emat)o.emat.clippingPlanes=[]})}else if(c==='sel'){salSolo();const i=P.findIndex(o=>o.n===a);if(i<0)return;if(sub&&P[i].sub!==sub){sub='';P.forEach(o=>o.g.visible=true);document.querySelectorAll('#chips [data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===''));go(cv)}hi=P[i];mats();if(onSel)onSel(hi.n)}else if(c==='tap'){const i=P.findIndex(o=>o.n===a);if(i>=0)tap(i)}else if(c==='foto')return foto(a);else if(c==='estilo')return estiloV(a);else if(c==='malla')return malla(a);else if(c==='pasos')return pasos();else if(c==='info')return {cubo:vcOn&&!vcTapado,anim:!!goal,orto:ORTO,cotas:cotOn,izado:izOn,grupo:grupo?grupo.ns:null,fov:cam.fov,solo:solo?solo.n:null,hi:hi?hi.n:null,sub,est:estMode,exp:!!exGoal,corte:cutOn,seq:!!seq,sheet:sheet.classList.contains('on'),vis:P.filter(o=>o.g.visible).map(o=>o.n)}}};
  return api}
 /* alzado, perfil y planta de una pieza con sus medidas exteriores */
 function hojaVistas(p){const R=rend3();if(!R)return null;const T=THREE;const fm=new T.MeshBasicMaterial({color:0xe3eaf2,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T.DoubleSide});const g0=malla3D(p,fm);if(!g0)return null;
@@ -1981,7 +1981,7 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  $('#bCut').onclick=e=>{modo(true);const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#cutbar').hidden=!on;if(on)corte();else v.cmd('sinCorte')};
  $('#cutV').oninput=corte;$('#cutEje').onchange=corte;$('#cutInv').onclick=()=>{cutInv=!cutInv;corte()};
  const p2d=$('#p2d'),leidos=pls.filter(r=>(r.datos.piezas||[]).length);let actual=leidos[0]||pls[0];
- function modo(es3d){$('#m3').setAttribute('aria-pressed',es3d);$('#m2').setAttribute('aria-pressed',!es3d);p2d.classList.toggle('on',!es3d);if(!es3d)verPlano(actual)}
+ function modo(es3d){$('#m3').setAttribute('aria-pressed',es3d);$('#m2').setAttribute('aria-pressed',!es3d);p2d.classList.toggle('on',!es3d);if(!es3d)verPlano(actual);else if(v)v.cmd('redibuja')}
  $('#m3').onclick=()=>modo(true);$('#m2').onclick=()=>modo(false);
  $('#pls').innerHTML=pls.length>1?pls.map(r=>`<button class="btn g" data-p2="${esc(r.datos.id)}">${esc(r.datos.nombre)}</button>`).join(''):'';
  $('#pls').onclick=e=>{const b=e.target.closest('[data-p2]');if(b)verPlano(REG['plano:'+b.dataset.p2])};
@@ -2022,7 +2022,7 @@ function montaVisor(pr,pls,gs){const st=$('#st3');let scT=0,v=null;
  REFRESCA=refresca;LIMPIA.push(()=>{if(REFRESCA===refresca)REFRESCA=null});
  const shV=def=>compartirProyecto(ctx,def);$('#bSh').onclick=()=>shV('actual');st.addEventListener('compartir',()=>shV('pieza'));if($('#bShS'))$('#bShS').onclick=()=>shV('secciones');$('#prog').addEventListener('click',e=>{if(e.target.closest('#bShE'))shV('estado')});
  /* un plano que es una foto de una vista 3D (isométrica, perspectiva) se abre en «Plano 2D»: lo que interesa es ver la foto */
- if(VISTA.v==='plano'&&pls.length===1&&esFoto3D(pls[0]))modo(false);
+ /* todos los planos se abren en el Modelo 3D (también las fotos de vistas 3D) */
  return v}
 function esFoto3D(r){const d=(r&&r.datos)||{};return d.abrir==='2d'||/\b(vista|foto)\s*3\s*d\b|isom[eé]tric|perspectiva|axonom/i.test(d.nombre||'')}
 /* piezas de un solo plano, agrupadas por número */
